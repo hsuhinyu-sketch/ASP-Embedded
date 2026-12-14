@@ -11,3 +11,6 @@ serde_json="1"
 security-capability-broker={path="../crates/security/capability-broker"}
 security-pipeline={path="../crates/security/pipeline"}
 chrono="0.4"
+[[bin]]
+name="limits"
+path="round3/limits.rs"

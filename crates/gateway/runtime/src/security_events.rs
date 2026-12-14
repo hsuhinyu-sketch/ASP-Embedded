@@ -247,8 +247,12 @@ impl SecurityEventStore {
 		}
 	}
 	fn record_checked(&self, event: SecurityTimelineEvent, required: bool) -> Result<(), String> {
-		// Synchronous callbacks still acknowledge persistence before returning. Let
-		// other async requests run while this thread waits on the journal lock/disk.
+		// A memory-only store has no disk wait. Handing off the Tokio worker
+		// on every event creates replacement threads and per-thread allocator state.
+		// Managed ordinary events yield only if their bounded queue actually fills.
+		if !self.inner.persistence_enabled || (self.writer.is_some() && !required) {
+			return self.record_inner(event, required);
+		}
 		security_integration_runtime::with_blocking_io(|| self.record_inner(event, required))
 	}
 	fn record_inner(&self, event: SecurityTimelineEvent, required: bool) -> Result<(), String> {
@@ -569,6 +573,34 @@ mod tests {
 			.lines()
 			.map(|line| serde_json::from_str(line).unwrap())
 			.collect()
+	}
+
+	#[test]
+	fn memory_only_audit_does_not_request_replacement_workers() {
+		let threads = Arc::new(AtomicU64::new(0));
+		let counter = threads.clone();
+		let runtime = tokio::runtime::Builder::new_multi_thread()
+			.worker_threads(1)
+			.thread_name_fn(move || {
+				counter.fetch_add(1, Ordering::Relaxed);
+				"audit-test".to_owned()
+			})
+			.build()
+			.unwrap();
+		let store = SecurityEventStore::new(2);
+		let task = runtime.spawn(async move {
+			for i in 0..64 {
+				store.record_checked(event(i.to_string()), false).unwrap();
+			}
+			assert_eq!(store.inner.next_sequence.load(Ordering::Relaxed), 64);
+			assert!(
+				store
+					.record_checked(event("mandatory".into()), true)
+					.is_err()
+			);
+		});
+		runtime.block_on(task).unwrap();
+		assert_eq!(threads.load(Ordering::Relaxed), 1);
 	}
 
 	#[test]

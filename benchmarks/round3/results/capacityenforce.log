@@ -1,0 +1,2 @@
+2026-12-14T13:01:03.654760Z	error	ai_security_platform_runtime::security_events	security audit capacity insufficient for a record; unexpired evidence retained	reason=Some("audit capacity exhausted; unexpired evidence retained") next_reclaim_at_millis=Some(1797256863446)
+2026-12-14T13:01:05.021579Z	info	ai_security_platform_runtime::security_events::group_commit	managed audit drained	committed=590 groups=213 failures=1213

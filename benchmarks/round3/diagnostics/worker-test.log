@@ -1,0 +1,129 @@
+   Compiling generic-array v0.14.9
+   Compiling rustls-webpki v0.103.15
+   Compiling bytes-utils v0.1.4
+   Compiling aws-smithy-async v1.3.0
+   Compiling aws-smithy-runtime-api-macros v1.1.0
+   Compiling prost v0.14.4
+   Compiling der v0.7.10
+   Compiling security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+   Compiling webpki-roots v1.0.9
+   Compiling asn1-rs v0.7.2
+   Compiling rand_chacha v0.9.0
+   Compiling serde_with v3.24.0
+   Compiling ahash v0.8.12
+   Compiling opentelemetry v0.32.0
+   Compiling tracing v0.1.44
+   Compiling typespec v1.1.0
+   Compiling aws-smithy-types v1.8.1
+   Compiling prost-types v0.14.4
+   Compiling rand v0.9.5
+   Compiling tonic-prost v0.14.6
+   Compiling typespec_macros v1.0.0
+   Compiling security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.6
+   Compiling rustls v0.23.46
+   Compiling digest v0.10.7
+   Compiling digest v0.9.0
+   Compiling crypto-bigint v0.5.5
+   Compiling block-buffer v0.9.0
+   Compiling crypto-mac v0.10.0
+   Compiling sha2 v0.10.9
+   Compiling hmac v0.12.1
+   Compiling signature v2.2.0
+   Compiling sha1 v0.10.7
+   Compiling spki v0.7.3
+   Compiling rfc6979 v0.4.0
+   Compiling aws-smithy-runtime-api v1.19.0
+   Compiling pkcs8 v0.10.2
+   Compiling cipher v0.2.5
+   Compiling opentelemetry_sdk v0.32.1
+   Compiling sec1 v0.7.3
+   Compiling blowfish v0.7.0
+   Compiling der-parser v10.0.0
+   Compiling prost-build v0.14.4
+   Compiling prost-reflect v0.16.5
+   Compiling protox-parse v0.9.0
+   Compiling oid-registry v0.8.1
+   Compiling sha2 v0.9.9
+   Compiling sha-1 v0.9.8
+   Compiling md-5 v0.9.1
+   Compiling typespec_client_core v1.1.0
+   Compiling elliptic-curve v0.13.8
+   Compiling hmac v0.10.1
+   Compiling azure_core_macros v1.0.0
+   Compiling prost-wkt v0.7.2
+   Compiling pprof_util v0.8.2
+   Compiling simple_asn1 v0.6.4
+   Compiling prost-wkt-build v0.7.2
+   Compiling tonic-prost-build v0.14.6
+   Compiling platform-core v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/core)
+   Compiling google-cloud-wkt v1.4.0 (https://github.com/googleapis/google-cloud-rust/?rev=58058110bf9a01074bf8e1fecf0f1d2b7ca831f4#58058110)
+   Compiling aws-smithy-schema v0.2.1
+   Compiling aws-smithy-http v0.64.1
+   Compiling aws-credential-types v1.3.0
+   Compiling aws-smithy-observability v0.3.0
+   Compiling aws-sigv4 v1.6.0
+   Compiling aws-types v1.6.0
+   Compiling aws-smithy-json v0.63.1
+   Compiling aws-smithy-xml v0.62.1
+   Compiling primeorder v0.13.6
+   Compiling ecdsa v0.16.9
+   Compiling azure_core v1.1.0
+   Compiling jsonwebtoken v10.4.0
+   Compiling mappings v0.7.2
+   Compiling flurry v0.5.2
+   Compiling aws-smithy-query v0.62.1
+   Compiling p256 v0.13.2
+   Compiling headers v0.4.2
+   Compiling pwhash v1.0.0
+   Compiling x509-parser v0.18.1
+   Compiling tonic-types v0.14.6
+   Compiling opentelemetry-http v0.32.0
+   Compiling gateway-mcp v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/mcp)
+   Compiling protox v0.9.1
+   Compiling google-cloud-rpc v1.5.0 (https://github.com/googleapis/google-cloud-rust/?rev=58058110bf9a01074bf8e1fecf0f1d2b7ca831f4#58058110)
+   Compiling opentelemetry-proto v0.32.0
+   Compiling axum-extra v0.12.6
+   Compiling azure_identity v1.0.0
+   Compiling pprof-alloc v0.4.2
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling sqlx-core v0.9.0
+   Compiling google-cloud-gax v1.10.0 (https://github.com/googleapis/google-cloud-rust/?rev=58058110bf9a01074bf8e1fecf0f1d2b7ca831f4#58058110)
+   Compiling htpasswd-verify-fork v0.4.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/third-party/htpasswd-verify-fork)
+   Compiling jemalloc_pprof v0.8.2
+   Compiling hyper-rustls v0.27.10
+   Compiling platform-hbone v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/hbone)
+   Compiling async-compression v0.4.50
+   Compiling rcgen v0.14.10
+   Compiling aws-smithy-http-client v1.5.0
+   Compiling reqwest v0.13.5
+   Compiling aws-smithy-eventstream v0.60.21
+   Compiling security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+   Compiling quick_cache v0.6.24
+   Compiling prost-wkt-types v0.7.2
+   Compiling platform-protos v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/protos)
+   Compiling opentelemetry-otlp v0.32.0
+   Compiling sqlx-postgres v0.9.0
+   Compiling sqlx-sqlite v0.9.0
+   Compiling security-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/rag)
+   Compiling google-cloud-auth v1.10.0 (https://github.com/googleapis/google-cloud-rust/?rev=58058110bf9a01074bf8e1fecf0f1d2b7ca831f4#58058110)
+   Compiling gateway-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/rag)
+   Compiling aws-smithy-runtime v1.16.0
+   Compiling sqlx v0.9.0
+   Compiling security-integration-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/integration-runtime)
+   Compiling aws-runtime v1.10.0
+   Compiling aws-sdk-ssooidc v1.116.0
+   Compiling aws-sdk-sts v1.119.0
+   Compiling aws-sdk-sso v1.114.0
+   Compiling aws-config v1.12.0
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 13s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-19eff962cb33a3dc)
+
+running 1 test
+test security_events::tests::memory_only_audit_does_not_request_replacement_workers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 241 filtered out; finished in 0.00s
+

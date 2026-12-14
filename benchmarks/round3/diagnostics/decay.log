@@ -1,0 +1,182 @@
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":658880,"active_bytes":806912,"resident_bytes":3547136,"mapped_bytes":9195520,"retained_bytes":3387392,"metadata_bytes":2792704,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":658880,"active":806912,"metadata":2792704,"resident":3547136,"mapped":9195520,"retained":3387392,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":11644400,"active_bytes":14606336,"resident_bytes":21327872,"mapped_bytes":30797824,"retained_bytes":3805184,"metadata_bytes":3886848,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":11644400,"active":14606336,"metadata":3886848,"resident":21327872,"mapped":30797824,"retained":3805184,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":12406376,"active_bytes":15237120,"resident_bytes":21184512,"mapped_bytes":30638080,"retained_bytes":7110656,"metadata_bytes":3902080,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":12406376,"active":15237120,"metadata":3902080,"resident":21184512,"mapped":30638080,"retained":7110656,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":12714520,"active_bytes":15482880,"resident_bytes":21561344,"mapped_bytes":31010816,"retained_bytes":10407936,"metadata_bytes":3908704,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":12714520,"active":15482880,"metadata":3908704,"resident":21561344,"mapped":31010816,"retained":10407936,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13260040,"active_bytes":16351232,"resident_bytes":21467136,"mapped_bytes":30908416,"retained_bytes":10510336,"metadata_bytes":3915648,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13260040,"active":16351232,"metadata":3915648,"resident":21467136,"mapped":30908416,"retained":10510336,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":12977296,"active_bytes":15925248,"resident_bytes":22503424,"mapped_bytes":31936512,"retained_bytes":12627968,"metadata_bytes":3927712,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":12977296,"active":15925248,"metadata":3927712,"resident":22503424,"mapped":31936512,"retained":12627968,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13254024,"active_bytes":16134144,"resident_bytes":21716992,"mapped_bytes":31145984,"retained_bytes":13418496,"metadata_bytes":3898816,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13254024,"active":16134144,"metadata":3898816,"resident":21716992,"mapped":31145984,"retained":13418496,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13753616,"active_bytes":17211392,"resident_bytes":23896064,"mapped_bytes":33316864,"retained_bytes":14393344,"metadata_bytes":4035680,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13753616,"active":17211392,"metadata":4035680,"resident":23896064,"mapped":33316864,"retained":14393344,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14362040,"active_bytes":17182720,"resident_bytes":23465984,"mapped_bytes":32882688,"retained_bytes":14827520,"metadata_bytes":4038432,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14362040,"active":17182720,"metadata":4038432,"resident":23465984,"mapped":32882688,"retained":14827520,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13507256,"active_bytes":16592896,"resident_bytes":23445504,"mapped_bytes":32862208,"retained_bytes":14848000,"metadata_bytes":4040352,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13507256,"active":16592896,"metadata":4040352,"resident":23445504,"mapped":32862208,"retained":14848000,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14266576,"active_bytes":17309696,"resident_bytes":23842816,"mapped_bytes":33259520,"retained_bytes":14450688,"metadata_bytes":4043040,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14266576,"active":17309696,"metadata":4043040,"resident":23842816,"mapped":33259520,"retained":14450688,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14165632,"active_bytes":17104896,"resident_bytes":23269376,"mapped_bytes":32686080,"retained_bytes":15024128,"metadata_bytes":4044480,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14165632,"active":17104896,"metadata":4044480,"resident":23269376,"mapped":32686080,"retained":15024128,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13568176,"active_bytes":16900096,"resident_bytes":23707648,"mapped_bytes":33120256,"retained_bytes":14589952,"metadata_bytes":4047840,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13568176,"active":16900096,"metadata":4047840,"resident":23707648,"mapped":33120256,"retained":14589952,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14290328,"active_bytes":17453056,"resident_bytes":22913024,"mapped_bytes":32325632,"retained_bytes":15384576,"metadata_bytes":4047616,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14290328,"active":17453056,"metadata":4047616,"resident":22913024,"mapped":32325632,"retained":15384576,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13817856,"active_bytes":17129472,"resident_bytes":23822336,"mapped_bytes":33251328,"retained_bytes":14458880,"metadata_bytes":4049152,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13817856,"active":17129472,"metadata":4049152,"resident":23822336,"mapped":33251328,"retained":14458880,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13889888,"active_bytes":17215488,"resident_bytes":23662592,"mapped_bytes":33071104,"retained_bytes":14639104,"metadata_bytes":4049792,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13889888,"active":17215488,"metadata":4049792,"resident":23662592,"mapped":33071104,"retained":14639104,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13855520,"active_bytes":16838656,"resident_bytes":23339008,"mapped_bytes":32747520,"retained_bytes":14962688,"metadata_bytes":4049728,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13855520,"active":16838656,"metadata":4049728,"resident":23339008,"mapped":32747520,"retained":14962688,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13567512,"active_bytes":16850944,"resident_bytes":23445504,"mapped_bytes":32854016,"retained_bytes":14856192,"metadata_bytes":4049792,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13567512,"active":16850944,"metadata":4049792,"resident":23445504,"mapped":32854016,"retained":14856192,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14119760,"active_bytes":17260544,"resident_bytes":23359488,"mapped_bytes":32768000,"retained_bytes":14942208,"metadata_bytes":4050880,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14119760,"active":17260544,"metadata":4050880,"resident":23359488,"mapped":32768000,"retained":14942208,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14280848,"active_bytes":17543168,"resident_bytes":23646208,"mapped_bytes":33054720,"retained_bytes":14655488,"metadata_bytes":4049728,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14280848,"active":17543168,"metadata":4049728,"resident":23646208,"mapped":33054720,"retained":14655488,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14229520,"active_bytes":17252352,"resident_bytes":23617536,"mapped_bytes":33026048,"retained_bytes":14684160,"metadata_bytes":4050336,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14229520,"active":17252352,"metadata":4050336,"resident":23617536,"mapped":33026048,"retained":14684160,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14426696,"active_bytes":17231872,"resident_bytes":23093248,"mapped_bytes":32501760,"retained_bytes":15208448,"metadata_bytes":4050016,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14426696,"active":17231872,"metadata":4050016,"resident":23093248,"mapped":32501760,"retained":15208448,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14532976,"active_bytes":17793024,"resident_bytes":23420928,"mapped_bytes":32825344,"retained_bytes":14884864,"metadata_bytes":4052704,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14532976,"active":17793024,"metadata":4052704,"resident":23420928,"mapped":32825344,"retained":14884864,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":13827592,"active_bytes":17244160,"resident_bytes":23068672,"mapped_bytes":32473088,"retained_bytes":15237120,"metadata_bytes":4050720,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":13827592,"active":17244160,"metadata":4050720,"resident":23068672,"mapped":32473088,"retained":15237120,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15461928,"active_bytes":18972672,"resident_bytes":25182208,"mapped_bytes":34578432,"retained_bytes":13131776,"metadata_bytes":4251936,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15461928,"active":18972672,"metadata":4251936,"resident":25182208,"mapped":34578432,"retained":13131776,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":16126416,"active_bytes":19804160,"resident_bytes":25120768,"mapped_bytes":34508800,"retained_bytes":13201408,"metadata_bytes":4260288,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":16126416,"active":19804160,"metadata":4260288,"resident":25120768,"mapped":34508800,"retained":13201408,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":16035032,"active_bytes":19509248,"resident_bytes":25636864,"mapped_bytes":35020800,"retained_bytes":12689408,"metadata_bytes":4264768,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":16035032,"active":19509248,"metadata":4264768,"resident":25636864,"mapped":35020800,"retained":12689408,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15158480,"active_bytes":18546688,"resident_bytes":24961024,"mapped_bytes":34344960,"retained_bytes":13365248,"metadata_bytes":4264768,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15158480,"active":18546688,"metadata":4264768,"resident":24961024,"mapped":34344960,"retained":13365248,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15486944,"active_bytes":18931712,"resident_bytes":25559040,"mapped_bytes":34938880,"retained_bytes":12771328,"metadata_bytes":4269056,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15486944,"active":18931712,"metadata":4269056,"resident":25559040,"mapped":34938880,"retained":12771328,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15694624,"active_bytes":18935808,"resident_bytes":25440256,"mapped_bytes":34820096,"retained_bytes":12890112,"metadata_bytes":4268000,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15694624,"active":18935808,"metadata":4268000,"resident":25440256,"mapped":34820096,"retained":12890112,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15428736,"active_bytes":19132416,"resident_bytes":25165824,"mapped_bytes":34545664,"retained_bytes":13164544,"metadata_bytes":4268416,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15428736,"active":19132416,"metadata":4268416,"resident":25165824,"mapped":34545664,"retained":13164544,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15527792,"active_bytes":18792448,"resident_bytes":26099712,"mapped_bytes":35479552,"retained_bytes":12230656,"metadata_bytes":4267584,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15527792,"active":18792448,"metadata":4267584,"resident":26099712,"mapped":35479552,"retained":12230656,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":14845632,"active_bytes":18489344,"resident_bytes":25362432,"mapped_bytes":34742272,"retained_bytes":12967936,"metadata_bytes":4267808,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":14845632,"active":18489344,"metadata":4267808,"resident":25362432,"mapped":34742272,"retained":12967936,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15411040,"active_bytes":18636800,"resident_bytes":25796608,"mapped_bytes":35176448,"retained_bytes":12533760,"metadata_bytes":4268224,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15411040,"active":18636800,"metadata":4268224,"resident":25796608,"mapped":35176448,"retained":12533760,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15742336,"active_bytes":19042304,"resident_bytes":25346048,"mapped_bytes":34725888,"retained_bytes":12984320,"metadata_bytes":4268992,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15742336,"active":19042304,"metadata":4268992,"resident":25346048,"mapped":34725888,"retained":12984320,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":16238504,"active_bytes":19599360,"resident_bytes":25423872,"mapped_bytes":34803712,"retained_bytes":12906496,"metadata_bytes":4269536,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":16238504,"active":19599360,"metadata":4269536,"resident":25423872,"mapped":34803712,"retained":12906496,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15618920,"active_bytes":18800640,"resident_bytes":25047040,"mapped_bytes":34426880,"retained_bytes":13283328,"metadata_bytes":4270144,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15618920,"active":18800640,"metadata":4270144,"resident":25047040,"mapped":34426880,"retained":13283328,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15692216,"active_bytes":18722816,"resident_bytes":25636864,"mapped_bytes":35016704,"retained_bytes":12693504,"metadata_bytes":4270208,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15692216,"active":18722816,"metadata":4270208,"resident":25636864,"mapped":35016704,"retained":12693504,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15849928,"active_bytes":19181568,"resident_bytes":25862144,"mapped_bytes":35241984,"retained_bytes":12468224,"metadata_bytes":4301600,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15849928,"active":19181568,"metadata":4301600,"resident":25862144,"mapped":35241984,"retained":12468224,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15599504,"active_bytes":18849792,"resident_bytes":25788416,"mapped_bytes":35164160,"retained_bytes":12546048,"metadata_bytes":4307968,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15599504,"active":18849792,"metadata":4307968,"resident":25788416,"mapped":35164160,"retained":12546048,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":16488624,"active_bytes":19574784,"resident_bytes":25378816,"mapped_bytes":34754560,"retained_bytes":12955648,"metadata_bytes":4308224,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":16488624,"active":19574784,"metadata":4308224,"resident":25378816,"mapped":34754560,"retained":12955648,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":15591496,"active_bytes":19091456,"resident_bytes":26054656,"mapped_bytes":35430400,"retained_bytes":12279808,"metadata_bytes":4310688,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":15591496,"active":19091456,"metadata":4310688,"resident":26054656,"mapped":35430400,"retained":12279808,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":23055336,"active_bytes":27684864,"resident_bytes":33816576,"mapped_bytes":43134976,"retained_bytes":12439552,"metadata_bytes":5072320,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":23055336,"active":27684864,"metadata":5072320,"resident":33816576,"mapped":43134976,"retained":12439552,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22655592,"active_bytes":27385856,"resident_bytes":33824768,"mapped_bytes":43134976,"retained_bytes":12439552,"metadata_bytes":5076480,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22655592,"active":27385856,"metadata":5076480,"resident":33824768,"mapped":43134976,"retained":12439552,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22502976,"active_bytes":26959872,"resident_bytes":34025472,"mapped_bytes":43327488,"retained_bytes":12247040,"metadata_bytes":5085376,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22502976,"active":26959872,"metadata":5085376,"resident":34025472,"mapped":43327488,"retained":12247040,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22901616,"active_bytes":27443200,"resident_bytes":33468416,"mapped_bytes":42766336,"retained_bytes":16478208,"metadata_bytes":5089792,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22901616,"active":27443200,"metadata":5089792,"resident":33468416,"mapped":42766336,"retained":16478208,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":23408736,"active_bytes":28086272,"resident_bytes":35102720,"mapped_bytes":44380160,"retained_bytes":18534400,"metadata_bytes":5105984,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":23408736,"active":28086272,"metadata":5105984,"resident":35102720,"mapped":44380160,"retained":18534400,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21902408,"active_bytes":26546176,"resident_bytes":33566720,"mapped_bytes":42844160,"retained_bytes":20070400,"metadata_bytes":5104896,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21902408,"active":26546176,"metadata":5104896,"resident":33566720,"mapped":42844160,"retained":20070400,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22827568,"active_bytes":27254784,"resident_bytes":34258944,"mapped_bytes":43536384,"retained_bytes":19378176,"metadata_bytes":5105440,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22827568,"active":27254784,"metadata":5105440,"resident":34258944,"mapped":43536384,"retained":19378176,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":23210680,"active_bytes":27586560,"resident_bytes":33456128,"mapped_bytes":42729472,"retained_bytes":20185088,"metadata_bytes":5112896,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":23210680,"active":27586560,"metadata":5112896,"resident":33456128,"mapped":42729472,"retained":20185088,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22302096,"active_bytes":27127808,"resident_bytes":34041856,"mapped_bytes":43315200,"retained_bytes":19599360,"metadata_bytes":5115552,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22302096,"active":27127808,"metadata":5115552,"resident":34041856,"mapped":43315200,"retained":19599360,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22730680,"active_bytes":27541504,"resident_bytes":34410496,"mapped_bytes":43679744,"retained_bytes":19234816,"metadata_bytes":5118080,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22730680,"active":27541504,"metadata":5118080,"resident":34410496,"mapped":43679744,"retained":19234816,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22486672,"active_bytes":26984448,"resident_bytes":32759808,"mapped_bytes":42029056,"retained_bytes":20885504,"metadata_bytes":5119616,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22486672,"active":26984448,"metadata":5119616,"resident":32759808,"mapped":42029056,"retained":20885504,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":23538968,"active_bytes":27992064,"resident_bytes":34004992,"mapped_bytes":43274240,"retained_bytes":19640320,"metadata_bytes":5119296,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":23538968,"active":27992064,"metadata":5119296,"resident":34004992,"mapped":43274240,"retained":19640320,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21984728,"active_bytes":26996736,"resident_bytes":34582528,"mapped_bytes":43851776,"retained_bytes":19062784,"metadata_bytes":5117984,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21984728,"active":26996736,"metadata":5117984,"resident":34582528,"mapped":43851776,"retained":19062784,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22020120,"active_bytes":26923008,"resident_bytes":34144256,"mapped_bytes":43421696,"retained_bytes":19492864,"metadata_bytes":5117440,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22020120,"active":26923008,"metadata":5117440,"resident":34144256,"mapped":43421696,"retained":19492864,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22100760,"active_bytes":27156480,"resident_bytes":34086912,"mapped_bytes":43356160,"retained_bytes":19558400,"metadata_bytes":5118592,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22100760,"active":27156480,"metadata":5118592,"resident":34086912,"mapped":43356160,"retained":19558400,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22312168,"active_bytes":27144192,"resident_bytes":33763328,"mapped_bytes":43032576,"retained_bytes":19881984,"metadata_bytes":5119040,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22312168,"active":27144192,"metadata":5119040,"resident":33763328,"mapped":43032576,"retained":19881984,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21302880,"active_bytes":26517504,"resident_bytes":33984512,"mapped_bytes":43253760,"retained_bytes":19660800,"metadata_bytes":5118496,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21302880,"active":26517504,"metadata":5118496,"resident":33984512,"mapped":43253760,"retained":19660800,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22444584,"active_bytes":26947584,"resident_bytes":33251328,"mapped_bytes":42520576,"retained_bytes":20393984,"metadata_bytes":5119808,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22444584,"active":26947584,"metadata":5119808,"resident":33251328,"mapped":42520576,"retained":20393984,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21974400,"active_bytes":27066368,"resident_bytes":34095104,"mapped_bytes":43364352,"retained_bytes":19550208,"metadata_bytes":5118560,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21974400,"active":27066368,"metadata":5118560,"resident":34095104,"mapped":43364352,"retained":19550208,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22943600,"active_bytes":27844608,"resident_bytes":34209792,"mapped_bytes":43474944,"retained_bytes":19439616,"metadata_bytes":5123264,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22943600,"active":27844608,"metadata":5123264,"resident":34209792,"mapped":43474944,"retained":19439616,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22833592,"active_bytes":27668480,"resident_bytes":34136064,"mapped_bytes":43401216,"retained_bytes":19513344,"metadata_bytes":5123200,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22833592,"active":27668480,"metadata":5123200,"resident":34136064,"mapped":43401216,"retained":19513344,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22456856,"active_bytes":27160576,"resident_bytes":33767424,"mapped_bytes":43032576,"retained_bytes":19881984,"metadata_bytes":5122496,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22456856,"active":27160576,"metadata":5122496,"resident":33767424,"mapped":43032576,"retained":19881984,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21984656,"active_bytes":26640384,"resident_bytes":32964608,"mapped_bytes":42229760,"retained_bytes":20684800,"metadata_bytes":5122016,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21984656,"active":26640384,"metadata":5122016,"resident":32964608,"mapped":42229760,"retained":20684800,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21495608,"active_bytes":26501120,"resident_bytes":33320960,"mapped_bytes":42586112,"retained_bytes":20328448,"metadata_bytes":5122560,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21495608,"active":26501120,"metadata":5122560,"resident":33320960,"mapped":42586112,"retained":20328448,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22792416,"active_bytes":27291648,"resident_bytes":33857536,"mapped_bytes":43122688,"retained_bytes":19791872,"metadata_bytes":5122176,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22792416,"active":27291648,"metadata":5122176,"resident":33857536,"mapped":43122688,"retained":19791872,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21260056,"active_bytes":26222592,"resident_bytes":33411072,"mapped_bytes":42676224,"retained_bytes":20238336,"metadata_bytes":5122560,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21260056,"active":26222592,"metadata":5122560,"resident":33411072,"mapped":42676224,"retained":20238336,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":21997392,"active_bytes":27099136,"resident_bytes":34725888,"mapped_bytes":43991040,"retained_bytes":18923520,"metadata_bytes":5121408,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":21997392,"active":27099136,"metadata":5121408,"resident":34725888,"mapped":43991040,"retained":18923520,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22351704,"active_bytes":27176960,"resident_bytes":33832960,"mapped_bytes":43098112,"retained_bytes":19816448,"metadata_bytes":5124480,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22351704,"active":27176960,"metadata":5124480,"resident":33832960,"mapped":43098112,"retained":19816448,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22822024,"active_bytes":28041216,"resident_bytes":34697216,"mapped_bytes":43962368,"retained_bytes":18952192,"metadata_bytes":5123584,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22822024,"active":28041216,"metadata":5123584,"resident":34697216,"mapped":43962368,"retained":18952192,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22776328,"active_bytes":27201536,"resident_bytes":33357824,"mapped_bytes":42622976,"retained_bytes":20291584,"metadata_bytes":5123328,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22776328,"active":27201536,"metadata":5123328,"resident":33357824,"mapped":42622976,"retained":20291584,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22819032,"active_bytes":27283456,"resident_bytes":33353728,"mapped_bytes":42618880,"retained_bytes":20295680,"metadata_bytes":5121952,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22819032,"active":27283456,"metadata":5121952,"resident":33353728,"mapped":42618880,"retained":20295680,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22068112,"active_bytes":27009024,"resident_bytes":33406976,"mapped_bytes":42672128,"retained_bytes":20242432,"metadata_bytes":5121952,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22068112,"active":27009024,"metadata":5121952,"resident":33406976,"mapped":42672128,"retained":20242432,"background_thread":true}}
+R3 guards 1 4
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22277080,"active_bytes":27176960,"resident_bytes":33394688,"mapped_bytes":42659840,"retained_bytes":20254720,"metadata_bytes":5121408,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22277080,"active":27176960,"metadata":5121408,"resident":33394688,"mapped":42659840,"retained":20254720,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":22350096,"active_bytes":27443200,"resident_bytes":33783808,"mapped_bytes":43048960,"retained_bytes":19865600,"metadata_bytes":5123264,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":22350096,"active":27443200,"metadata":5123264,"resident":33783808,"mapped":43048960,"retained":19865600,"background_thread":true}}
+R3 guards 1 4
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":20979144,"active_bytes":25653248,"resident_bytes":28971008,"mapped_bytes":38236160,"retained_bytes":24678400,"metadata_bytes":5117696,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":20979144,"active":25653248,"metadata":5117696,"resident":28971008,"mapped":38236160,"retained":24678400,"background_thread":true}}

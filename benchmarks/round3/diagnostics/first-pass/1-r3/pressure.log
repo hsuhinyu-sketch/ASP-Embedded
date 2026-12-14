@@ -1,0 +1,5 @@
+2026-12-14T11:41:02.904857Z	error	security_audit	external security configuration is invalid	connection.id=639 request.id=4632 request_id=d5913f79-c536-41b7-a529-be54bdad75cc error=remote security worker limit reached
+2026-12-14T11:41:02.904850Z	error	security_audit	external security configuration is invalid	connection.id=701 request.id=4633 request_id=3d397783-009f-4742-8330-657a8797cdb2 error=remote security worker limit reached
+2026-12-14T11:41:02.904881Z	error	security_audit	external security configuration is invalid	connection.id=691 request.id=4634 request_id=56211808-3bd1-40b3-9d1a-00c5727f7166 error=remote security worker limit reached
+2026-12-14T11:41:02.904890Z	error	security_audit	external security configuration is invalid	connection.id=614 request.id=4635 request_id=72a684d9-e23a-40e5-a062-faff7dca4e74 error=remote security worker limit reached
+2026-12-14T11:41:03.158430Z	info	ai_security_platform_runtime::security_events::group_commit	managed audit drained	committed=16844 groups=321 failures=0

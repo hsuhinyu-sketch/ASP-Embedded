@@ -765,6 +765,7 @@ dependencies = [
  "security-types",
  "serde",
  "serde_json",
+ "tracing",
 ]
 
 [[package]]

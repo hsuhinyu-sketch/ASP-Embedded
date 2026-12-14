@@ -4,7 +4,10 @@ use tokio::sync::{Semaphore, SemaphorePermit};
 static REMOTE_DECISIONS: Semaphore = Semaphore::const_new(32);
 // Only local durable operations may wait for admission. Remote providers still
 // fail immediately at saturation. Waiting futures do not consume blocking threads.
-static LOCAL_WAITERS: Semaphore = Semaphore::const_new(96);
+// A released worker permit may already be assigned to a waiting future
+// which has not been polled to drop its waiter slot yet. Reserve one bounded
+// slot per in-flight local call, including these handoffs. Only 32 can run.
+static LOCAL_WAITERS: Semaphore = Semaphore::const_new(256);
 
 #[cfg(test)]
 tokio::task_local! { static TEST_POOL: &'static Semaphore; }
@@ -54,17 +57,27 @@ pub(super) async fn evaluate_with_admission<T: Send + 'static>(
 	local_required: bool,
 	work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, &'static str> {
+	let start = std::time::Instant::now();
 	let permit = match reserve() {
 		Ok(permit) => permit,
 		Err(error) if local_required => {
-			let _slot = LOCAL_WAITERS.try_acquire().map_err(|_| error)?;
+			let _slot = LOCAL_WAITERS.try_acquire().map_err(|_| {
+				tracing::warn!(target: "asp_audit_timing", reason = "slots_full", "admission failed");
+				error
+			})?;
 			tokio::time::timeout(std::time::Duration::from_millis(100), pool().acquire())
 				.await
-				.map_err(|_| error)?
-				.map_err(|_| error)?
+				.map_err(|_| {
+					tracing::warn!(target: "asp_audit_timing", reason = "admission_timeout", "admission failed");
+					error
+				})?
+				.map_err(|_| "security worker pool closed")?
 		},
 		Err(error) => return Err(error),
 	};
+	if local_required {
+		tracing::debug!(target: "asp_audit_timing", admission_ns = start.elapsed().as_nanos() as u64, "admitted");
+	}
 	tokio::task::spawn_blocking(move || {
 		let _permit = permit;
 		work()

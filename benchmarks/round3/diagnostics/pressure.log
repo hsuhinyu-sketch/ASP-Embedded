@@ -1,0 +1,1517 @@
+R3 heap {"kind":"jemalloc","comparable":{"allocated_bytes":741568,"active_bytes":868352,"resident_bytes":5877760,"mapped_bytes":9256960,"retained_bytes":3325952,"metadata_bytes":5061120,"committed_bytes":null,"allocator_structures":null},"specific":{"kind":"jemalloc","allocated":741568,"active":868352,"metadata":5061120,"resident":5877760,"mapped":9256960,"retained":3325952,"background_thread":true}}
+R3 guards 1 4
+R3 events 32 64
+R3 acks 32 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 32 64
+R3 acks 32 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 48 64
+R3 acks 48 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 61 64
+R3 acks 61 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+2026-12-14T11:15:32.562590Z	error	security_audit	external security configuration is invalid	connection.id=400 request.id=3503 request_id=749161ee-cacb-45a4-a839-cccfa4f9f493 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.562733Z	error	security_audit	external security configuration is invalid	connection.id=381 request.id=3505 request_id=a550f049-1dde-4791-a258-2d8bdab35555 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563168Z	error	security_audit	external security configuration is invalid	connection.id=401 request.id=3509 request_id=5eb30383-0a17-4b0a-9c40-0665ccb9036a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563247Z	error	security_audit	external security configuration is invalid	connection.id=484 request.id=3510 request_id=ac91e8ff-1ae3-4e8d-b91e-2931ebf5ba25 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563368Z	error	security_audit	external security configuration is invalid	connection.id=414 request.id=3511 request_id=31b9f191-9f30-45bc-b51a-9bbb76a314ee error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563430Z	error	security_audit	external security configuration is invalid	connection.id=556 request.id=3512 request_id=f6a923c8-714b-4cc3-84b4-ee459fb1441c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563560Z	error	security_audit	external security configuration is invalid	connection.id=495 request.id=3513 request_id=897e9418-6349-4fbb-af6a-bb604786c7cd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563640Z	error	security_audit	external security configuration is invalid	connection.id=474 request.id=3514 request_id=fee27049-7d27-42bc-beac-8da5ac3a3a49 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563759Z	error	security_audit	external security configuration is invalid	connection.id=455 request.id=3515 request_id=b2352a9e-3167-4f98-8cda-ccc0390fbdde error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.563839Z	error	security_audit	external security configuration is invalid	connection.id=509 request.id=3516 request_id=53e66fa2-3c5c-43b3-9901-975e469fa633 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565119Z	error	security_audit	external security configuration is invalid	connection.id=404 request.id=3537 request_id=11358be4-435a-4789-8abd-d4a182d729ca error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565220Z	error	security_audit	external security configuration is invalid	connection.id=560 request.id=3538 request_id=5a28f424-d1da-4819-99c3-275e1c78a044 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565259Z	error	security_audit	external security configuration is invalid	connection.id=418 request.id=3539 request_id=b57a993a-4a06-4317-a79e-ba750f92a21e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565384Z	error	security_audit	external security configuration is invalid	connection.id=512 request.id=3540 request_id=a364d63b-19c7-455f-8b8b-a35f50e4c428 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565430Z	error	security_audit	external security configuration is invalid	connection.id=459 request.id=3541 request_id=e9c0497f-3ae0-47c8-8699-d70306097cc5 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.565450Z	error	security_audit	external security configuration is invalid	connection.id=488 request.id=3542 request_id=61eeed17-4854-4f54-aaa9-68b0610b66b2 error=remote security worker limit reached
+2026-12-14T11:15:32.565456Z	error	security_audit	external security configuration is invalid	connection.id=405 request.id=3543 request_id=88703fb4-01f3-41f6-a320-291f6a894ddf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.565626Z	error	security_audit	external security configuration is invalid	connection.id=481 request.id=3546 request_id=723d3355-6d40-46f3-bbcc-ab852d7f7d4d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.566588Z	error	security_audit	external security configuration is invalid	connection.id=480 request.id=3567 request_id=b627cbf1-6bc2-426c-a0ab-7e3d37ece0b3 error=remote security worker limit reached
+2026-12-14T11:15:32.566600Z	error	security_audit	external security configuration is invalid	connection.id=514 request.id=3565 request_id=25eaea63-fadf-4fe7-9b48-3498ab3dd70c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.566666Z	error	security_audit	external security configuration is invalid	connection.id=479 request.id=3568 request_id=d6796a4f-8195-4462-be61-86f0ac1fa3e4 error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+2026-12-14T11:15:32.581926Z	error	security_audit	external security configuration is invalid	connection.id=429 request.id=3728 request_id=d9857fdc-f816-40a0-8a02-053083e4ee32 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.581959Z	error	security_audit	external security configuration is invalid	connection.id=502 request.id=3729 request_id=9caaf739-9cef-4fac-8d4c-5b61748bb8b9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.581979Z	error	security_audit	external security configuration is invalid	connection.id=519 request.id=3730 request_id=5204506b-e121-4b56-8ad4-1e2873807d9f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582112Z	error	security_audit	external security configuration is invalid	connection.id=353 request.id=3731 request_id=b70db910-5bf4-4be0-b36f-4499b2905828 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582132Z	error	security_audit	external security configuration is invalid	connection.id=398 request.id=3734 request_id=0dcb50a2-6be9-4051-9fb2-e7c3061fab78 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.582169Z	error	security_audit	external security configuration is invalid	connection.id=330 request.id=3735 request_id=3d3d879b-cbae-4135-9147-cebff2b14d27 error=remote security worker limit reached
+2026-12-14T11:15:32.582181Z	error	security_audit	external security configuration is invalid	connection.id=410 request.id=3736 request_id=d54a4368-3e6f-4557-a8cb-55edcaf92cd5 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582240Z	error	security_audit	external security configuration is invalid	connection.id=517 request.id=3737 request_id=71d760db-25f4-434e-9a53-a879cfdf9ae7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582342Z	error	security_audit	external security configuration is invalid	connection.id=450 request.id=3739 request_id=0cc29822-82eb-4cba-ab8d-095b3bf8d769 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.582363Z	error	security_audit	external security configuration is invalid	connection.id=361 request.id=3740 request_id=1c7883a7-5d25-4083-88c2-d53cc6f55fa4 error=remote security worker limit reached
+2026-12-14T11:15:32.582367Z	error	security_audit	external security configuration is invalid	connection.id=434 request.id=3742 request_id=33b7ab9d-224f-40cf-a9d4-65c90566694d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582400Z	error	security_audit	external security configuration is invalid	connection.id=407 request.id=3741 request_id=c28c0c8e-f622-474d-9a3c-2eb9a79370be error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.582500Z	error	security_audit	external security configuration is invalid	connection.id=378 request.id=3743 request_id=bae9ee0e-6376-455a-a089-60787107a47b error=remote security worker limit reached
+2026-12-14T11:15:32.582506Z	error	security_audit	external security configuration is invalid	connection.id=464 request.id=3744 request_id=f647c586-8bed-41a6-89dd-3124b3d2271f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582550Z	error	security_audit	external security configuration is invalid	connection.id=489 request.id=3746 request_id=9457990d-76e8-45f0-a948-86733ea4a09c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.582667Z	error	security_audit	external security configuration is invalid	connection.id=324 request.id=3748 request_id=d618b9b7-01a6-486e-b942-f7e2ee517873 error=remote security worker limit reached
+2026-12-14T11:15:32.582676Z	error	security_audit	external security configuration is invalid	connection.id=462 request.id=3749 request_id=3386a32a-4bbe-4ef6-8c77-e9765ddf8345 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582767Z	error	security_audit	external security configuration is invalid	connection.id=398 request.id=3750 request_id=f51140c2-d71e-47b3-961a-6224d49c89ea error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.582809Z	error	security_audit	external security configuration is invalid	connection.id=366 request.id=3753 request_id=e217f21d-107f-49d9-b8af-fd88ff862711 error=remote security worker limit reached
+2026-12-14T11:15:32.582816Z	error	security_audit	external security configuration is invalid	connection.id=478 request.id=3752 request_id=42796708-de93-4f37-9a3b-605a2bb40e03 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.582916Z	error	security_audit	external security configuration is invalid	connection.id=463 request.id=3755 request_id=6887728b-921b-4fa5-8d97-b1dcf4582efb error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.583511Z	error	security_audit	external security configuration is invalid	connection.id=344 request.id=3770 request_id=f752fdfc-1e1b-48f9-b7d0-0e1bcbb7bb72 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.583542Z	error	security_audit	external security configuration is invalid	connection.id=410 request.id=3771 request_id=56359233-9f33-4d4f-9150-66d8ba2ca1db error=remote security worker limit reached
+2026-12-14T11:15:32.583550Z	error	security_audit	external security configuration is invalid	connection.id=420 request.id=3768 request_id=a2208aa0-735b-46ad-a63b-2289ac9f36de error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584029Z	error	security_audit	external security configuration is invalid	connection.id=540 request.id=3781 request_id=153f6124-f2ac-4ecc-ad52-92a9612b4389 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584180Z	error	security_audit	external security configuration is invalid	connection.id=341 request.id=3785 request_id=6e2c471d-675c-4581-af7d-0e2a89706edf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584189Z	error	security_audit	external security configuration is invalid	connection.id=491 request.id=3787 request_id=5ef81968-de6e-49e3-a5b5-a81df836a97e error=remote security worker limit reached
+2026-12-14T11:15:32.584203Z	error	security_audit	external security configuration is invalid	connection.id=427 request.id=3786 request_id=8d367511-3dd4-4820-afce-422ac0b62d74 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584227Z	error	security_audit	external security configuration is invalid	connection.id=312 request.id=3788 request_id=00a49a82-28a4-420d-98be-803a46e4a93c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584311Z	error	security_audit	external security configuration is invalid	connection.id=419 request.id=3791 request_id=092519cc-a036-4fdb-8745-1d19eaba9f3c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584336Z	error	security_audit	external security configuration is invalid	connection.id=445 request.id=3792 request_id=47b337ed-3c70-4780-ad74-09c355f45ab7 error=remote security worker limit reached
+2026-12-14T11:15:32.584345Z	error	security_audit	external security configuration is invalid	connection.id=556 request.id=3789 request_id=fb6cdcde-a800-4f7c-a167-7adac0f0e6e0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584366Z	error	security_audit	external security configuration is invalid	connection.id=340 request.id=3790 request_id=7f6cdc33-510f-4d29-879d-bbbcf990a9f4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584464Z	error	security_audit	external security configuration is invalid	connection.id=406 request.id=3793 request_id=4a52794c-900c-44bc-b54c-eb63d2e13a77 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584476Z	error	security_audit	external security configuration is invalid	connection.id=315 request.id=3794 request_id=fdd5bd92-adc1-43d0-978a-1f387ab01868 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584482Z	error	security_audit	external security configuration is invalid	connection.id=474 request.id=3795 request_id=3101451a-f75d-4fa5-89fb-8df9f422e6c5 error=remote security worker limit reached
+2026-12-14T11:15:32.584490Z	error	security_audit	external security configuration is invalid	connection.id=548 request.id=3796 request_id=1dc04603-0d79-442e-bb32-f22c237b998f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584610Z	error	security_audit	external security configuration is invalid	connection.id=549 request.id=3797 request_id=a4fbdf17-f813-4191-b724-bb3e31c55da1 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584630Z	error	security_audit	external security configuration is invalid	connection.id=343 request.id=3799 request_id=82c2263b-7053-4a16-a9fd-7972396b5021 error=remote security worker limit reached
+2026-12-14T11:15:32.584640Z	error	security_audit	external security configuration is invalid	connection.id=495 request.id=3800 request_id=3f30104c-2803-4b4e-a009-54a13b49ea64 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584649Z	error	security_audit	external security configuration is invalid	connection.id=461 request.id=3798 request_id=5fce3433-eabc-4aea-84ab-dee101e9bd3c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584756Z	error	security_audit	external security configuration is invalid	connection.id=368 request.id=3802 request_id=a48fbce8-749f-4815-89a8-9d301c0c3058 error=remote security worker limit reached
+2026-12-14T11:15:32.584767Z	error	security_audit	external security configuration is invalid	connection.id=333 request.id=3801 request_id=7c6bbdfd-87b2-4be3-a8d4-3ed4e4698093 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.584804Z	error	security_audit	external security configuration is invalid	connection.id=317 request.id=3803 request_id=811b521b-f11b-4d15-96da-61cd701cf017 error=remote security worker limit reached
+2026-12-14T11:15:32.584813Z	error	security_audit	external security configuration is invalid	connection.id=497 request.id=3804 request_id=9c4a3f5b-f220-4be3-9465-a8af6f9646be error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584874Z	error	security_audit	external security configuration is invalid	connection.id=362 request.id=3805 request_id=8d33334a-2903-4dff-b4d9-ea8142812213 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584901Z	error	security_audit	external security configuration is invalid	connection.id=421 request.id=3806 request_id=592f49cf-7adf-4051-b71e-69fd40c478f8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.584918Z	error	security_audit	external security configuration is invalid	connection.id=372 request.id=3807 request_id=ec212e09-f0e0-4e41-a1db-ee0ade965663 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585067Z	error	security_audit	external security configuration is invalid	connection.id=380 request.id=3811 request_id=9a139588-2452-4c97-903e-c08e61e8a53f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585084Z	error	security_audit	external security configuration is invalid	connection.id=316 request.id=3810 request_id=c80442e9-d3be-407a-a421-7898e1303ec0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585114Z	error	security_audit	external security configuration is invalid	connection.id=440 request.id=3812 request_id=5d9b0c3b-879b-45e3-986f-932ab409ba33 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585185Z	error	security_audit	external security configuration is invalid	connection.id=544 request.id=3813 request_id=8e890f02-ed59-4012-8352-aa4446f73b6d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585204Z	error	security_audit	external security configuration is invalid	connection.id=334 request.id=3814 request_id=9d9a32b8-531c-49a7-83db-61af7cf8a7de error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585274Z	error	security_audit	external security configuration is invalid	connection.id=414 request.id=3815 request_id=084cc416-b217-4e97-ab0a-7b226f23e5a9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585333Z	error	security_audit	external security configuration is invalid	connection.id=541 request.id=3818 request_id=43dc94b2-f537-4717-a3b0-74b2cdde6ddf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585368Z	error	security_audit	external security configuration is invalid	connection.id=342 request.id=3817 request_id=645a42a9-499d-4fd7-a999-ba921ceaa103 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585439Z	error	security_audit	external security configuration is invalid	connection.id=357 request.id=3820 request_id=f1befcc8-2572-4e92-874c-3c0bbafbbb6d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585464Z	error	security_audit	external security configuration is invalid	connection.id=539 request.id=3821 request_id=12b5db70-d590-43c5-8477-c658f6da142d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585501Z	error	security_audit	external security configuration is invalid	connection.id=498 request.id=3823 request_id=6b331039-23dd-4f1a-ac1d-c15b5c61d4bf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585518Z	error	security_audit	external security configuration is invalid	connection.id=387 request.id=3822 request_id=028432e3-536b-46ad-9c6d-1f21dcea4a6a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585655Z	error	security_audit	external security configuration is invalid	connection.id=390 request.id=3826 request_id=f59066e9-ad93-4f77-99fe-b2b5d598b9a8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585677Z	error	security_audit	external security configuration is invalid	connection.id=460 request.id=3827 request_id=98c6642b-b03d-4639-a56c-b5cd829715bb error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.585698Z	error	security_audit	external security configuration is invalid	connection.id=537 request.id=3828 request_id=e51e539e-d524-4232-9e0f-db57ecd19015 error=remote security worker limit reached
+2026-12-14T11:15:32.585704Z	error	security_audit	external security configuration is invalid	connection.id=370 request.id=3829 request_id=b90a5ace-5ba4-487f-b990-abe51cd7512f error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.585799Z	error	security_audit	external security configuration is invalid	connection.id=484 request.id=3831 request_id=1a6ee601-bf6e-46cf-a4dd-089361984750 error=remote security worker limit reached
+2026-12-14T11:15:32.585804Z	error	security_audit	external security configuration is invalid	connection.id=500 request.id=3830 request_id=56b47a68-dcd3-4e96-9d27-0321850773b6 error=remote security worker limit reached
+2026-12-14T11:15:32.585810Z	error	security_audit	external security configuration is invalid	connection.id=389 request.id=3832 request_id=fe74f8cd-f0ff-4b30-a21c-5cb3899477e2 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.585955Z	error	security_audit	external security configuration is invalid	connection.id=489 request.id=3835 request_id=54dde87d-8f26-44bb-bef2-79e2d779d905 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585963Z	error	security_audit	external security configuration is invalid	connection.id=384 request.id=3837 request_id=a4ab398d-6fb9-4bcc-ab7d-cf8d0650cd45 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.585975Z	error	security_audit	external security configuration is invalid	connection.id=546 request.id=3834 request_id=883c8351-1a6d-4131-8677-fb7c1447ef93 error=remote security worker limit reached
+2026-12-14T11:15:32.585981Z	error	security_audit	external security configuration is invalid	connection.id=328 request.id=3836 request_id=8f8d4b4f-3c97-4ed7-a593-c7a8181324d5 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.586329Z	error	security_audit	external security configuration is invalid	connection.id=387 request.id=3848 request_id=c69668ab-61d0-4187-a31e-76108a302732 error=remote security worker limit reached
+2026-12-14T11:15:32.586338Z	error	security_audit	external security configuration is invalid	connection.id=334 request.id=3847 request_id=a439c9a3-00c6-46de-a273-8816d0b8bd6e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.586375Z	error	security_audit	external security configuration is invalid	connection.id=551 request.id=3850 request_id=af49ce9a-c433-42f3-b249-5601125249b1 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.586464Z	error	security_audit	external security configuration is invalid	connection.id=460 request.id=3852 request_id=5401cf9d-9951-4784-aa48-d1ac8c67fe22 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.586474Z	error	security_audit	external security configuration is invalid	connection.id=332 request.id=3853 request_id=ed3cf0fd-40e7-465b-8fd7-b393bf28ab94 error=remote security worker limit reached
+2026-12-14T11:15:32.586482Z	error	security_audit	external security configuration is invalid	connection.id=481 request.id=3851 request_id=d4e909cb-8b10-4a66-a079-413c9f8eecd4 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.586609Z	error	security_audit	external security configuration is invalid	connection.id=500 request.id=3856 request_id=7c88a5b9-de6d-4d4b-918a-7bd378e5b822 error=remote security worker limit reached
+2026-12-14T11:15:32.586622Z	error	security_audit	external security configuration is invalid	connection.id=415 request.id=3857 request_id=301fad88-f43d-4f5e-bff4-850dff6e59d8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587062Z	error	security_audit	external security configuration is invalid	connection.id=429 request.id=3866 request_id=29dec93d-92a0-4e73-8212-923cf8f81460 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587159Z	error	security_audit	external security configuration is invalid	connection.id=525 request.id=3869 request_id=a3e56a9e-b5fc-4ca7-87eb-978e134e8876 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.587249Z	error	security_audit	external security configuration is invalid	connection.id=474 request.id=3872 request_id=60a45631-a1d0-4fcd-8f3d-559b7b78e4d8 error=remote security worker limit reached
+2026-12-14T11:15:32.587259Z	error	security_audit	external security configuration is invalid	connection.id=361 request.id=3871 request_id=0129efb5-5b1d-4d94-a394-bfe506be04c2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587301Z	error	security_audit	external security configuration is invalid	connection.id=385 request.id=3873 request_id=f7549cc2-3740-43a8-9b37-8ad7b89a8c7c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587476Z	error	security_audit	external security configuration is invalid	connection.id=441 request.id=3876 request_id=1ccd2fdc-2a11-44d5-ae90-8155d4d18a41 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587511Z	error	security_audit	external security configuration is invalid	connection.id=338 request.id=3877 request_id=ad5c5d73-8670-4ea6-8b56-9bc9a08c7582 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587542Z	error	security_audit	external security configuration is invalid	connection.id=414 request.id=3878 request_id=80dad378-8414-4ec6-9ba2-fb725ddf6c79 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587590Z	error	security_audit	external security configuration is invalid	connection.id=366 request.id=3879 request_id=629a177e-bfd9-4ce7-9f00-9c9013694efe error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587622Z	error	security_audit	external security configuration is invalid	connection.id=546 request.id=3880 request_id=454206b5-a1fa-4739-8612-0f214ff63170 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587683Z	error	security_audit	external security configuration is invalid	connection.id=357 request.id=3881 request_id=346c57c8-8649-40a8-9ea2-e9628d0796a6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587707Z	error	security_audit	external security configuration is invalid	connection.id=328 request.id=3882 request_id=94a755ce-0a1d-4ab9-8cf7-0e65d1b008f4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587757Z	error	security_audit	external security configuration is invalid	connection.id=455 request.id=3883 request_id=647534ad-b59c-435d-b305-76c4ac00535d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.587837Z	error	security_audit	external security configuration is invalid	connection.id=480 request.id=3885 request_id=0682bbc1-37a1-4caa-8c8d-4f52c3831128 error=remote security worker limit reached
+2026-12-14T11:15:32.587845Z	error	security_audit	external security configuration is invalid	connection.id=521 request.id=3884 request_id=c6672c49-8f8e-4bd1-a6a8-a770a05b6521 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.587889Z	error	security_audit	external security configuration is invalid	connection.id=511 request.id=3886 request_id=ae2174c3-a702-47ba-bc23-06230e7346d3 error=remote security worker limit reached
+2026-12-14T11:15:32.587897Z	error	security_audit	external security configuration is invalid	connection.id=356 request.id=3887 request_id=59993a42-fa4f-4d87-b2c3-a11a448fc90e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587959Z	error	security_audit	external security configuration is invalid	connection.id=410 request.id=3889 request_id=489e4167-ee70-4b5c-a393-06c47de23a8b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.587979Z	error	security_audit	external security configuration is invalid	connection.id=390 request.id=3888 request_id=061ede9f-ed3c-4a5b-a37b-a42835309ff4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.588045Z	error	security_audit	external security configuration is invalid	connection.id=315 request.id=3890 request_id=584cc79f-906d-43fa-92a8-64a604448656 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.588085Z	error	security_audit	external security configuration is invalid	connection.id=396 request.id=3891 request_id=6be4fc87-589d-491a-adfc-5c9cca1834de error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.588101Z	error	security_audit	external security configuration is invalid	connection.id=332 request.id=3892 request_id=05045e45-04f6-4ebe-a8a7-7ee1145c2af3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.588127Z	error	security_audit	external security configuration is invalid	connection.id=484 request.id=3893 request_id=5ce4891b-d90a-47de-a91e-aa6b060e9bcf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.588178Z	error	security_audit	external security configuration is invalid	connection.id=343 request.id=3894 request_id=b0295b64-9821-4ba2-82c1-e36f4ca91892 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.588709Z	error	security_audit	external security configuration is invalid	connection.id=395 request.id=3905 request_id=dbf8464d-e7bc-488c-9200-273cae6c26ca error=remote security worker limit reached
+2026-12-14T11:15:32.588716Z	error	security_audit	external security configuration is invalid	connection.id=549 request.id=3904 request_id=94023157-d5be-4f8a-af72-3bebfe4b250b error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.588871Z	error	security_audit	external security configuration is invalid	connection.id=469 request.id=3908 request_id=20871644-383e-4f88-a514-d69da9068e42 error=remote security worker limit reached
+2026-12-14T11:15:32.588882Z	error	security_audit	external security configuration is invalid	connection.id=385 request.id=3909 request_id=f983aaba-2762-4ac6-aa28-c21855180037 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589010Z	error	security_audit	external security configuration is invalid	connection.id=403 request.id=3911 request_id=828f4678-ccc6-4051-ab2d-cb626728cd35 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589052Z	error	security_audit	external security configuration is invalid	connection.id=421 request.id=3913 request_id=0c34127e-c7ed-4831-91f7-b64e103dc514 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589209Z	error	security_audit	external security configuration is invalid	connection.id=544 request.id=3916 request_id=607f39ad-5cb8-4a03-945e-a79bfcbb8a16 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589240Z	error	security_audit	external security configuration is invalid	connection.id=427 request.id=3917 request_id=c126e9d6-37e9-47b4-aed1-659a51ae029c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589262Z	error	security_audit	external security configuration is invalid	connection.id=356 request.id=3918 request_id=da44edd8-4d7e-47ee-a9c2-08e62cc2056f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589378Z	error	security_audit	external security configuration is invalid	connection.id=312 request.id=3920 request_id=38d40cb7-2bed-4959-8a79-938ebf96f75f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589396Z	error	security_audit	external security configuration is invalid	connection.id=541 request.id=3921 request_id=1a1c8b1e-c26f-4cc7-aace-384194c5e633 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589419Z	error	security_audit	external security configuration is invalid	connection.id=377 request.id=3922 request_id=003243ea-ad9f-4518-8bd6-d51465386034 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589477Z	error	security_audit	external security configuration is invalid	connection.id=476 request.id=3923 request_id=aef6c1a9-dbca-4bb6-afba-e369c57f032a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589535Z	error	security_audit	external security configuration is invalid	connection.id=539 request.id=3926 request_id=83e1d024-f2a3-46ef-94ee-9a707476c17a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.589567Z	error	security_audit	external security configuration is invalid	connection.id=486 request.id=3925 request_id=8e956433-5392-4684-a2e1-0eae8a510111 error=remote security worker limit reached
+2026-12-14T11:15:32.589575Z	error	security_audit	external security configuration is invalid	connection.id=445 request.id=3924 request_id=4c19f4b3-3b8f-4f9b-9e35-5ed3d776134d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589596Z	error	security_audit	external security configuration is invalid	connection.id=468 request.id=3927 request_id=c0e0ecc4-71a1-418c-865d-4418299bc3d9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589677Z	error	security_audit	external security configuration is invalid	connection.id=561 request.id=3930 request_id=623c41f8-9f27-4805-bf54-499e566dc7ba error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.589717Z	error	security_audit	external security configuration is invalid	connection.id=328 request.id=3929 request_id=8eddd238-d18b-4860-985f-826604a3b89f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.589728Z	error	security_audit	external security configuration is invalid	connection.id=339 request.id=3931 request_id=58d475a8-be55-4813-9806-2d0de0eea9c1 error=remote security worker limit reached
+2026-12-14T11:15:32.589735Z	error	security_audit	external security configuration is invalid	connection.id=556 request.id=3928 request_id=4a24d4ac-e0f2-4272-b3a7-d71132233d35 error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.589899Z	error	security_audit	external security configuration is invalid	connection.id=385 request.id=3934 request_id=a7b87a46-1c88-470f-bb83-7e98a0512141 error=remote security worker limit reached
+2026-12-14T11:15:32.589908Z	error	security_audit	external security configuration is invalid	connection.id=467 request.id=3935 request_id=010b8e42-acec-4808-b583-513b8d509aa0 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.590748Z	error	security_audit	external security configuration is invalid	connection.id=534 request.id=3948 request_id=e8e681c3-755b-42b0-99b7-fc70f46a2e85 error=remote security worker limit reached
+2026-12-14T11:15:32.590762Z	error	security_audit	external security configuration is invalid	connection.id=437 request.id=3950 request_id=c48eeeb6-4c40-421c-a28a-87b571638699 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.590775Z	error	security_audit	external security configuration is invalid	connection.id=390 request.id=3949 request_id=fb87a505-9908-4b97-b041-37ad8eba0932 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.590861Z	error	security_audit	external security configuration is invalid	connection.id=454 request.id=3952 request_id=2944dc2d-4d51-4a53-97eb-21059ce0df97 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.590895Z	error	security_audit	external security configuration is invalid	connection.id=439 request.id=3951 request_id=d53dd308-535d-4b46-be75-32468034a6f9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.590986Z	error	security_audit	external security configuration is invalid	connection.id=523 request.id=3955 request_id=e6882543-6357-46f1-a8b5-0665de7c260e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.590996Z	error	security_audit	external security configuration is invalid	connection.id=528 request.id=3954 request_id=07965e94-bc0e-4954-9dd1-e26828a89973 error=remote security worker limit reached
+2026-12-14T11:15:32.591008Z	error	security_audit	external security configuration is invalid	connection.id=402 request.id=3953 request_id=446e12bf-680d-4590-be96-062b959195be error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591057Z	error	security_audit	external security configuration is invalid	connection.id=557 request.id=3956 request_id=740acdfd-a7f8-4f81-9cef-cccb8a021a09 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591126Z	error	security_audit	external security configuration is invalid	connection.id=465 request.id=3958 request_id=20cbb94c-f158-4a1b-a2be-11e43267159f error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.591143Z	error	security_audit	external security configuration is invalid	connection.id=430 request.id=3957 request_id=494585bc-090d-4c01-a758-e05335766b4c error=remote security worker limit reached
+2026-12-14T11:15:32.591153Z	error	security_audit	external security configuration is invalid	connection.id=311 request.id=3959 request_id=c0af3993-7e76-46b8-85b4-bf6f4f07fe27 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591195Z	error	security_audit	external security configuration is invalid	connection.id=503 request.id=3960 request_id=8aa88e6d-6a29-4a21-9198-d3a61b84531a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591249Z	error	security_audit	external security configuration is invalid	connection.id=319 request.id=3962 request_id=66c42466-d984-4ccb-9e95-6b9399bb40fd error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.591271Z	error	security_audit	external security configuration is invalid	connection.id=321 request.id=3961 request_id=e2554a78-ff45-4843-b975-534067027554 error=remote security worker limit reached
+2026-12-14T11:15:32.591279Z	error	security_audit	external security configuration is invalid	connection.id=431 request.id=3963 request_id=ee8c860d-c3de-423a-85f0-8debac57cc9f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591338Z	error	security_audit	external security configuration is invalid	connection.id=325 request.id=3964 request_id=8e658a74-2aff-459c-a96d-9a3453f54350 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591383Z	error	security_audit	external security configuration is invalid	connection.id=375 request.id=3965 request_id=480a172b-5774-401e-bca3-4b4c50caf149 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.591400Z	error	security_audit	external security configuration is invalid	connection.id=522 request.id=3967 request_id=fe0b1903-55d6-4873-8b7a-bf88fa28f2cc error=remote security worker limit reached
+2026-12-14T11:15:32.591407Z	error	security_audit	external security configuration is invalid	connection.id=448 request.id=3966 request_id=4b8fb6f4-61dd-4ea4-bc6e-33f1abe92018 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.591530Z	error	security_audit	external security configuration is invalid	connection.id=485 request.id=3971 request_id=97d52377-22fe-4cf9-82d9-d834d6427e1e error=remote security worker limit reached
+2026-12-14T11:15:32.591535Z	error	security_audit	external security configuration is invalid	connection.id=408 request.id=3969 request_id=621fc56d-0df9-4359-baf2-0888d7088f8c error=remote security worker limit reached
+2026-12-14T11:15:32.591541Z	error	security_audit	external security configuration is invalid	connection.id=422 request.id=3970 request_id=312a47e3-610d-4dea-af83-44b476ab74d4 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.591889Z	error	security_audit	external security configuration is invalid	connection.id=349 request.id=3979 request_id=bf1a6d64-17b1-4a38-b364-d3a18d07f82d error=remote security worker limit reached
+2026-12-14T11:15:32.591899Z	error	security_audit	external security configuration is invalid	connection.id=482 request.id=3980 request_id=e8cc1e46-766e-4de3-b0b5-236aaf7de733 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591914Z	error	security_audit	external security configuration is invalid	connection.id=446 request.id=3981 request_id=441b85b8-b336-43f3-b302-ab6a5144d751 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.591943Z	error	security_audit	external security configuration is invalid	connection.id=383 request.id=3982 request_id=d5415646-8b0f-4d8c-b7d0-cbc2f63d1edc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592017Z	error	security_audit	external security configuration is invalid	connection.id=385 request.id=3983 request_id=881aeae9-307b-48e9-bef7-09f7c570eb5c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592040Z	error	security_audit	external security configuration is invalid	connection.id=352 request.id=3984 request_id=890df553-d080-4ba3-ba86-027cdcd2b7c4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592161Z	error	security_audit	external security configuration is invalid	connection.id=436 request.id=3985 request_id=eb3af504-89cb-4f81-a65a-f1984425d38d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592179Z	error	security_audit	external security configuration is invalid	connection.id=347 request.id=3986 request_id=7057e956-4c3a-4ed3-9d74-9caa733901cd error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.592222Z	error	security_audit	external security configuration is invalid	connection.id=337 request.id=3987 request_id=de9c0ca4-bc5b-44a7-8003-4d12a6a2378f error=remote security worker limit reached
+2026-12-14T11:15:32.592229Z	error	security_audit	external security configuration is invalid	connection.id=335 request.id=3988 request_id=3cc368d7-0493-4101-9936-9656dfde0ed3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592299Z	error	security_audit	external security configuration is invalid	connection.id=553 request.id=3989 request_id=caebad8c-dfc3-48a8-ab99-08f7641a503e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592327Z	error	security_audit	external security configuration is invalid	connection.id=467 request.id=3990 request_id=ac8a2493-f9b6-4e1f-92c8-ebd5e10950e2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592388Z	error	security_audit	external security configuration is invalid	connection.id=399 request.id=3991 request_id=63cf41af-52b9-4c03-9f80-7a3b04eb3698 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.592486Z	error	security_audit	external security configuration is invalid	connection.id=448 request.id=3993 request_id=91295e58-9384-4d19-8c4f-d7ce53040f9d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.592542Z	error	security_audit	external security configuration is invalid	connection.id=453 request.id=3994 request_id=21a7b8b4-d4e3-4724-bba1-9ba68b41e359 error=remote security worker limit reached
+2026-12-14T11:15:32.592549Z	error	security_audit	external security configuration is invalid	connection.id=456 request.id=3995 request_id=803266bc-7691-4091-85fa-bd14f168449e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593029Z	error	security_audit	external security configuration is invalid	connection.id=310 request.id=4004 request_id=0eed3269-6071-474a-b629-1d9bd90dc6b3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593052Z	error	security_audit	external security configuration is invalid	connection.id=411 request.id=4007 request_id=c52d6624-ed6a-4d40-83fd-b28dcbdc9c46 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593067Z	error	security_audit	external security configuration is invalid	connection.id=453 request.id=4006 request_id=ea4bffa1-74d7-48f2-b321-f4919b48a2e9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593108Z	error	security_audit	external security configuration is invalid	connection.id=553 request.id=4008 request_id=94ede424-70bf-4c5d-816d-9b9af2f00a4c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593218Z	error	security_audit	external security configuration is invalid	connection.id=322 request.id=4009 request_id=df1cf2af-fb66-451a-8287-88828f2f86af error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.593245Z	error	security_audit	external security configuration is invalid	connection.id=505 request.id=4011 request_id=5431d62a-7930-4db1-8040-cb345c748d8a error=remote security worker limit reached
+2026-12-14T11:15:32.593255Z	error	security_audit	external security configuration is invalid	connection.id=532 request.id=4010 request_id=3132d5a7-feed-4ab6-a87b-176f6c1cf374 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593270Z	error	security_audit	external security configuration is invalid	connection.id=451 request.id=4012 request_id=ee785c6f-4ab7-41fc-ac87-c5811dfd0af9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.593390Z	error	security_audit	external security configuration is invalid	connection.id=412 request.id=4013 request_id=8f4e3ecd-25cd-404a-a72a-0b06cacce6f9 error=remote security worker limit reached
+2026-12-14T11:15:32.593402Z	error	security_audit	external security configuration is invalid	connection.id=467 request.id=4014 request_id=6315debc-db70-42e6-9e86-5f56c7b1c5c2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.593436Z	error	security_audit	external security configuration is invalid	connection.id=388 request.id=4015 request_id=f8f14d24-d9c6-49e2-baad-740075e8fba9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.594195Z	error	security_audit	external security configuration is invalid	connection.id=351 request.id=4030 request_id=2ceb3abb-12b2-4dfc-b863-e44aa756c4e5 error=remote security worker limit reached
+2026-12-14T11:15:32.594206Z	error	security_audit	external security configuration is invalid	connection.id=318 request.id=4029 request_id=bda1d82e-7cfa-4e68-ab15-faa068c82f5e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.594221Z	error	security_audit	external security configuration is invalid	connection.id=501 request.id=4032 request_id=bc464f0a-4b13-415c-82af-74979d72b57a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.594260Z	error	security_audit	external security configuration is invalid	connection.id=483 request.id=4033 request_id=73527b03-03aa-4b77-b7ae-a103336d4057 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.594318Z	error	security_audit	external security configuration is invalid	connection.id=518 request.id=4035 request_id=1811c29b-c632-4c3c-9d37-039268908489 error=remote security worker limit reached
+2026-12-14T11:15:32.594325Z	error	security_audit	external security configuration is invalid	connection.id=493 request.id=4034 request_id=99496bc3-a544-419e-b199-ff10577cdad6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.594466Z	error	security_audit	external security configuration is invalid	connection.id=518 request.id=4036 request_id=d3451681-5e24-4913-9307-ff8480ee2dfc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.594590Z	error	security_audit	external security configuration is invalid	connection.id=494 request.id=4037 request_id=789f5c02-ce8a-4fcd-96e9-b2163996fe6e error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+2026-12-14T11:15:32.664248Z	error	security_audit	external security configuration is invalid	connection.id=708 request.id=4266 request_id=c375504f-e825-4b6c-97c0-550aebd2f8ca error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664291Z	error	security_audit	external security configuration is invalid	connection.id=671 request.id=4268 request_id=a8e34cec-e65e-4df2-ad15-d998f2073e69 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.664330Z	error	security_audit	external security configuration is invalid	connection.id=678 request.id=4270 request_id=fb8a03c7-a943-4d90-b16b-bf303d59f62f error=remote security worker limit reached
+2026-12-14T11:15:32.664336Z	error	security_audit	external security configuration is invalid	connection.id=607 request.id=4269 request_id=8b01173a-ded0-4b82-9370-58fe5245cfa3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664410Z	error	security_audit	external security configuration is invalid	connection.id=620 request.id=4271 request_id=6403b39f-11b9-4708-8ca2-7a87efc57849 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664508Z	error	security_audit	external security configuration is invalid	connection.id=679 request.id=4272 request_id=a2d24df6-34e5-44f0-9249-f291ce761d99 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.664556Z	error	security_audit	external security configuration is invalid	connection.id=726 request.id=4273 request_id=65f13835-0182-4db1-93a7-6ffb2c137b74 error=remote security worker limit reached
+2026-12-14T11:15:32.664564Z	error	security_audit	external security configuration is invalid	connection.id=608 request.id=4274 request_id=b00fca9e-650d-474d-a0f9-e055dbc7ed5d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.664676Z	error	security_audit	external security configuration is invalid	connection.id=723 request.id=4276 request_id=f68dda0e-b803-499f-be0c-52f0ba0c6d0f error=remote security worker limit reached
+2026-12-14T11:15:32.664684Z	error	security_audit	external security configuration is invalid	connection.id=749 request.id=4275 request_id=2913bc84-4b63-429e-9e48-9fad3f536f31 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664718Z	error	security_audit	external security configuration is invalid	connection.id=709 request.id=4277 request_id=a06ec7d2-d1e8-4277-aaa2-8246f96cccb7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664737Z	error	security_audit	external security configuration is invalid	connection.id=672 request.id=4278 request_id=e10b5b63-098b-47d0-9c04-8b3a32dd6464 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.664832Z	error	security_audit	external security configuration is invalid	connection.id=817 request.id=4279 request_id=a38e0e91-091f-48e6-8f0d-e4a19cf17872 error=remote security worker limit reached
+2026-12-14T11:15:32.664838Z	error	security_audit	external security configuration is invalid	connection.id=688 request.id=4281 request_id=bba023f3-5c0a-43cc-8c26-af66bb1a0710 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.664856Z	error	security_audit	external security configuration is invalid	connection.id=685 request.id=4280 request_id=00dde3d4-557a-428d-b13e-3e7ce82d8118 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.665011Z	error	security_audit	external security configuration is invalid	connection.id=812 request.id=4285 request_id=361eed8c-652f-4468-a7b0-c4954b994c5b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665019Z	error	security_audit	external security configuration is invalid	connection.id=621 request.id=4283 request_id=5891ac87-8487-4ba7-8363-84cda480fd44 error=remote security worker limit reached
+2026-12-14T11:15:32.665031Z	error	security_audit	external security configuration is invalid	connection.id=705 request.id=4284 request_id=9a2a91ff-1b87-4d10-acb6-4574748c0a7e error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.665174Z	error	security_audit	external security configuration is invalid	connection.id=566 request.id=4287 request_id=ad05e72a-2c70-4f7b-b34e-d4b190b4ee42 error=remote security worker limit reached
+2026-12-14T11:15:32.665184Z	error	security_audit	external security configuration is invalid	connection.id=727 request.id=4288 request_id=35fbf531-720d-41f6-aa88-5ea40d4104b4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665198Z	error	security_audit	external security configuration is invalid	connection.id=618 request.id=4289 request_id=14e5663c-d331-44e7-9638-56dbf490e9d9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.665361Z	error	security_audit	external security configuration is invalid	connection.id=680 request.id=4291 request_id=7b4c1e5a-a2e3-4071-b78b-2574695361b0 error=remote security worker limit reached
+2026-12-14T11:15:32.665367Z	error	security_audit	external security configuration is invalid	connection.id=724 request.id=4290 request_id=66736212-0ce8-4c7e-a410-8a61d7049e8a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665380Z	error	security_audit	external security configuration is invalid	connection.id=710 request.id=4292 request_id=6679e588-8ae3-4b70-8136-d31f56c2456d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.665520Z	error	security_audit	external security configuration is invalid	connection.id=565 request.id=4294 request_id=3aa1658e-2ee1-4f87-9a9f-d146c68a66bd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665529Z	error	security_audit	external security configuration is invalid	connection.id=706 request.id=4296 request_id=e89cfd3e-6290-4b96-b610-8687ad739250 error=remote security worker limit reached
+2026-12-14T11:15:32.665539Z	error	security_audit	external security configuration is invalid	connection.id=689 request.id=4295 request_id=4a871c09-7d05-4f58-998e-e49ed8467396 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665678Z	error	security_audit	external security configuration is invalid	connection.id=814 request.id=4298 request_id=128464ff-409a-4e5e-a3b9-3d335d1d5b01 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665746Z	error	security_audit	external security configuration is invalid	connection.id=728 request.id=4299 request_id=c72fbaf1-76c6-4e59-9964-db76bf6dc80d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.665898Z	error	security_audit	external security configuration is invalid	connection.id=622 request.id=4301 request_id=ad9e9222-38cc-45e1-8d8a-cfc0f45e752d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.666014Z	error	security_audit	external security configuration is invalid	connection.id=677 request.id=4303 request_id=ff90b962-c611-49ab-8c39-9419b7a72ca0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.666043Z	error	security_audit	external security configuration is invalid	connection.id=681 request.id=4304 request_id=e0dedfeb-26a6-46d6-858b-a0c236e6c41f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.666127Z	error	security_audit	external security configuration is invalid	connection.id=690 request.id=4305 request_id=faccd89e-c546-40fa-ad3c-7d20802c7224 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.666306Z	error	security_audit	external security configuration is invalid	connection.id=716 request.id=4308 request_id=dc23ec5b-8696-4215-bafa-b745806551dd error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+2026-12-14T11:15:32.667698Z	error	security_audit	external security configuration is invalid	connection.id=616 request.id=4335 request_id=e1b044d5-f991-4986-b550-7bb31a84ce21 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.681952Z	error	security_audit	external security configuration is invalid	connection.id=758 request.id=4478 request_id=f14c839f-0b24-4d26-a3aa-2703fb4232a7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.681984Z	error	security_audit	external security configuration is invalid	connection.id=630 request.id=4477 request_id=6f23ed5e-c099-4356-8846-bcb0da5d198b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682016Z	error	security_audit	external security configuration is invalid	connection.id=631 request.id=4479 request_id=7c6d8eb2-c9ee-4b7f-8d28-71598349049e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682034Z	error	security_audit	external security configuration is invalid	connection.id=662 request.id=4480 request_id=4330864f-6383-40d0-afad-8129b60c8f25 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682171Z	error	security_audit	external security configuration is invalid	connection.id=660 request.id=4482 request_id=4b0b8d0f-e14a-4ad6-9483-294460bc9303 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.682201Z	error	security_audit	external security configuration is invalid	connection.id=602 request.id=4483 request_id=e6a0a2ae-7abf-43f1-8c0a-f41446a86433 error=remote security worker limit reached
+2026-12-14T11:15:32.682211Z	error	security_audit	external security configuration is invalid	connection.id=605 request.id=4484 request_id=23275164-ba11-4662-b365-09699954802a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.682310Z	error	security_audit	external security configuration is invalid	connection.id=757 request.id=4485 request_id=f6d57467-7c85-4244-a0b7-a1279527790e error=remote security worker limit reached
+2026-12-14T11:15:32.682313Z	error	security_audit	external security configuration is invalid	connection.id=736 request.id=4487 request_id=b5683ffd-3a60-43ab-9a21-c040025d00e7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682340Z	error	security_audit	external security configuration is invalid	connection.id=801 request.id=4486 request_id=b9b95810-9d89-4849-bca9-744006a41923 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682400Z	error	security_audit	external security configuration is invalid	connection.id=659 request.id=4488 request_id=cee6c75f-f376-4ef0-8de3-a16bb78d2751 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.682474Z	error	security_audit	external security configuration is invalid	connection.id=681 request.id=4489 request_id=3e449964-2b7a-465f-9df8-b2a5aa10f9b6 error=remote security worker limit reached
+2026-12-14T11:15:32.682486Z	error	security_audit	external security configuration is invalid	connection.id=800 request.id=4491 request_id=dfc26149-5ffa-4683-b803-abcb45657cd3 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.682565Z	error	security_audit	external security configuration is invalid	connection.id=648 request.id=4490 request_id=0bcae86b-0cec-45cd-a896-90bed37d8a3f error=remote security worker limit reached
+2026-12-14T11:15:32.682570Z	error	security_audit	external security configuration is invalid	connection.id=651 request.id=4492 request_id=fdbf6ee6-ec02-4464-b8e6-47f0a5340176 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682625Z	error	security_audit	external security configuration is invalid	connection.id=760 request.id=4494 request_id=7de97053-44fd-4d69-a80e-4f82426d3abb error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682653Z	error	security_audit	external security configuration is invalid	connection.id=738 request.id=4493 request_id=a7538bbd-4a65-4931-8793-b5072ebfaca3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.682732Z	error	security_audit	external security configuration is invalid	connection.id=733 request.id=4495 request_id=88444e36-224e-4036-8971-c96ece25625c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.682769Z	error	security_audit	external security configuration is invalid	connection.id=647 request.id=4496 request_id=32317869-4605-4acd-afb5-8947b24ce786 error=remote security worker limit reached
+2026-12-14T11:15:32.682777Z	error	security_audit	external security configuration is invalid	connection.id=790 request.id=4497 request_id=24dc47e4-8774-4743-a1d6-0c2f3b1a6e1d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683054Z	error	security_audit	external security configuration is invalid	connection.id=622 request.id=4501 request_id=a8de849a-349d-4404-8ef7-ebdfd776f1d9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683097Z	error	security_audit	external security configuration is invalid	connection.id=626 request.id=4502 request_id=2445c3f0-0fdb-4fcd-96ab-df574cd2f905 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683127Z	error	security_audit	external security configuration is invalid	connection.id=813 request.id=4503 request_id=83ee7117-35d8-49c9-9e95-9bd0ae1bba46 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683193Z	error	security_audit	external security configuration is invalid	connection.id=583 request.id=4504 request_id=faf9129b-7751-437a-b280-e914a327ed87 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683235Z	error	security_audit	external security configuration is invalid	connection.id=616 request.id=4505 request_id=45fdd3d7-da0e-41e8-adec-4f3fe4d744b0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683329Z	error	security_audit	external security configuration is invalid	connection.id=782 request.id=4506 request_id=8409c738-87de-420a-a593-38f18b3fc613 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683382Z	error	security_audit	external security configuration is invalid	connection.id=610 request.id=4507 request_id=d7447bc8-e044-42a0-8804-3fb93273742a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683397Z	error	security_audit	external security configuration is invalid	connection.id=687 request.id=4508 request_id=68121838-b0a8-4003-9d4a-d4b9adb9c7ff error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683435Z	error	security_audit	external security configuration is invalid	connection.id=630 request.id=4509 request_id=34dfa608-247f-46d3-aff3-23c2d2796338 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683454Z	error	security_audit	external security configuration is invalid	connection.id=587 request.id=4510 request_id=e0502c7e-d6ea-4432-a69c-d5b1de45a684 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.683555Z	error	security_audit	external security configuration is invalid	connection.id=731 request.id=4511 request_id=24ccfafd-2092-4e40-a95a-2e8a7ff4c17e error=remote security worker limit reached
+2026-12-14T11:15:32.683560Z	error	security_audit	external security configuration is invalid	connection.id=662 request.id=4514 request_id=541d7722-8c8c-4002-bd07-368c13c6ac34 error=remote security worker limit reached
+2026-12-14T11:15:32.683564Z	error	security_audit	external security configuration is invalid	connection.id=660 request.id=4512 request_id=fa98365e-0bfb-4e76-a2b4-f1389044ba7d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.683592Z	error	security_audit	external security configuration is invalid	connection.id=582 request.id=4513 request_id=7c7f7a2d-3e4b-4ec2-9504-e788aa8eeb2d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.684067Z	error	security_audit	external security configuration is invalid	connection.id=587 request.id=4524 request_id=ec2bf9e6-0ca7-4acb-afeb-4b288df9e60f error=remote security worker limit reached
+2026-12-14T11:15:32.684074Z	error	security_audit	external security configuration is invalid	connection.id=602 request.id=4526 request_id=7a91def8-0710-496d-9cca-4e0f35714e97 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684183Z	error	security_audit	external security configuration is invalid	connection.id=625 request.id=4528 request_id=563e86bd-f74f-4ffa-9bd1-d9b1416b969c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684292Z	error	security_audit	external security configuration is invalid	connection.id=736 request.id=4532 request_id=f91d38f4-ce87-4e58-8e34-37b8e152d572 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684334Z	error	security_audit	external security configuration is invalid	connection.id=772 request.id=4531 request_id=07b19c54-f1d1-4c5d-9d69-f6c68289f8bd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684390Z	error	security_audit	external security configuration is invalid	connection.id=706 request.id=4533 request_id=5fe5451e-f354-4005-ae97-636bff1c7ded error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.684500Z	error	security_audit	external security configuration is invalid	connection.id=585 request.id=4534 request_id=edd8ccb6-fbb8-4165-9bec-0b455265fb5f error=remote security worker limit reached
+2026-12-14T11:15:32.684505Z	error	security_audit	external security configuration is invalid	connection.id=801 request.id=4535 request_id=6c67035a-98ad-4130-abab-c241252841ed error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684521Z	error	security_audit	external security configuration is invalid	connection.id=565 request.id=4536 request_id=e0ad5846-816d-4b8f-b9e3-a60f1736be3b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684559Z	error	security_audit	external security configuration is invalid	connection.id=662 request.id=4537 request_id=8b041a4d-5705-40d1-80e7-5eba02e803b9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684601Z	error	security_audit	external security configuration is invalid	connection.id=659 request.id=4538 request_id=a1ae9ae2-243b-4921-911a-0dd0f00ac64f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684641Z	error	security_audit	external security configuration is invalid	connection.id=724 request.id=4540 request_id=6d4df02c-c0c5-436e-881d-c47183c49c16 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684678Z	error	security_audit	external security configuration is invalid	connection.id=582 request.id=4539 request_id=976d9795-e9d2-4bb1-941d-e20723daf844 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684754Z	error	security_audit	external security configuration is invalid	connection.id=615 request.id=4541 request_id=51d4889f-e892-4d66-9e01-47ba5073f632 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.684773Z	error	security_audit	external security configuration is invalid	connection.id=653 request.id=4542 request_id=6a3bce61-df62-4c85-8f6d-53687ab8e1ff error=remote security worker limit reached
+2026-12-14T11:15:32.684778Z	error	security_audit	external security configuration is invalid	connection.id=800 request.id=4543 request_id=24fecc06-76b2-4993-b7f5-6a6f397cd130 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684817Z	error	security_audit	external security configuration is invalid	connection.id=806 request.id=4544 request_id=6242fa67-a7d1-495d-a81c-e24784d10b0b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684895Z	error	security_audit	external security configuration is invalid	connection.id=710 request.id=4546 request_id=be0a1a68-668c-424a-8e30-09b8c8fbb9f3 error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.684943Z	error	security_audit	external security configuration is invalid	connection.id=574 request.id=4545 request_id=bc4dad87-fdb8-4971-96a9-367eb3a83b76 error=remote security worker limit reached
+2026-12-14T11:15:32.684951Z	error	security_audit	external security configuration is invalid	connection.id=651 request.id=4548 request_id=395cf7bc-bb61-4c7f-832d-673808dc7020 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.684962Z	error	security_audit	external security configuration is invalid	connection.id=797 request.id=4547 request_id=87af2d25-2565-4348-b88c-5390c95bd073 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685037Z	error	security_audit	external security configuration is invalid	connection.id=680 request.id=4549 request_id=82d2a380-0c2c-40c5-a0c8-07cfdb7073eb error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685103Z	error	security_audit	external security configuration is invalid	connection.id=654 request.id=4550 request_id=b6f6b5c8-92f5-436c-bbb7-292811bbeff7 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.685127Z	error	security_audit	external security configuration is invalid	connection.id=770 request.id=4551 request_id=95a6a91b-6b8a-4b3c-87d1-be5de9343d2e error=remote security worker limit reached
+2026-12-14T11:15:32.685137Z	error	security_audit	external security configuration is invalid	connection.id=648 request.id=4552 request_id=ff215253-c954-43f6-b9b8-bef08cef26dd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685161Z	error	security_audit	external security configuration is invalid	connection.id=764 request.id=4553 request_id=c1d3e64b-5e7f-4d0f-83f9-cb6c481aa820 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.685255Z	error	security_audit	external security configuration is invalid	connection.id=773 request.id=4554 request_id=c1e40c1d-2c52-4c53-a0e1-15bccd2e9a56 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685264Z	error	security_audit	external security configuration is invalid	connection.id=738 request.id=4555 request_id=08575253-17bc-494c-bd0e-9b20f73fe064 error=remote security worker limit reached
+2026-12-14T11:15:32.685276Z	error	security_audit	external security configuration is invalid	connection.id=653 request.id=4556 request_id=367d8a9d-c1ee-4ad9-931b-a825d6d76db4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685309Z	error	security_audit	external security configuration is invalid	connection.id=613 request.id=4557 request_id=577c4002-bd5d-425c-867e-7f923ea8fa69 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685393Z	error	security_audit	external security configuration is invalid	connection.id=618 request.id=4560 request_id=15bf04fe-95d4-4d97-b8bc-19c09aa69e2e error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.685410Z	error	security_audit	external security configuration is invalid	connection.id=597 request.id=4559 request_id=a717a92a-a964-4f40-85e5-9e103c5ef988 error=remote security worker limit reached
+2026-12-14T11:15:32.685414Z	error	security_audit	external security configuration is invalid	connection.id=733 request.id=4558 request_id=4e812067-35f0-4f9a-87fb-b12b2f1a4ff5 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685462Z	error	security_audit	external security configuration is invalid	connection.id=656 request.id=4561 request_id=f9b89445-ac0a-4805-b721-cd64a1074bdd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685553Z	error	security_audit	external security configuration is invalid	connection.id=727 request.id=4563 request_id=c861090a-aa1b-4686-a566-f094f9c86dcc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685616Z	error	security_audit	external security configuration is invalid	connection.id=612 request.id=4564 request_id=ebd652ec-734f-4da4-a604-25d28a7dd67c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685658Z	error	security_audit	external security configuration is invalid	connection.id=647 request.id=4565 request_id=f4fb5914-3ee1-4610-8993-4a1e63668d7f error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.685710Z	error	security_audit	external security configuration is invalid	connection.id=763 request.id=4567 request_id=928a6400-800b-4ad1-b354-846a90464ae8 error=remote security worker limit reached
+2026-12-14T11:15:32.685717Z	error	security_audit	external security configuration is invalid	connection.id=566 request.id=4566 request_id=c4cf5ce3-59c8-4a04-acb4-2eaebda1a60d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685768Z	error	security_audit	external security configuration is invalid	connection.id=636 request.id=4568 request_id=7406f6b4-74d5-4b95-8fce-eb833e2adeee error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.685852Z	error	security_audit	external security configuration is invalid	connection.id=808 request.id=4570 request_id=b4050f4b-3ff0-444e-b83d-a803f1dfeb96 error=remote security worker limit reached
+2026-12-14T11:15:32.685868Z	error	security_audit	external security configuration is invalid	connection.id=705 request.id=4569 request_id=519464af-8128-4c05-9401-d8bdd960edc0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685910Z	error	security_audit	external security configuration is invalid	connection.id=743 request.id=4571 request_id=0e08678c-4ebd-4db0-b165-ae5f0d0d267d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685970Z	error	security_audit	external security configuration is invalid	connection.id=655 request.id=4572 request_id=e3b3b124-30ac-4e3f-aed8-2626b4bc5292 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.685998Z	error	security_audit	external security configuration is invalid	connection.id=621 request.id=4574 request_id=8db37c1c-c56d-4234-ae45-b17574fd0796 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686584Z	error	security_audit	external security configuration is invalid	connection.id=709 request.id=4596 request_id=7f0b99eb-7ef7-4bcb-a70a-b67cd82891d1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686615Z	error	security_audit	external security configuration is invalid	connection.id=622 request.id=4598 request_id=779a599c-6df8-45c1-a507-7fb98c64ccf2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686640Z	error	security_audit	external security configuration is invalid	connection.id=682 request.id=4597 request_id=ef59e226-b28b-4365-8695-ae4dbfe7a65f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686653Z	error	security_audit	external security configuration is invalid	connection.id=760 request.id=4599 request_id=bc36f302-8902-4c1d-a869-2c0770caf1cc error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.686763Z	error	security_audit	external security configuration is invalid	connection.id=688 request.id=4601 request_id=68fd6dc7-a294-472c-aebc-1319258b1495 error=remote security worker limit reached
+2026-12-14T11:15:32.686767Z	error	security_audit	external security configuration is invalid	connection.id=750 request.id=4600 request_id=25c2219d-b403-4694-a838-b3dc8eb5a460 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686778Z	error	security_audit	external security configuration is invalid	connection.id=670 request.id=4602 request_id=cee937fc-ce8f-40bf-a89f-aeab07434b1c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.686836Z	error	security_audit	external security configuration is invalid	connection.id=782 request.id=4603 request_id=fa02ce0d-1fbf-4e0f-aed9-cb2c07294b65 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.686890Z	error	security_audit	external security configuration is invalid	connection.id=749 request.id=4605 request_id=7c0c00ba-867d-4593-866d-da0e46dd7b81 error=remote security worker limit reached
+2026-12-14T11:15:32.686896Z	error	security_audit	external security configuration is invalid	connection.id=626 request.id=4604 request_id=77e541e3-5c62-4fce-8d2f-10567b6bda13 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687033Z	error	security_audit	external security configuration is invalid	connection.id=720 request.id=4608 request_id=82cd800e-3560-4783-adf0-3713a00097ea error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687073Z	error	security_audit	external security configuration is invalid	connection.id=723 request.id=4609 request_id=ce8bd97b-bdb1-49ee-97e4-2d2628e68b96 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687093Z	error	security_audit	external security configuration is invalid	connection.id=614 request.id=4610 request_id=edc98ed4-1306-4d65-b2ce-cf0b6b1382c1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687154Z	error	security_audit	external security configuration is invalid	connection.id=565 request.id=4612 request_id=f906f675-92f4-4369-a2a4-de15ec82535c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687172Z	error	security_audit	external security configuration is invalid	connection.id=583 request.id=4611 request_id=d49c86e1-ba2f-41a1-baeb-7fa10e530364 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687201Z	error	security_audit	external security configuration is invalid	connection.id=608 request.id=4613 request_id=4830212c-8ba3-4f57-82e6-c4cdf40258ad error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687217Z	error	security_audit	external security configuration is invalid	connection.id=707 request.id=4614 request_id=19377b02-2c77-4bfa-ac33-be8f5020b24e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687276Z	error	security_audit	external security configuration is invalid	connection.id=724 request.id=4615 request_id=3c756005-df16-4eed-a998-dba5715c357e error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.687306Z	error	security_audit	external security configuration is invalid	connection.id=616 request.id=4617 request_id=eb8f9c33-bc63-4bb8-8d4e-5a1c4df42841 error=remote security worker limit reached
+2026-12-14T11:15:32.687312Z	error	security_audit	external security configuration is invalid	connection.id=726 request.id=4616 request_id=0b2388a3-ebf0-4596-8578-154453bbcc2b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687420Z	error	security_audit	external security configuration is invalid	connection.id=654 request.id=4618 request_id=4b39a21d-34cc-415d-94c0-9389f9459912 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.687439Z	error	security_audit	external security configuration is invalid	connection.id=679 request.id=4620 request_id=2b3fc43d-daa4-4252-975f-5fdbb9308ae4 error=remote security worker limit reached
+2026-12-14T11:15:32.687450Z	error	security_audit	external security configuration is invalid	connection.id=673 request.id=4621 request_id=8eee3fc0-7d6b-499d-a9bb-456eccd60dfc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687483Z	error	security_audit	external security configuration is invalid	connection.id=640 request.id=4622 request_id=5d1e7089-63d4-4f39-a389-6882d172193f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687573Z	error	security_audit	external security configuration is invalid	connection.id=768 request.id=4623 request_id=29db7733-3e1a-4202-96f0-e0635a7c6651 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687594Z	error	security_audit	external security configuration is invalid	connection.id=675 request.id=4624 request_id=a40065d0-9991-4022-a166-10f0a1893f05 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687692Z	error	security_audit	external security configuration is invalid	connection.id=784 request.id=4626 request_id=05d1da79-7053-4adf-a111-48146bf438bd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687738Z	error	security_audit	external security configuration is invalid	connection.id=698 request.id=4627 request_id=f127f276-568e-4ef5-88e7-119d8f6d83d3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687850Z	error	security_audit	external security configuration is invalid	connection.id=581 request.id=4628 request_id=69fa91a3-76d6-4967-9e3b-4bea450cac07 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687875Z	error	security_audit	external security configuration is invalid	connection.id=625 request.id=4630 request_id=930227ad-c3a2-4226-aa94-5ee12ef66c6c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.687889Z	error	security_audit	external security configuration is invalid	connection.id=684 request.id=4629 request_id=75c87c77-3ff1-4be9-a597-1ad041545e8e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688064Z	error	security_audit	external security configuration is invalid	connection.id=754 request.id=4632 request_id=35c7e3ab-1fbe-4b7c-a66e-2f648c1c122f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688090Z	error	security_audit	external security configuration is invalid	connection.id=717 request.id=4634 request_id=c2fbd928-aa88-4b9e-aafb-b526185946d2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688122Z	error	security_audit	external security configuration is invalid	connection.id=772 request.id=4635 request_id=b3aed6d0-530d-44e3-9b33-d87b3ba6c5d9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688151Z	error	security_audit	external security configuration is invalid	connection.id=670 request.id=4636 request_id=03c10259-9934-49e7-aa08-13935b2b297d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688200Z	error	security_audit	external security configuration is invalid	connection.id=620 request.id=4637 request_id=098de060-aee7-45eb-98ee-be903bf6a6ce error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688220Z	error	security_audit	external security configuration is invalid	connection.id=624 request.id=4638 request_id=134849ca-afdd-44e4-a78a-f51ea0a1f288 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688273Z	error	security_audit	external security configuration is invalid	connection.id=585 request.id=4639 request_id=12268c49-e58c-48d7-a420-8aeaf75e2b17 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688290Z	error	security_audit	external security configuration is invalid	connection.id=733 request.id=4640 request_id=6cbd57e0-5e74-4c2c-acfb-67dff2d4b763 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688327Z	error	security_audit	external security configuration is invalid	connection.id=607 request.id=4641 request_id=11f11fea-a079-4d1c-8c0f-0ca51ff73616 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688344Z	error	security_audit	external security configuration is invalid	connection.id=718 request.id=4642 request_id=6176cca1-590d-441a-8916-637686220a98 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.688469Z	error	security_audit	external security configuration is invalid	connection.id=678 request.id=4645 request_id=5d22915f-bda5-460d-9c25-7e5bc6ca0e75 error=remote security worker limit reached
+2026-12-14T11:15:32.688480Z	error	security_audit	external security configuration is invalid	connection.id=797 request.id=4644 request_id=0574b7a6-fd08-4c07-b4e9-1812e232c9ed error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688524Z	error	security_audit	external security configuration is invalid	connection.id=692 request.id=4646 request_id=0d42bde8-f4b5-439e-a90d-7f0d25bb7383 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688569Z	error	security_audit	external security configuration is invalid	connection.id=566 request.id=4647 request_id=9e1c6e7f-b458-4c1d-a216-175fdafeceaf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688597Z	error	security_audit	external security configuration is invalid	connection.id=770 request.id=4648 request_id=1ece60d1-f19c-4884-a8a9-3b62e7f50f75 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688622Z	error	security_audit	external security configuration is invalid	connection.id=671 request.id=4649 request_id=c1cb53a5-83a9-46c2-9160-8af9626015d6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688718Z	error	security_audit	external security configuration is invalid	connection.id=763 request.id=4650 request_id=af54515d-1452-4162-8bb6-7a4e6534a029 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688740Z	error	security_audit	external security configuration is invalid	connection.id=623 request.id=4651 request_id=55933324-3d72-4afb-b4a0-8331310dfc60 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.688785Z	error	security_audit	external security configuration is invalid	connection.id=708 request.id=4652 request_id=7c75b622-c3e9-44fd-9ec2-395a41a40b70 error=remote security worker limit reached
+2026-12-14T11:15:32.688793Z	error	security_audit	external security configuration is invalid	connection.id=773 request.id=4653 request_id=1d82c033-f1bd-438e-9a5a-118621b7bafc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688906Z	error	security_audit	external security configuration is invalid	connection.id=613 request.id=4655 request_id=7e2c2c8d-ae3b-4736-a904-f7de6f4254f5 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.688959Z	error	security_audit	external security configuration is invalid	connection.id=621 request.id=4658 request_id=aa9b765b-0b83-4a5f-96d5-b49d8542fa1a error=remote security worker limit reached
+2026-12-14T11:15:32.688971Z	error	security_audit	external security configuration is invalid	connection.id=808 request.id=4656 request_id=43579253-34cc-4f2b-b1a2-a7ebb0c75d9a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.688980Z	error	security_audit	external security configuration is invalid	connection.id=785 request.id=4657 request_id=fc8395d8-0c4d-489c-89e1-1d543329a132 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689041Z	error	security_audit	external security configuration is invalid	connection.id=656 request.id=4659 request_id=d4f6ec01-4d67-4beb-af47-d8e27cf43836 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689166Z	error	security_audit	external security configuration is invalid	connection.id=612 request.id=4662 request_id=d929dc42-a3e1-4dde-ac2b-e891e2c6466c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689198Z	error	security_audit	external security configuration is invalid	connection.id=616 request.id=4661 request_id=23776b1c-6208-48b2-ac52-61632e172085 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689247Z	error	security_audit	external security configuration is invalid	connection.id=575 request.id=4663 request_id=b1f400f3-9896-47bc-9e45-0243343b5c69 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689313Z	error	security_audit	external security configuration is invalid	connection.id=636 request.id=4664 request_id=d73bd41b-e063-419e-9e00-da79e84305e1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689328Z	error	security_audit	external security configuration is invalid	connection.id=703 request.id=4665 request_id=5254efdb-ab84-46be-b4fb-5a2063c79aa8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689350Z	error	security_audit	external security configuration is invalid	connection.id=609 request.id=4666 request_id=b7518b4b-37f4-4fb7-a809-e46a8b4f650f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689383Z	error	security_audit	external security configuration is invalid	connection.id=769 request.id=4667 request_id=6db6ab76-28f4-47d7-9508-4507cfa99872 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.689497Z	error	security_audit	external security configuration is invalid	connection.id=698 request.id=4668 request_id=66c115f9-1f44-4fe9-bde7-6941ddd69e26 error=remote security worker limit reached
+2026-12-14T11:15:32.689507Z	error	security_audit	external security configuration is invalid	connection.id=572 request.id=4671 request_id=2f242e0b-b71f-4951-ba74-3e804d8b987a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.689516Z	error	security_audit	external security configuration is invalid	connection.id=564 request.id=4670 request_id=9038643f-a3b9-4e1e-9799-463699562ac5 error=remote security worker limit reached
+2026-12-14T11:15:32.689525Z	error	security_audit	external security configuration is invalid	connection.id=699 request.id=4669 request_id=dae1d8db-ab06-4fd7-86f4-57074ebc14a4 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.689631Z	error	security_audit	external security configuration is invalid	connection.id=762 request.id=4674 request_id=4a50a010-be58-4d5a-a59e-930a83ea4666 error=remote security worker limit reached
+2026-12-14T11:15:32.689637Z	error	security_audit	external security configuration is invalid	connection.id=711 request.id=4672 request_id=dbe0eb49-489d-4faa-b94b-dd59c235ac4b error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.689647Z	error	security_audit	external security configuration is invalid	connection.id=778 request.id=4673 request_id=c47ae2ed-adc9-4ac8-9cfe-3f4f5f020631 error=remote security worker limit reached
+2026-12-14T11:15:32.689652Z	error	security_audit	external security configuration is invalid	connection.id=719 request.id=4675 request_id=e9147f82-d9dd-46cd-a1bb-b83e5bc6732b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689751Z	error	security_audit	external security configuration is invalid	connection.id=774 request.id=4677 request_id=44b3a672-ad1c-4648-801b-4299bc12eb77 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.689771Z	error	security_audit	external security configuration is invalid	connection.id=702 request.id=4679 request_id=1e50cd82-7b07-438d-8d1c-1cdb14768f4a error=remote security worker limit reached
+2026-12-14T11:15:32.689774Z	error	security_audit	external security configuration is invalid	connection.id=700 request.id=4676 request_id=f319b270-5e7a-4016-8d89-f95939867d3c error=remote security worker limit reached
+2026-12-14T11:15:32.689781Z	error	security_audit	external security configuration is invalid	connection.id=749 request.id=4678 request_id=260524b0-f176-4cc7-bd7a-b0dd11a3dcdd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689887Z	error	security_audit	external security configuration is invalid	connection.id=608 request.id=4682 request_id=d0fc9526-ebd5-4fff-97dd-f1294b2db0cd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.689905Z	error	security_audit	external security configuration is invalid	connection.id=729 request.id=4681 request_id=83f8a817-8834-4260-a30f-5d05d85ba768 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690098Z	error	security_audit	external security configuration is invalid	connection.id=783 request.id=4687 request_id=1fbfe863-b71c-434d-b835-5752ff555854 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690115Z	error	security_audit	external security configuration is invalid	connection.id=704 request.id=4686 request_id=88eb6d2b-8e7d-4529-b555-837ed9d10e40 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690166Z	error	security_audit	external security configuration is invalid	connection.id=768 request.id=4688 request_id=29062e03-af1f-4006-bf0f-ae535e159d0b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690212Z	error	security_audit	external security configuration is invalid	connection.id=725 request.id=4690 request_id=da64c0ff-7b81-4fcd-846d-fe0f3d03a5d9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690235Z	error	security_audit	external security configuration is invalid	connection.id=752 request.id=4689 request_id=be3a9624-b704-473c-a7fc-4559f0c165c3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.690256Z	error	security_audit	external security configuration is invalid	connection.id=569 request.id=4691 request_id=960974cc-475f-42d6-90bc-53f1cc747756 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691407Z	error	security_audit	external security configuration is invalid	connection.id=777 request.id=4718 request_id=b40fc1bf-ca84-4277-a886-4bf2a252772f error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.691470Z	error	security_audit	external security configuration is invalid	connection.id=693 request.id=4720 request_id=106dfce7-1ba5-446f-8d72-4d09779cbb3a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691478Z	error	security_audit	external security configuration is invalid	connection.id=764 request.id=4721 request_id=75a2c0df-0ea1-4f2f-9a11-a2bfbb770735 error=remote security worker limit reached
+2026-12-14T11:15:32.691492Z	error	security_audit	external security configuration is invalid	connection.id=799 request.id=4719 request_id=72905cc1-2bea-4bc2-b4a7-f5cba71cc5db error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691556Z	error	security_audit	external security configuration is invalid	connection.id=575 request.id=4722 request_id=eba3d146-c690-4481-88a1-f53c23208630 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691607Z	error	security_audit	external security configuration is invalid	connection.id=769 request.id=4723 request_id=ff62ef3d-4777-4153-a565-00a7c8164aba error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691627Z	error	security_audit	external security configuration is invalid	connection.id=618 request.id=4724 request_id=1f365e42-42b3-40c8-933e-846da58dd165 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691649Z	error	security_audit	external security configuration is invalid	connection.id=572 request.id=4725 request_id=22a9b178-94c6-4a22-94c9-278edff43a07 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691679Z	error	security_audit	external security configuration is invalid	connection.id=752 request.id=4726 request_id=386fcb21-2ca4-4f32-ab7f-a1f01c1ddd0f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691728Z	error	security_audit	external security configuration is invalid	connection.id=762 request.id=4727 request_id=8f4c3710-a963-4e1c-ae9a-6261aa6f40cc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691761Z	error	security_audit	external security configuration is invalid	connection.id=705 request.id=4728 request_id=44b9fa89-afcf-4c8a-a47d-92a1187937e3 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.691827Z	error	security_audit	external security configuration is invalid	connection.id=723 request.id=4730 request_id=2bfe82e4-e5b9-4745-b7b2-c4f5c27151a1 error=remote security worker limit reached
+2026-12-14T11:15:32.691832Z	error	security_audit	external security configuration is invalid	connection.id=709 request.id=4729 request_id=aa4d7ff1-e8fa-4f74-a947-6ba21b538d3a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691873Z	error	security_audit	external security configuration is invalid	connection.id=784 request.id=4731 request_id=33683dbb-5bb2-4fdf-8ebe-aec300c1209f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.691911Z	error	security_audit	external security configuration is invalid	connection.id=678 request.id=4732 request_id=081c63a8-5709-45e2-ae6e-f4fd9135df50 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.691948Z	error	security_audit	external security configuration is invalid	connection.id=754 request.id=4733 request_id=78998d84-cdb2-4885-8224-9e7d2f6b9d06 error=remote security worker limit reached
+2026-12-14T11:15:32.691961Z	error	security_audit	external security configuration is invalid	connection.id=581 request.id=4734 request_id=8fac7e9d-8ab4-437a-9b7d-9ad02b64b2d8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692015Z	error	security_audit	external security configuration is invalid	connection.id=620 request.id=4735 request_id=747ce607-d98c-4920-8839-7281aed8a114 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692066Z	error	security_audit	external security configuration is invalid	connection.id=667 request.id=4736 request_id=6ed732bc-9825-438f-82b1-831d84343b00 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692110Z	error	security_audit	external security configuration is invalid	connection.id=590 request.id=4737 request_id=5aaef1c3-71fb-4b7b-91ea-c948468f49a4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692145Z	error	security_audit	external security configuration is invalid	connection.id=775 request.id=4738 request_id=9d49db16-9b86-4cde-853b-147168ed7116 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692164Z	error	security_audit	external security configuration is invalid	connection.id=796 request.id=4739 request_id=f713124b-84bf-4d4f-a1dd-8cbe5d43f32d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692275Z	error	security_audit	external security configuration is invalid	connection.id=596 request.id=4740 request_id=c46443c4-faea-4f1f-84a9-16ef17f62ba8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692290Z	error	security_audit	external security configuration is invalid	connection.id=747 request.id=4741 request_id=783cb9ae-c009-4c10-956b-ea9ce32c819b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692304Z	error	security_audit	external security configuration is invalid	connection.id=793 request.id=4742 request_id=c41998c4-ab8a-4dbc-8ebf-6d5161eb6df6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692418Z	error	security_audit	external security configuration is invalid	connection.id=642 request.id=4744 request_id=39fbdbd3-698d-41ee-96e1-ed2e7cce4e1e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692435Z	error	security_audit	external security configuration is invalid	connection.id=592 request.id=4743 request_id=29b47598-cf15-42c0-847e-0fa3aad84129 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692623Z	error	security_audit	external security configuration is invalid	connection.id=816 request.id=4748 request_id=eeb6f906-41a9-4259-b58f-28cdde04e7f3 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692648Z	error	security_audit	external security configuration is invalid	connection.id=802 request.id=4750 request_id=8ad171c3-bf05-44d5-ba50-0eab6033409b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692711Z	error	security_audit	external security configuration is invalid	connection.id=594 request.id=4751 request_id=01390e19-2a31-4328-b559-38149ab62775 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.692782Z	error	security_audit	external security configuration is invalid	connection.id=590 request.id=4752 request_id=5eb4ea3a-c996-493b-991c-42ae5177cbda error=remote security worker limit reached
+2026-12-14T11:15:32.692787Z	error	security_audit	external security configuration is invalid	connection.id=803 request.id=4753 request_id=11c81289-8426-4359-b47e-619da897c6d2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692799Z	error	security_audit	external security configuration is invalid	connection.id=644 request.id=4754 request_id=34cff223-20e0-4dce-a32b-cfac8e8ee273 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692846Z	error	security_audit	external security configuration is invalid	connection.id=674 request.id=4755 request_id=d071a0da-cc52-49ff-8b6e-81b0917bc785 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692919Z	error	security_audit	external security configuration is invalid	connection.id=595 request.id=4756 request_id=5308b75b-6766-495b-a091-08746da0b689 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692937Z	error	security_audit	external security configuration is invalid	connection.id=810 request.id=4757 request_id=23627d47-db4e-4add-9f68-b027c5d1cc66 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.692963Z	error	security_audit	external security configuration is invalid	connection.id=759 request.id=4758 request_id=c7b0cb21-89ec-48e5-8192-357304f92956 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.693068Z	error	security_audit	external security configuration is invalid	connection.id=792 request.id=4760 request_id=945b0ac1-847c-4dfe-8286-c61598c75109 error=remote security worker limit reached
+2026-12-14T11:15:32.693074Z	error	security_audit	external security configuration is invalid	connection.id=600 request.id=4759 request_id=15c208c8-c968-4ef5-a562-64753312ec54 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.693107Z	error	security_audit	external security configuration is invalid	connection.id=793 request.id=4761 request_id=f5c70495-653d-4a7a-bd7e-946c678f01b5 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.693201Z	error	security_audit	external security configuration is invalid	connection.id=646 request.id=4762 request_id=bce811f2-4520-48b3-9737-33e80b654b52 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.693220Z	error	security_audit	external security configuration is invalid	connection.id=807 request.id=4763 request_id=e6855d2e-7307-47bd-a065-4ae2cbd4cf97 error=remote security worker limit reached
+2026-12-14T11:15:32.693226Z	error	security_audit	external security configuration is invalid	connection.id=746 request.id=4764 request_id=d0ec53db-974d-47ba-b6d4-92f9c2e521e6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.693246Z	error	security_audit	external security configuration is invalid	connection.id=798 request.id=4765 request_id=f6d8cb8d-ac6d-4bf8-8c95-4a73528e1fe0 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.693332Z	error	security_audit	external security configuration is invalid	connection.id=734 request.id=4766 request_id=f1580404-e98b-475b-96fb-4632ca2d1960 error=remote security worker limit reached
+2026-12-14T11:15:32.693339Z	error	security_audit	external security configuration is invalid	connection.id=643 request.id=4769 request_id=6b82576e-83d6-4acd-abfe-3031d69626b3 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.693372Z	error	security_audit	external security configuration is invalid	connection.id=632 request.id=4768 request_id=a955ba82-5f74-4b4d-adbc-fd4fa1a82aca error=remote security worker limit reached
+2026-12-14T11:15:32.693379Z	error	security_audit	external security configuration is invalid	connection.id=793 request.id=4767 request_id=0447bf2b-b7ea-4ba7-9415-245d4ab3d390 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.693459Z	error	security_audit	external security configuration is invalid	connection.id=804 request.id=4770 request_id=7caf16b3-db84-42c6-ad1b-f80ef250b53c error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.872144Z	error	security_audit	external security configuration is invalid	connection.id=898 request.id=4979 request_id=dff00846-8ec6-43ab-953a-d4f0fe839753 error=remote security worker limit reached
+2026-12-14T11:15:32.872156Z	error	security_audit	external security configuration is invalid	connection.id=904 request.id=4980 request_id=baf94164-5d81-4892-9d06-245a96f8607b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872193Z	error	security_audit	external security configuration is invalid	connection.id=891 request.id=4981 request_id=93f73056-c5e9-48bb-ac0c-dfe54992cea9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872259Z	error	security_audit	external security configuration is invalid	connection.id=966 request.id=4982 request_id=3688cc8d-8569-47d4-bfdb-9ba5b82a3665 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.872383Z	error	security_audit	external security configuration is invalid	connection.id=911 request.id=4984 request_id=5245c373-6b81-4ab4-b453-2d9def305ee8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872393Z	error	security_audit	external security configuration is invalid	connection.id=899 request.id=4983 request_id=ec3271cf-86c0-4800-82d9-81e6f7e273e8 error=remote security worker limit reached
+2026-12-14T11:15:32.872414Z	error	security_audit	external security configuration is invalid	connection.id=884 request.id=4985 request_id=500d874e-6d0a-4da9-90b3-e60e0fee9fc4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872473Z	error	security_audit	external security configuration is invalid	connection.id=860 request.id=4986 request_id=09e646ba-5ce1-4de7-a5d1-0ddd7f6bd2fb error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.872606Z	error	security_audit	external security configuration is invalid	connection.id=953 request.id=4988 request_id=5fa46250-4809-4012-afc0-9b4ebcaf79ec error=remote security worker limit reached
+2026-12-14T11:15:32.872614Z	error	security_audit	external security configuration is invalid	connection.id=844 request.id=4989 request_id=26a79049-cbf5-4bb2-b171-9ce62b594b52 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872701Z	error	security_audit	external security configuration is invalid	connection.id=982 request.id=4990 request_id=69182906-3c9a-491a-b951-57bf02caaffa error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872776Z	error	security_audit	external security configuration is invalid	connection.id=919 request.id=4991 request_id=5e5f2287-b704-480a-a8a5-3e067ecb10e2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.872853Z	error	security_audit	external security configuration is invalid	connection.id=876 request.id=4993 request_id=7c09edfa-be10-4972-9687-2b517f1ffab6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873044Z	error	security_audit	external security configuration is invalid	connection.id=946 request.id=4997 request_id=9e869265-55d7-45a2-b213-1ac291ad9b72 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873072Z	error	security_audit	external security configuration is invalid	connection.id=999 request.id=4998 request_id=e019ecd6-e18d-456a-9f7b-821fb90301e5 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873088Z	error	security_audit	external security configuration is invalid	connection.id=952 request.id=4999 request_id=1a107dcb-f4ac-4df9-81e7-0942de1aa4ba error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873110Z	error	security_audit	external security configuration is invalid	connection.id=961 request.id=4996 request_id=c08e66ee-8ae8-436d-aa10-2c27b9c90832 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873252Z	error	security_audit	external security configuration is invalid	connection.id=900 request.id=5003 request_id=21259cff-0a24-4665-83c2-9b2419da0295 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873283Z	error	security_audit	external security configuration is invalid	connection.id=861 request.id=5002 request_id=30bf95b8-daf6-45b0-897f-0529c6f3f8bc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873306Z	error	security_audit	external security configuration is invalid	connection.id=885 request.id=5000 request_id=48c50ee4-2355-46f5-983c-1552db5bcadf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873428Z	error	security_audit	external security configuration is invalid	connection.id=962 request.id=5005 request_id=bcd3ba5d-1fc1-4a0e-af7c-40ce09ab8cac error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873483Z	error	security_audit	external security configuration is invalid	connection.id=892 request.id=5006 request_id=c59b2136-603f-42ab-986b-bfafa826ed99 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.873602Z	error	security_audit	external security configuration is invalid	connection.id=855 request.id=5009 request_id=819af81c-a291-4957-bc38-de8594ee635f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873620Z	error	security_audit	external security configuration is invalid	connection.id=905 request.id=5008 request_id=ad5e29aa-8eab-410b-b351-fba2a1150509 error=remote security worker limit reached
+2026-12-14T11:15:32.873646Z	error	security_audit	external security configuration is invalid	connection.id=954 request.id=5010 request_id=1864fce9-3e7c-4433-aef3-5a8f9cb92ca8 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.873847Z	error	security_audit	external security configuration is invalid	connection.id=920 request.id=5013 request_id=247b7f94-b65d-40ad-a2d0-bbdede66a278 error=remote security worker limit reached
+2026-12-14T11:15:32.873853Z	error	security_audit	external security configuration is invalid	connection.id=1001 request.id=5014 request_id=e0c5025e-eb8d-48e3-a03f-eb0e0de49721 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.873931Z	error	security_audit	external security configuration is invalid	connection.id=947 request.id=5016 request_id=7500d2e3-858c-4449-893c-ea1101bbc096 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874016Z	error	security_audit	external security configuration is invalid	connection.id=915 request.id=5018 request_id=9a7592ff-4bed-43fa-bb0f-ce32582ae31c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874059Z	error	security_audit	external security configuration is invalid	connection.id=983 request.id=5017 request_id=f47ca8cc-faaa-41ec-be9a-44956ad55fb9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.874160Z	error	security_audit	external security configuration is invalid	connection.id=963 request.id=5022 request_id=7661a599-48fc-4d40-8f2c-f32f6d2e930e error=remote security worker limit reached
+2026-12-14T11:15:32.874165Z	error	security_audit	external security configuration is invalid	connection.id=893 request.id=5021 request_id=7a22a7a6-fd5c-4b2c-b203-10fa689af895 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874266Z	error	security_audit	external security configuration is invalid	connection.id=845 request.id=5024 request_id=74e47462-7267-4227-80e6-10609d0ed03a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.874328Z	error	security_audit	external security configuration is invalid	connection.id=956 request.id=5026 request_id=12ceffa3-3e57-4966-ad99-21ccc7e85a03 error=remote security worker limit reached
+2026-12-14T11:15:32.874337Z	error	security_audit	external security configuration is invalid	connection.id=921 request.id=5025 request_id=ce9b6039-e26a-4c20-bd4c-b51cef7038bd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874423Z	error	security_audit	external security configuration is invalid	connection.id=887 request.id=5028 request_id=81cdfdb5-c30c-4955-bb55-90b6001b87fe error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874581Z	error	security_audit	external security configuration is invalid	connection.id=907 request.id=5030 request_id=9008bcf0-cb6d-4baa-905d-b3769546fac9 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.874605Z	error	security_audit	external security configuration is invalid	connection.id=1002 request.id=5032 request_id=64ce82e1-97f9-44e1-b3f7-aac6ea4546d5 error=remote security worker limit reached
+2026-12-14T11:15:32.874614Z	error	security_audit	external security configuration is invalid	connection.id=856 request.id=5031 request_id=8e6756f6-4091-48c2-97fc-0f7855d7c741 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.874763Z	error	security_audit	external security configuration is invalid	connection.id=948 request.id=5034 request_id=2f74cbd8-d970-4f83-af1a-dd11eb75cbf0 error=remote security worker limit reached
+2026-12-14T11:15:32.874767Z	error	security_audit	external security configuration is invalid	connection.id=916 request.id=5035 request_id=6881c1ad-c9a6-438b-9486-7db4082933ab error=remote security worker limit reached
+2026-12-14T11:15:32.874777Z	error	security_audit	external security configuration is invalid	connection.id=984 request.id=5036 request_id=2c6da6f0-1138-4c63-9a79-27ad10c10c91 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874922Z	error	security_audit	external security configuration is invalid	connection.id=863 request.id=5040 request_id=22054a3d-4771-433d-be6e-0dae4483507c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874942Z	error	security_audit	external security configuration is invalid	connection.id=992 request.id=5041 request_id=dd9acb0d-669c-472e-aa82-5ec6017fdabe error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.874958Z	error	security_audit	external security configuration is invalid	connection.id=957 request.id=5038 request_id=826b96bb-9540-486f-8f6f-11edcced95ce error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.875088Z	error	security_audit	external security configuration is invalid	connection.id=969 request.id=5043 request_id=9ccd7557-873b-4ca1-ae7e-2727433babc1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.875624Z	error	security_audit	external security configuration is invalid	connection.id=909 request.id=5054 request_id=6ac59cb4-6d3c-4f27-85b6-9e313973f997 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.875769Z	error	security_audit	external security configuration is invalid	connection.id=950 request.id=5057 request_id=95721146-a03a-42f2-a038-578fd3301a71 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.875821Z	error	security_audit	external security configuration is invalid	connection.id=970 request.id=5058 request_id=8c9264fc-6aad-45cb-867d-1ca89478e343 error=remote security worker limit reached
+2026-12-14T11:15:32.875829Z	error	security_audit	external security configuration is invalid	connection.id=964 request.id=5059 request_id=611c9a47-7092-4f1b-82df-f324e0a11973 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.875952Z	error	security_audit	external security configuration is invalid	connection.id=865 request.id=5060 request_id=ae30f195-27b7-49d5-be1a-e27431997825 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.875973Z	error	security_audit	external security configuration is invalid	connection.id=986 request.id=5062 request_id=b77c8d99-4970-4e97-9781-2bc2e4d41543 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.876011Z	error	security_audit	external security configuration is invalid	connection.id=979 request.id=5061 request_id=c534de2e-fc73-4f32-a95a-940fe93d7586 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.877126Z	error	security_audit	external security configuration is invalid	connection.id=881 request.id=5080 request_id=e86633d6-1198-4d87-ac89-4c614ae4f964 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.877158Z	error	security_audit	external security configuration is invalid	connection.id=871 request.id=5082 request_id=cd774f8f-dde3-4034-b2bf-aeb44466feeb error=remote security worker limit reached
+2026-12-14T11:15:32.877168Z	error	security_audit	external security configuration is invalid	connection.id=975 request.id=5081 request_id=5e108d1a-1966-4e08-a01b-58439995d9ae error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.877292Z	error	security_audit	external security configuration is invalid	connection.id=879 request.id=5083 request_id=80cb68af-fef8-432f-9cfe-b6be692d93f5 error=remote security worker limit reached
+2026-12-14T11:15:32.877301Z	error	security_audit	external security configuration is invalid	connection.id=1017 request.id=5085 request_id=303af01b-c27d-4944-8a42-65c9a04d8f3b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.877324Z	error	security_audit	external security configuration is invalid	connection.id=870 request.id=5084 request_id=b5630f87-1bd8-4dd7-8f88-7f0764e20594 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.877457Z	error	security_audit	external security configuration is invalid	connection.id=1016 request.id=5087 request_id=1a588479-3b1b-4c71-9803-a7f036be6baf error=remote security worker limit reached
+2026-12-14T11:15:32.877463Z	error	security_audit	external security configuration is invalid	connection.id=989 request.id=5088 request_id=28a4b8cd-72c3-4235-9f6e-35f0b6ae0193 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.878086Z	error	security_audit	external security configuration is invalid	connection.id=1012 request.id=5101 request_id=2020bef1-60b3-4ccc-b118-56fed59549e0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.878104Z	error	security_audit	external security configuration is invalid	connection.id=973 request.id=5104 request_id=c889dc5d-ad1f-4df2-af0b-0c8ee9575109 error=remote security worker limit reached
+R3 events 50 64
+R3 acks 50 64
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.893555Z	error	security_audit	external security configuration is invalid	connection.id=1027 request.id=5255 request_id=0213d8b0-331d-409b-91ba-312e9893b26f error=remote security worker limit reached
+2026-12-14T11:15:32.893566Z	error	security_audit	external security configuration is invalid	connection.id=962 request.id=5254 request_id=d60c4444-36e4-4d7d-b712-da99526149a9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893582Z	error	security_audit	external security configuration is invalid	connection.id=907 request.id=5256 request_id=6e507d92-c7cf-47e4-b2e3-362c7b359735 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893643Z	error	security_audit	external security configuration is invalid	connection.id=960 request.id=5257 request_id=aa65dfb0-5eaa-4cad-a8ce-11060ec92971 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.893692Z	error	security_audit	external security configuration is invalid	connection.id=986 request.id=5259 request_id=2e1dc974-c641-46eb-9d3a-ac8b0f6e6092 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893707Z	error	security_audit	external security configuration is invalid	connection.id=885 request.id=5258 request_id=d8cdab35-59c7-40ea-9433-522f0862816a error=remote security worker limit reached
+2026-12-14T11:15:32.893716Z	error	security_audit	external security configuration is invalid	connection.id=1002 request.id=5260 request_id=979f8a6e-6ee7-4e7f-a88e-53c0d7b480b0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893783Z	error	security_audit	external security configuration is invalid	connection.id=903 request.id=5261 request_id=a217910a-bc0c-4a13-8396-a598868c7c7e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893843Z	error	security_audit	external security configuration is invalid	connection.id=865 request.id=5263 request_id=7f5c9bf5-9604-40b2-b92f-c99b4184107e error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.893861Z	error	security_audit	external security configuration is invalid	connection.id=861 request.id=5264 request_id=c720ddc6-8f50-45d1-9345-b098cb2281a0 error=remote security worker limit reached
+2026-12-14T11:15:32.893870Z	error	security_audit	external security configuration is invalid	connection.id=856 request.id=5262 request_id=6dae83e3-ae35-4113-a364-375356d041db error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893926Z	error	security_audit	external security configuration is invalid	connection.id=951 request.id=5265 request_id=7d1576d8-aaeb-4f28-8535-28a65492627b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.893973Z	error	security_audit	external security configuration is invalid	connection.id=1065 request.id=5266 request_id=8fa68d58-96a3-4d73-82fa-5bb904c8a454 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894011Z	error	security_audit	external security configuration is invalid	connection.id=900 request.id=5268 request_id=1cfa0771-15b0-49a9-95cb-5ec886942e77 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894027Z	error	security_audit	external security configuration is invalid	connection.id=821 request.id=5267 request_id=22b715ca-bed2-446d-b64d-3d1336a6bf7c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894096Z	error	security_audit	external security configuration is invalid	connection.id=901 request.id=5269 request_id=d2e726f9-aefa-4c14-b90e-c224d0699dc6 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894112Z	error	security_audit	external security configuration is invalid	connection.id=927 request.id=5270 request_id=374d61b8-af83-4d2f-89bf-b85a941b83c6 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894188Z	error	security_audit	external security configuration is invalid	connection.id=961 request.id=5271 request_id=f0d4f007-889f-4676-967a-0f7353bf904e error=remote security worker limit reached
+2026-12-14T11:15:32.894197Z	error	security_audit	external security configuration is invalid	connection.id=922 request.id=5272 request_id=e770e027-55ac-4ef4-a39b-6e4d8dd32672 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894237Z	error	security_audit	external security configuration is invalid	connection.id=824 request.id=5274 request_id=c269f3c8-70be-44ab-89a5-1251b4823238 error=remote security worker limit reached
+2026-12-14T11:15:32.894248Z	error	security_audit	external security configuration is invalid	connection.id=981 request.id=5273 request_id=d0d562f3-72ea-4fbc-b016-9542728e70f0 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894362Z	error	security_audit	external security configuration is invalid	connection.id=952 request.id=5275 request_id=0d00d06c-e5e2-40d2-bdd9-498fe21e39c8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894376Z	error	security_audit	external security configuration is invalid	connection.id=887 request.id=5277 request_id=bcde8366-6ad0-4418-99ab-5cc2ce302306 error=remote security worker limit reached
+2026-12-14T11:15:32.894386Z	error	security_audit	external security configuration is invalid	connection.id=964 request.id=5278 request_id=45274353-6651-4bb4-944e-f9fd215f6579 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894398Z	error	security_audit	external security configuration is invalid	connection.id=896 request.id=5276 request_id=ecf714b9-3263-4d59-83ce-36133fd482b0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894474Z	error	security_audit	external security configuration is invalid	connection.id=946 request.id=5279 request_id=5c479aea-3afe-4c2b-a71a-bf53285c3a7d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894506Z	error	security_audit	external security configuration is invalid	connection.id=970 request.id=5280 request_id=e8a49eda-e913-4db6-9a1e-63c5e9581d0a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894523Z	error	security_audit	external security configuration is invalid	connection.id=921 request.id=5282 request_id=e20055af-0d01-437d-865a-8e8002ef69e3 error=remote security worker limit reached
+2026-12-14T11:15:32.894532Z	error	security_audit	external security configuration is invalid	connection.id=912 request.id=5281 request_id=4ac209f6-cf46-47ef-b89a-6ab32e65c44e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894721Z	error	security_audit	external security configuration is invalid	connection.id=1026 request.id=5287 request_id=d7c232bd-1c6d-44e1-b2db-00a0980837d1 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894751Z	error	security_audit	external security configuration is invalid	connection.id=919 request.id=5290 request_id=501df70e-f6ec-4b82-a62a-f91950e6c56c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894761Z	error	security_audit	external security configuration is invalid	connection.id=1059 request.id=5288 request_id=909a89b8-d78c-4591-b997-a89e44560fc8 error=remote security worker limit reached
+2026-12-14T11:15:32.894775Z	error	security_audit	external security configuration is invalid	connection.id=845 request.id=5289 request_id=cb94c975-8495-49fe-988f-8a7b759720b7 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.894898Z	error	security_audit	external security configuration is invalid	connection.id=938 request.id=5292 request_id=d74c8dbb-6361-41d8-a38c-b533830d510d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894904Z	error	security_audit	external security configuration is invalid	connection.id=893 request.id=5293 request_id=f45e5fab-1585-4895-937d-984b4a7bfd82 error=remote security worker limit reached
+2026-12-14T11:15:32.894915Z	error	security_audit	external security configuration is invalid	connection.id=982 request.id=5294 request_id=46803317-f34d-40ad-a1f4-6443a54d6908 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.894936Z	error	security_audit	external security configuration is invalid	connection.id=1025 request.id=5295 request_id=e22066af-bfed-454f-a40d-b91a57022215 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.895047Z	error	security_audit	external security configuration is invalid	connection.id=826 request.id=5297 request_id=e961470b-8fa6-411a-a920-7c392259aca0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895056Z	error	security_audit	external security configuration is invalid	connection.id=953 request.id=5299 request_id=2adcaf26-cf8a-4171-98c4-c2464327e30c error=remote security worker limit reached
+2026-12-14T11:15:32.895065Z	error	security_audit	external security configuration is invalid	connection.id=963 request.id=5296 request_id=063e27d8-bb53-45cd-8713-ad745511f6b8 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.895185Z	error	security_audit	external security configuration is invalid	connection.id=860 request.id=5301 request_id=5e1ec9ea-db9d-4e05-8b13-3f6ec15c82ab error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895195Z	error	security_audit	external security configuration is invalid	connection.id=1022 request.id=5302 request_id=2ba8f18e-3930-4f30-ba35-c34f93bda374 error=remote security worker limit reached
+2026-12-14T11:15:32.895204Z	error	security_audit	external security configuration is invalid	connection.id=1071 request.id=5300 request_id=15b0f84e-8eb9-4d08-bac0-ab9ea494b14a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895218Z	error	security_audit	external security configuration is invalid	connection.id=983 request.id=5303 request_id=b5f8c677-cd35-403f-a539-95de54a03b14 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.895385Z	error	security_audit	external security configuration is invalid	connection.id=1036 request.id=5306 request_id=337cd421-5268-4d73-b888-6545db5c9aab error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895398Z	error	security_audit	external security configuration is invalid	connection.id=969 request.id=5307 request_id=e900d396-0ea2-4afa-94aa-21513bb629e8 error=remote security worker limit reached
+2026-12-14T11:15:32.895407Z	error	security_audit	external security configuration is invalid	connection.id=884 request.id=5308 request_id=94e84d8c-32fd-4610-8b5b-d1fac2116505 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895435Z	error	security_audit	external security configuration is invalid	connection.id=947 request.id=5309 request_id=582ea5cd-9bad-44f7-b153-70f161ab2a66 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.895518Z	error	security_audit	external security configuration is invalid	connection.id=957 request.id=5310 request_id=6185088b-baab-4aaf-9a59-342978e11eb2 error=remote security worker limit reached
+2026-12-14T11:15:32.895529Z	error	security_audit	external security configuration is invalid	connection.id=837 request.id=5311 request_id=a9d16cbc-4e45-4a24-ad92-c085731f4a98 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895541Z	error	security_audit	external security configuration is invalid	connection.id=899 request.id=5312 request_id=3881bc65-b962-4820-b690-713fcfbca612 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895583Z	error	security_audit	external security configuration is invalid	connection.id=1001 request.id=5313 request_id=c969a60a-9b32-46ec-b788-e2e2c4b434db error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895658Z	error	security_audit	external security configuration is invalid	connection.id=992 request.id=5315 request_id=ed563b55-43d4-4857-b297-2390ebb029cc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895676Z	error	security_audit	external security configuration is invalid	connection.id=1031 request.id=5314 request_id=fcaa3e7a-43d6-4454-9260-34c30f084667 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895715Z	error	security_audit	external security configuration is invalid	connection.id=920 request.id=5316 request_id=e9408505-cbda-4dca-b2c2-b793e8c21cb8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895730Z	error	security_audit	external security configuration is invalid	connection.id=911 request.id=5317 request_id=cd8e3c15-560a-4b2c-ac56-7eeefa675fe9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895777Z	error	security_audit	external security configuration is invalid	connection.id=863 request.id=5318 request_id=c713b8e3-d81a-4358-a705-86dc3731bd3a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.895798Z	error	security_audit	external security configuration is invalid	connection.id=973 request.id=5319 request_id=0096f6f0-1ee3-4392-afe8-b664039840ed error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.896651Z	error	security_audit	external security configuration is invalid	connection.id=919 request.id=5339 request_id=54eb61ee-27c5-441b-9b79-148440d60109 error=remote security worker limit reached
+2026-12-14T11:15:32.896660Z	error	security_audit	external security configuration is invalid	connection.id=952 request.id=5340 request_id=484df076-5699-46b6-ac67-58bb04bb4f94 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.896737Z	error	security_audit	external security configuration is invalid	connection.id=840 request.id=5341 request_id=b739198f-1e90-46cc-853c-3651ff8567c0 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.896763Z	error	security_audit	external security configuration is invalid	connection.id=874 request.id=5342 request_id=398bbeb0-fa70-4696-902e-6ae4fe102dd7 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.896802Z	error	security_audit	external security configuration is invalid	connection.id=845 request.id=5343 request_id=2c21335c-ee0e-4125-9e4f-29dc73d24323 error=remote security worker limit reached
+2026-12-14T11:15:32.896808Z	error	security_audit	external security configuration is invalid	connection.id=893 request.id=5344 request_id=5f698952-4944-442e-a5f3-57daae515706 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.896900Z	error	security_audit	external security configuration is invalid	connection.id=989 request.id=5345 request_id=21da52dd-073f-4ea7-b242-887dddaabc8f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.896926Z	error	security_audit	external security configuration is invalid	connection.id=983 request.id=5346 request_id=970caf53-0c25-49e4-aafe-bf03ea97a0ce error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.896953Z	error	security_audit	external security configuration is invalid	connection.id=837 request.id=5348 request_id=fcd214d9-9761-4469-b034-497d3a46ffd8 error=remote security worker limit reached
+2026-12-14T11:15:32.896957Z	error	security_audit	external security configuration is invalid	connection.id=969 request.id=5347 request_id=6929f577-75d9-4131-ae9a-d011d220b852 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897140Z	error	security_audit	external security configuration is invalid	connection.id=885 request.id=5351 request_id=07205209-1b27-4b2f-a0d9-ab16c17269cf error=remote security worker limit reached
+2026-12-14T11:15:32.897148Z	error	security_audit	external security configuration is invalid	connection.id=1016 request.id=5350 request_id=159cdf78-9f60-4e21-8ec1-3e0fc58993bd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897196Z	error	security_audit	external security configuration is invalid	connection.id=826 request.id=5353 request_id=12e80d25-c1aa-452f-8f92-3f65bd2ddedb error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897252Z	error	security_audit	external security configuration is invalid	connection.id=937 request.id=5354 request_id=538f397e-84b2-4dcd-8c8c-013ab6e7a5ae error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897291Z	error	security_audit	external security configuration is invalid	connection.id=861 request.id=5355 request_id=e9eb4c02-49be-4b82-9a88-eec6dcfe8cdd error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897345Z	error	security_audit	external security configuration is invalid	connection.id=953 request.id=5356 request_id=aede190b-3f87-4d17-92ec-b3fabc66aafa error=remote security worker limit reached
+2026-12-14T11:15:32.897352Z	error	security_audit	external security configuration is invalid	connection.id=866 request.id=5357 request_id=efbb9015-4080-4575-af5b-e15941ac6e48 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897422Z	error	security_audit	external security configuration is invalid	connection.id=830 request.id=5358 request_id=ab8354f7-f499-43ef-a186-9a899e1ca49d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897466Z	error	security_audit	external security configuration is invalid	connection.id=961 request.id=5359 request_id=3efa0b8b-681a-409a-85d3-a306d5af2bce error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897543Z	error	security_audit	external security configuration is invalid	connection.id=1022 request.id=5360 request_id=1960b156-3d55-46ea-8273-81b52e1628ca error=remote security worker limit reached
+2026-12-14T11:15:32.897550Z	error	security_audit	external security configuration is invalid	connection.id=879 request.id=5361 request_id=ca8f34fc-471e-42b1-a653-811446519e62 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897629Z	error	security_audit	external security configuration is invalid	connection.id=946 request.id=5362 request_id=cc797cbc-73fe-48dd-9de3-317e3dfde922 error=remote security worker limit reached
+2026-12-14T11:15:32.897639Z	error	security_audit	external security configuration is invalid	connection.id=1011 request.id=5363 request_id=9eb42649-6ff0-4c65-a2a5-cab5d4b62815 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.897675Z	error	security_audit	external security configuration is invalid	connection.id=870 request.id=5364 request_id=6a2b0259-c46a-4a36-91ca-690bd212f91d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897780Z	error	security_audit	external security configuration is invalid	connection.id=1018 request.id=5368 request_id=ceed97f6-85c0-43e2-874f-50de84c885ef error=remote security worker limit reached
+2026-12-14T11:15:32.897790Z	error	security_audit	external security configuration is invalid	connection.id=1017 request.id=5367 request_id=6c64a7e3-27b2-4697-aa6f-f4ed4579dcb7 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897812Z	error	security_audit	external security configuration is invalid	connection.id=840 request.id=5366 request_id=f0076cfa-30d7-467d-ba34-18c0e2f86fad error=remote security worker limit reached
+2026-12-14T11:15:32.897821Z	error	security_audit	external security configuration is invalid	connection.id=992 request.id=5369 request_id=07902337-ca38-4a0a-8905-eef56a640c50 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897903Z	error	security_audit	external security configuration is invalid	connection.id=991 request.id=5371 request_id=2b270a79-b0ac-42ec-8caa-3015da9a187d error=remote security worker limit reached
+2026-12-14T11:15:32.897911Z	error	security_audit	external security configuration is invalid	connection.id=1030 request.id=5370 request_id=10f3e78a-f6d4-4387-a948-94cdeb030b05 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.897950Z	error	security_audit	external security configuration is invalid	connection.id=982 request.id=5372 request_id=471e9257-eece-4f13-b3a7-c3b38a66b12a error=remote security worker limit reached
+2026-12-14T11:15:32.897956Z	error	security_audit	external security configuration is invalid	connection.id=1031 request.id=5373 request_id=5a47a99c-3a57-44af-8fb4-f369cc166cc0 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.898069Z	error	security_audit	external security configuration is invalid	connection.id=836 request.id=5376 request_id=3b60bcaf-eb08-4cda-ba0e-d02148507bbc error=remote security worker limit reached
+2026-12-14T11:15:32.898076Z	error	security_audit	external security configuration is invalid	connection.id=846 request.id=5374 request_id=8a8d9f13-4970-44ba-96f9-fbc439e20da9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898111Z	error	security_audit	external security configuration is invalid	connection.id=860 request.id=5377 request_id=34088be4-70f4-4b3a-9754-7b52fa797def error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898154Z	error	security_audit	external security configuration is invalid	connection.id=911 request.id=5378 request_id=f020ba7d-ff00-4dd8-bf5b-b472c7b43373 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.898207Z	error	security_audit	external security configuration is invalid	connection.id=1070 request.id=5379 request_id=c13e8dc0-c578-4c20-ad12-27f0bc7a1bfc error=remote security worker limit reached
+2026-12-14T11:15:32.898212Z	error	security_audit	external security configuration is invalid	connection.id=877 request.id=5380 request_id=2a450dfa-71a3-4307-ab59-a8342196d5ff error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898410Z	error	security_audit	external security configuration is invalid	connection.id=1006 request.id=5385 request_id=a8868343-4c4b-432f-bc6e-ee81301d1bb9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898452Z	error	security_audit	external security configuration is invalid	connection.id=975 request.id=5386 request_id=c43023c9-216b-4e7b-ba76-abb52ec81c6c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898505Z	error	security_audit	external security configuration is invalid	connection.id=830 request.id=5387 request_id=b5dba522-a2d9-487e-8494-5082c23d98ea error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.898535Z	error	security_audit	external security configuration is invalid	connection.id=851 request.id=5389 request_id=9144691e-33d7-4db4-a461-c620775053a8 error=remote security worker limit reached
+2026-12-14T11:15:32.898541Z	error	security_audit	external security configuration is invalid	connection.id=1016 request.id=5388 request_id=f0d2048f-44c8-4d5d-8bb5-d84d57876dc2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898593Z	error	security_audit	external security configuration is invalid	connection.id=835 request.id=5390 request_id=7b9ed886-a224-4858-8fa1-acb40baf2415 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898663Z	error	security_audit	external security configuration is invalid	connection.id=863 request.id=5392 request_id=1c29a06f-ace2-4342-914e-1eba3c0317e9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898692Z	error	security_audit	external security configuration is invalid	connection.id=1021 request.id=5391 request_id=5590bb33-f280-4859-bb13-6e7ea5f9af9d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898713Z	error	security_audit	external security configuration is invalid	connection.id=871 request.id=5393 request_id=e6d7bf98-d2da-4802-a2df-0065cc3a6fe8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898817Z	error	security_audit	external security configuration is invalid	connection.id=1022 request.id=5394 request_id=022dc5b9-4298-49d6-830a-5316fdad086e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898835Z	error	security_audit	external security configuration is invalid	connection.id=1027 request.id=5395 request_id=88b26f40-06d3-4af4-85b2-6c71545a0ada error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898847Z	error	security_audit	external security configuration is invalid	connection.id=940 request.id=5396 request_id=80cede29-3c19-45ac-b093-ecda99bf7502 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898902Z	error	security_audit	external security configuration is invalid	connection.id=870 request.id=5397 request_id=d0e396dd-720d-4f83-9213-71b3ada9c00e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898953Z	error	security_audit	external security configuration is invalid	connection.id=1017 request.id=5398 request_id=ea33030c-e774-4fe4-839e-d8581f866b91 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.898979Z	error	security_audit	external security configuration is invalid	connection.id=881 request.id=5399 request_id=1c365a1c-218d-43d4-951a-e240ddba8c6f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899099Z	error	security_audit	external security configuration is invalid	connection.id=907 request.id=5401 request_id=a1703f4d-a088-4e4f-a8f0-f06d5f78d363 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899117Z	error	security_audit	external security configuration is invalid	connection.id=1048 request.id=5402 request_id=418afa0a-a89b-495c-a1c8-2549b2d93cf2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899136Z	error	security_audit	external security configuration is invalid	connection.id=836 request.id=5403 request_id=a2cae450-f1e5-44bd-a41c-ee36ba356808 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899541Z	error	security_audit	external security configuration is invalid	connection.id=1070 request.id=5412 request_id=cb635440-0f55-4764-a4d8-df16ecdffd9d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899567Z	error	security_audit	external security configuration is invalid	connection.id=1029 request.id=5413 request_id=93fb1e4d-3b84-4fc7-909d-791120ccb716 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899620Z	error	security_audit	external security configuration is invalid	connection.id=903 request.id=5414 request_id=ed1fbfd7-0d3d-4395-aee3-b79d412f17cc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899693Z	error	security_audit	external security configuration is invalid	connection.id=839 request.id=5415 request_id=e3c04e1b-07ac-4008-b2a9-eba7551e097d error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899970Z	error	security_audit	external security configuration is invalid	connection.id=951 request.id=5422 request_id=fdd1f60b-6ddb-433d-9d7b-8599dec5fe22 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.899993Z	error	security_audit	external security configuration is invalid	connection.id=926 request.id=5421 request_id=1ea55956-ce69-422a-b30f-cc86777acac8 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900067Z	error	security_audit	external security configuration is invalid	connection.id=974 request.id=5424 request_id=75b1d3da-1dee-430d-9109-fd73e58c7bcb error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900120Z	error	security_audit	external security configuration is invalid	connection.id=1065 request.id=5426 request_id=aadf32b9-9132-412e-972c-5e7a7549b127 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.900139Z	error	security_audit	external security configuration is invalid	connection.id=1054 request.id=5427 request_id=dc333d08-ced0-4c83-8d7b-674b97803093 error=remote security worker limit reached
+2026-12-14T11:15:32.900147Z	error	security_audit	external security configuration is invalid	connection.id=1070 request.id=5425 request_id=6acebde6-2c3e-4b01-9051-6b8f0d836af2 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900200Z	error	security_audit	external security configuration is invalid	connection.id=1029 request.id=5428 request_id=3bc15cf1-9530-42f8-ba1a-db7f63fb4317 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.900270Z	error	security_audit	external security configuration is invalid	connection.id=927 request.id=5429 request_id=3cf2bddf-7b6f-4675-8a99-bf85f1998829 error=remote security worker limit reached
+2026-12-14T11:15:32.900273Z	error	security_audit	external security configuration is invalid	connection.id=924 request.id=5430 request_id=3285814f-9e8a-44ad-8fdd-a0e27c7b4f30 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900361Z	error	security_audit	external security configuration is invalid	connection.id=995 request.id=5431 request_id=ad5b0fce-30fd-45c3-8108-d2c71d5ef819 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900445Z	error	security_audit	external security configuration is invalid	connection.id=925 request.id=5432 request_id=0f0debe9-7909-4001-8faa-b7b7e0cd4c81 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900458Z	error	security_audit	external security configuration is invalid	connection.id=922 request.id=5433 request_id=79edc1c6-af11-4256-88f9-d5c735be540e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900545Z	error	security_audit	external security configuration is invalid	connection.id=949 request.id=5434 request_id=373e3a30-2842-4725-8839-a60ea1daad2f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900559Z	error	security_audit	external security configuration is invalid	connection.id=888 request.id=5435 request_id=8a2ed30d-d364-4ad9-9603-31a49b62ff89 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.900621Z	error	security_audit	external security configuration is invalid	connection.id=1074 request.id=5437 request_id=61c5bec5-caff-4ff8-9cb4-4b7d16e5289f error=remote security worker limit reached
+2026-12-14T11:15:32.900629Z	error	security_audit	external security configuration is invalid	connection.id=872 request.id=5436 request_id=5628f029-cf10-4f70-b32e-87319d3d3128 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.900728Z	error	security_audit	external security configuration is invalid	connection.id=943 request.id=5439 request_id=a3e6ce7e-c033-48ca-9c84-7d5ce72b43da error=remote security worker limit reached
+2026-12-14T11:15:32.900734Z	error	security_audit	external security configuration is invalid	connection.id=862 request.id=5440 request_id=d6d74392-77e1-40ed-9630-0efb935481dd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900773Z	error	security_audit	external security configuration is invalid	connection.id=887 request.id=5442 request_id=9553dfab-180a-4597-8920-aaad6b2ad8e7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900803Z	error	security_audit	external security configuration is invalid	connection.id=1035 request.id=5441 request_id=b9f668e5-c77c-49c3-96c8-5f115e1cf2f4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900864Z	error	security_audit	external security configuration is invalid	connection.id=929 request.id=5443 request_id=d4a3b8dc-1557-4352-9062-ebe67a636c3e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.900918Z	error	security_audit	external security configuration is invalid	connection.id=921 request.id=5444 request_id=8eb50cf9-edc2-47c0-bd15-5487396b89ee error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.900959Z	error	security_audit	external security configuration is invalid	connection.id=1023 request.id=5445 request_id=693f880e-6d66-4d44-b9da-aa813413ae6c error=remote security worker limit reached
+2026-12-14T11:15:32.900970Z	error	security_audit	external security configuration is invalid	connection.id=852 request.id=5446 request_id=a3db9cc7-e9e7-4c94-bfdc-3b311020c347 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901023Z	error	security_audit	external security configuration is invalid	connection.id=1009 request.id=5447 request_id=8a093f75-895f-4a21-8de8-152c8a1ef885 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.901101Z	error	security_audit	external security configuration is invalid	connection.id=842 request.id=5449 request_id=c6b5dca2-c005-4423-8f3d-23ab9141315e error=remote security worker limit reached
+2026-12-14T11:15:32.901107Z	error	security_audit	external security configuration is invalid	connection.id=1058 request.id=5448 request_id=8183f057-f61e-45c4-8c8e-88e69c0f5041 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901711Z	error	security_audit	external security configuration is invalid	connection.id=978 request.id=5466 request_id=e4e33219-0a7e-4f88-beca-4ce35ea209f1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901743Z	error	security_audit	external security configuration is invalid	connection.id=973 request.id=5467 request_id=6c21c2a7-2245-4b03-8e47-5279e02db722 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901818Z	error	security_audit	external security configuration is invalid	connection.id=831 request.id=5468 request_id=37d36a29-7797-4d3a-a121-2eabbb3f98e2 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.901837Z	error	security_audit	external security configuration is invalid	connection.id=1073 request.id=5469 request_id=8468bc06-19be-4045-bc78-ede60e47557f error=remote security worker limit reached
+2026-12-14T11:15:32.901847Z	error	security_audit	external security configuration is invalid	connection.id=972 request.id=5470 request_id=88c5d676-1986-4a55-a0ab-2d3d922ec7a7 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901880Z	error	security_audit	external security configuration is invalid	connection.id=989 request.id=5471 request_id=bc96ebcb-076b-4cab-ba7c-ce5c00ee7ffd error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.901952Z	error	security_audit	external security configuration is invalid	connection.id=976 request.id=5472 request_id=1f3f2aef-e31a-4784-842c-bffebeadc799 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.901971Z	error	security_audit	external security configuration is invalid	connection.id=869 request.id=5474 request_id=be07cdbd-4d29-41b2-b558-593e670b98ec error=remote security worker limit reached
+2026-12-14T11:15:32.901982Z	error	security_audit	external security configuration is invalid	connection.id=1070 request.id=5473 request_id=5706bdc8-9bdb-47bf-8baa-b00ddb0209f5 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.902120Z	error	security_audit	external security configuration is invalid	connection.id=841 request.id=5476 request_id=718c9c45-ad78-4a2d-81ca-ed61cc76b777 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902130Z	error	security_audit	external security configuration is invalid	connection.id=958 request.id=5475 request_id=6a9d0621-679a-40c8-91da-c02ff531f3ca error=remote security worker limit reached
+2026-12-14T11:15:32.902157Z	error	security_audit	external security configuration is invalid	connection.id=1050 request.id=5477 request_id=3b4ecbe2-dc47-49f8-ac12-408458aca480 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902285Z	error	security_audit	external security configuration is invalid	connection.id=878 request.id=5479 request_id=555abc9b-cee1-428f-b712-8a96b126c19a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.902303Z	error	security_audit	external security configuration is invalid	connection.id=875 request.id=5480 request_id=4fea490f-ec13-4bf9-9093-4b4531527af3 error=remote security worker limit reached
+2026-12-14T11:15:32.902313Z	error	security_audit	external security configuration is invalid	connection.id=965 request.id=5478 request_id=2b153578-f3c7-4bb0-8272-b759b6ec41ef error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902357Z	error	security_audit	external security configuration is invalid	connection.id=894 request.id=5481 request_id=d8a0fda5-68ab-4094-87c8-0bc89638b94c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.902413Z	error	security_audit	external security configuration is invalid	connection.id=857 request.id=5483 request_id=ffe59019-3357-4a97-b895-38541e63aa95 error=remote security worker limit reached
+2026-12-14T11:15:32.902424Z	error	security_audit	external security configuration is invalid	connection.id=1020 request.id=5482 request_id=7fb1826e-c3df-435a-976e-9f20d48e1573 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.902474Z	error	security_audit	external security configuration is invalid	connection.id=939 request.id=5484 request_id=9db47fbb-6598-479c-a29b-7ff0acfe9e31 error=remote security worker limit reached
+2026-12-14T11:15:32.902481Z	error	security_audit	external security configuration is invalid	connection.id=937 request.id=5485 request_id=1d76ac6b-dd20-4017-9a1a-783f2d4dca5c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902663Z	error	security_audit	external security configuration is invalid	connection.id=1013 request.id=5489 request_id=3cbafeb6-014a-48c6-96f1-1ceccbadf06c error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.902686Z	error	security_audit	external security configuration is invalid	connection.id=873 request.id=5491 request_id=1a5d65a8-85cc-41ed-b575-6f80156c93fd error=remote security worker limit reached
+2026-12-14T11:15:32.902692Z	error	security_audit	external security configuration is invalid	connection.id=930 request.id=5490 request_id=7a0ccf02-4778-4f76-9e91-397b9aa47a82 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902708Z	error	security_audit	external security configuration is invalid	connection.id=871 request.id=5492 request_id=8b78ffdc-7b94-48ab-a9ae-5d5dec2d4b8f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902806Z	error	security_audit	external security configuration is invalid	connection.id=971 request.id=5494 request_id=9c63d926-3a2f-422e-bf81-2c78a1d2c455 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902838Z	error	security_audit	external security configuration is invalid	connection.id=940 request.id=5495 request_id=dee58b58-d6e1-4b39-b5ee-f133a4484606 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902857Z	error	security_audit	external security configuration is invalid	connection.id=1056 request.id=5496 request_id=c2cbf2d1-ca11-4146-a92c-50f187f54f81 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.902884Z	error	security_audit	external security configuration is invalid	connection.id=1019 request.id=5497 request_id=cf44f50a-a6f3-4746-981d-f4bf9278f11d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.903112Z	error	security_audit	external security configuration is invalid	connection.id=827 request.id=5503 request_id=cbaee6c4-367f-474e-8665-ed915cb95af4 error=remote security worker limit reached
+2026-12-14T11:15:32.903124Z	error	security_audit	external security configuration is invalid	connection.id=1048 request.id=5501 request_id=ccc80b08-cead-4370-9d05-c844deff41c1 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.903197Z	error	security_audit	external security configuration is invalid	connection.id=838 request.id=5505 request_id=55eb0155-2d10-4c33-aaca-a4c6de7dafd5 error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+R3 slots_full
+2026-12-14T11:15:32.903255Z	error	security_audit	external security configuration is invalid	connection.id=1038 request.id=5507 request_id=158adfb6-f958-4dc3-8d53-f685aec00de3 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.903278Z	error	security_audit	external security configuration is invalid	connection.id=1049 request.id=5506 request_id=7b657364-e2c5-482a-bb3d-feaea7b79059 error=remote security worker limit reached
+2026-12-14T11:15:32.903285Z	error	security_audit	external security configuration is invalid	connection.id=839 request.id=5508 request_id=6870016d-d3ea-4c28-a506-dde67f44460b error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.903316Z	error	security_audit	external security configuration is invalid	connection.id=1045 request.id=5509 request_id=5fda6696-3aa0-4b20-8fdf-53bccf374d3a error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.903437Z	error	security_audit	external security configuration is invalid	connection.id=926 request.id=5511 request_id=acc02355-ce36-4469-9e16-dc5f44b1884b error=remote security worker limit reached
+2026-12-14T11:15:32.903447Z	error	security_audit	external security configuration is invalid	connection.id=849 request.id=5512 request_id=da088595-796a-4d3a-88b9-f0e5ede9cc72 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.903456Z	error	security_audit	external security configuration is invalid	connection.id=841 request.id=5513 request_id=bf4e4915-5571-4ab3-b6c4-530df9594f2d error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.903807Z	error	security_audit	external security configuration is invalid	connection.id=1035 request.id=5521 request_id=a8e3662c-caed-41a5-a613-aa9269a2ac1d error=remote security worker limit reached
+2026-12-14T11:15:32.903815Z	error	security_audit	external security configuration is invalid	connection.id=1008 request.id=5520 request_id=06b3b296-1259-4b6d-891d-3d882f3a5e8c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.903823Z	error	security_audit	external security configuration is invalid	connection.id=890 request.id=5522 request_id=2ae3614a-7e9b-4939-a52a-31be08e9244f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.903961Z	error	security_audit	external security configuration is invalid	connection.id=1032 request.id=5523 request_id=7f8d88b3-6de0-439c-9cc3-296ec2499a82 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.903975Z	error	security_audit	external security configuration is invalid	connection.id=1062 request.id=5525 request_id=f570c4db-1f33-4879-8be0-e04f6103316d error=remote security worker limit reached
+2026-12-14T11:15:32.903983Z	error	security_audit	external security configuration is invalid	connection.id=1023 request.id=5524 request_id=50225ade-a336-4729-9325-f3209b2eaacc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904140Z	error	security_audit	external security configuration is invalid	connection.id=996 request.id=5526 request_id=997b9d7d-bf7a-4da7-9728-836355b4825c error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904181Z	error	security_audit	external security configuration is invalid	connection.id=980 request.id=5527 request_id=ba78147d-2d5f-451a-91f5-ca9cfeb236dc error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904211Z	error	security_audit	external security configuration is invalid	connection.id=1051 request.id=5528 request_id=ff8adb7f-ab85-454b-b8b0-af4088d4af66 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904246Z	error	security_audit	external security configuration is invalid	connection.id=833 request.id=5529 request_id=433d7429-6904-4f27-a471-4eefb679c9b5 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904282Z	error	security_audit	external security configuration is invalid	connection.id=1015 request.id=5530 request_id=4b410daf-f654-4596-a46a-f2fc4bc249c8 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.904330Z	error	security_audit	external security configuration is invalid	connection.id=923 request.id=5531 request_id=dea08899-9877-4005-bd0f-c35a4e07e328 error=remote security worker limit reached
+2026-12-14T11:15:32.904339Z	error	security_audit	external security configuration is invalid	connection.id=1008 request.id=5532 request_id=0ac42544-9882-428a-bd19-6d7c89264dcf error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904369Z	error	security_audit	external security configuration is invalid	connection.id=1043 request.id=5533 request_id=7db6205b-bac4-4f12-a12f-f1b21f19a4c4 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904409Z	error	security_audit	external security configuration is invalid	connection.id=910 request.id=5534 request_id=9b6a9865-5be4-4308-8c0a-ed8e32d17e18 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.904449Z	error	security_audit	external security configuration is invalid	connection.id=1032 request.id=5535 request_id=6efec170-7536-4ca0-9f2d-a634cc7eef8f error=remote security worker limit reached
+2026-12-14T11:15:32.904454Z	error	security_audit	external security configuration is invalid	connection.id=1042 request.id=5536 request_id=b58710c9-20fe-4b7b-9232-349344c1520e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904515Z	error	security_audit	external security configuration is invalid	connection.id=882 request.id=5537 request_id=c715aad1-a1d6-4b7f-a530-2bc4f1f74ad9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.904528Z	error	security_audit	external security configuration is invalid	connection.id=959 request.id=5538 request_id=10dfe3bf-2e94-4933-8cd6-ae3ea9f1ba50 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905309Z	error	security_audit	external security configuration is invalid	connection.id=823 request.id=5555 request_id=3f638c9f-8165-40d6-b0c6-36a6bf23683a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905344Z	error	security_audit	external security configuration is invalid	connection.id=955 request.id=5556 request_id=05813a18-5325-4668-aad0-9cf2b95f1923 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905402Z	error	security_audit	external security configuration is invalid	connection.id=1003 request.id=5557 request_id=b11b6dc7-6069-4839-bbbf-9245ebf24eaa error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905443Z	error	security_audit	external security configuration is invalid	connection.id=906 request.id=5558 request_id=53f9a9f2-d9da-4684-a528-66f51aef63b9 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905479Z	error	security_audit	external security configuration is invalid	connection.id=1064 request.id=5559 request_id=22090222-02cd-4f88-9e57-c2d7b91cce4e error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905501Z	error	security_audit	external security configuration is invalid	connection.id=1024 request.id=5560 request_id=ef81cd41-107e-4c60-b6cc-b64a3274935a error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905529Z	error	security_audit	external security configuration is invalid	connection.id=913 request.id=5561 request_id=856d701f-a6b8-4f1a-93a3-b4eeded07b52 error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905563Z	error	security_audit	external security configuration is invalid	connection.id=886 request.id=5562 request_id=731ee57c-3c29-4c43-bc77-8878027a7e2f error=remote security worker limit reached
+R3 slots_full
+2026-12-14T11:15:32.905607Z	error	security_audit	external security configuration is invalid	connection.id=843 request.id=5564 request_id=ab98ad0e-bb3a-4760-949a-a54e68d7b006 error=remote security worker limit reached
+R3 slots_full
+R3 slots_full
+2026-12-14T11:15:32.905620Z	error	security_audit	external security configuration is invalid	connection.id=967 request.id=5565 request_id=af635294-b802-43be-a876-425feec91aff error=remote security worker limit reached
+2026-12-14T11:15:32.905629Z	error	security_audit	external security configuration is invalid	connection.id=895 request.id=5563 request_id=a200da38-8b99-4455-99a0-edcd5a2476ad error=remote security worker limit reached
+R3 events 64 64
+R3 acks 64 64
+2026-12-14T11:15:32.926044Z	info	ai_security_platform_runtime::security_events::group_commit	managed audit drained	committed=16121 groups=294 failures=0

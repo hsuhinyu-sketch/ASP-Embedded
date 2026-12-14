@@ -298,7 +298,10 @@ impl StateJournal {
 		}
 		let result = (|| {
 			self.file.write_all(bytes)?;
-			self.file.sync_data()?;
+			let start = std::time::Instant::now();
+			let synced = self.file.sync_data();
+			tracing::debug!(target: "asp_audit_timing", sync_ns = start.elapsed().as_nanos() as u64, ok = synced.is_ok(), "sync_data");
+			synced?;
 			if self.fresh {
 				File::open(self.path.parent().expect("validated"))?.sync_all()?;
 			}

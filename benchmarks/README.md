@@ -1,5 +1,7 @@
 # ASP 性能回归
 
+当前入口为 [Round 3](round3/README.md)，见[本轮报告](round3/report.md)。下方配置与复现说明保留为 Round 2 历史记录，可从本地标签 `bench-round2` 复现。
+
 | 轮次 | 报告 | 证据 |
 | --- | --- | --- |
 | Round 1 原始基线 | [归档报告](round1/report.md) | [原始数据](round1/results/) |

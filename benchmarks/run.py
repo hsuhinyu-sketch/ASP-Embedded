@@ -24,7 +24,7 @@ def llm(model='local',stream=False):
     return dict(model=model,messages=[dict(role='user',content='hello')],stream=stream)
 
 @contextlib.contextmanager
-def setup(label, mode='enforce', kind='llm'):
+def setup(label, mode='enforce', kind='llm', *, workers=4):
     """Each scenario owns an ephemeral signer, mock, configuration and gateway."""
     if kind=='sessions':
         kind='mcp'
@@ -36,7 +36,7 @@ def setup(label, mode='enforce', kind='llm'):
             up=int(mock.stdout.readline())
             g=Gateway(BIN,d,up,mcp_only=kind=='mcp',llm_only=kind!='mcp')
             cfg=json.loads(g.config.read_text())
-            cfg['config']['workerThreads']=4
+            cfg['config']['workerThreads']=workers
             system=cfg['aiSystems'][0]
             sec=system['security']
             sec['mode']=mode
@@ -93,7 +93,7 @@ def setup(label, mode='enforce', kind='llm'):
                     sec['requiredAudit']=dict(actionTypes=['modelInvoke'])
             g.config.write_text(json.dumps(cfg))
             g.role_ports.close()
-            g.process=subprocess.Popen([BIN,'--file',g.config],cwd=d,stdout=log,stderr=log,env=dict(os.environ,RUST_LOG='error,ai_security_platform_runtime::security_events::group_commit=info'))
+            g.process=subprocess.Popen([BIN,'--file',g.config],cwd=d,stdout=log,stderr=log,env=dict(os.environ,RUST_LOG=os.environ.get('ASP_BENCH_LOG','error,ai_security_platform_runtime::security_events::group_commit=info')))
             for _ in range(400):
                 if g.process.poll()!=None: raise RuntimeError((OUT/(label+'.log')).read_text()[-1500:])
                 try:
@@ -145,7 +145,7 @@ def micro():
         try:
             (d/'audit').mkdir(mode=0o700)
             keys=json.loads(g.config.read_text())['aiSystems'][0]['llm']['policies']['jwtAuth']['jwks']
-            subprocess.run(['benchmarks/round2/bin/micro'],input=json.dumps(dict(keys=keys,token=g.token(),dir=str(d/'audit'))),text=True,stdout=f,check=True)
+            subprocess.run([os.getenv('ASP_BENCH_MICRO','benchmarks/round2/bin/micro')],input=json.dumps(dict(keys=keys,token=g.token(),dir=str(d/'audit'))),text=True,stdout=f,check=True)
         finally:
             g.role_ports.close()
             g.signer.close()
@@ -288,7 +288,7 @@ def stop(g,label):
 
 def pressure():
     with setup('pressure',kind='pressure') as (g,m,spec,direct), gzip.open(OUT/'pressure.jsonl.gz','wt') as f:
-        for c in [16,64,256]:
+        for c in ([256] if os.environ.get('ASP_BENCH_TIMING') else [16,64,256]):
             for rep in range(3):
                 v=dict(spec,pid=g.process.pid,c=c,warm=1,samples=512//c)
                 d=dict(v,pid=m.pid,url=direct)

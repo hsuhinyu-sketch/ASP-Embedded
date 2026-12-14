@@ -1,0 +1,23 @@
+2026-12-14T12:51:01Z Baseline and Release
+2026-12-14T12:51:30Z Parallel workspace tests
+2026-12-14T12:51:30Z parallel 1
+2026-12-14T12:52:06Z parallel 2
+2026-12-14T12:52:41Z parallel 3
+2026-12-14T12:53:17Z parallel 4
+2026-12-14T12:53:52Z parallel 5
+2026-12-14T12:54:28Z cooldown 15s
+2026-12-14T12:54:43Z Loopback smoke, CPU and storage
+2026-12-14T12:55:27Z cooldown 15s
+2026-12-14T12:55:42Z Strong persistence
+2026-12-14T12:55:46Z cooldown 15s
+2026-12-14T12:56:01Z ABBA pressure and all protocols
+2026-12-14T12:59:20Z cooldown 15s
+2026-12-14T12:59:35Z Equal six-worker MCP and RAG sensitivity
+2026-12-14T13:00:31Z cooldown 15s
+2026-12-14T13:00:46Z Policy, content, protected normal tool, capacity, failover and sessions
+2026-12-14T13:02:52Z cooldown 15s
+2026-12-14T13:03:07Z Standard soak
+2026-12-14T13:08:11Z cooldown 15s
+2026-12-14T13:08:26Z Extended soak
+2026-12-14T13:18:30Z Verification
+2026-12-14T13:18:33Z Complete

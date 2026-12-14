@@ -34,8 +34,8 @@ fn setting(name: &str, default: usize, max: usize) -> io::Result<usize> {
 impl Writer {
 	pub(super) fn start(store: SecurityEventStore) -> io::Result<Self> {
 		let limit = setting("ASP_AUDIT_BATCH", 64, 128)?;
-		let delay = Duration::from_millis(setting("ASP_AUDIT_INTERVAL_MS", 2, 5)? as u64);
-		let (tx, rx) = bounded(setting("ASP_AUDIT_QUEUE", 256, 4096)?);
+		let delay = Duration::from_millis(setting("ASP_AUDIT_INTERVAL_MS", 1, 5)? as u64);
+		let (tx, rx) = bounded(setting("ASP_AUDIT_QUEUE", 512, 4096)?);
 		let wait = match std::env::var("ASP_AUDIT_BACKPRESSURE").as_deref() {
 			Err(std::env::VarError::NotPresent) | Ok("failClosed") => Duration::ZERO,
 			Ok("wait") => Duration::from_millis(100),
@@ -65,11 +65,17 @@ impl Writer {
 		// The ordinary AuditSink callback returns no Result. Apply backpressure
 		// rather than silently dropping evidence when the bounded queue fills.
 		if !required {
-			return tx
-				.send(Job { event, ack: None })
-				.map_err(|_| "audit writer stopped".into());
+			return match tx.try_send(Job { event, ack: None }) {
+				Ok(()) => Ok(()),
+				Err(crossbeam::channel::TrySendError::Full(job)) => {
+					security_integration_runtime::with_blocking_io(|| tx.send(job))
+						.map_err(|_| "audit writer stopped".into())
+				},
+				Err(_) => Err("audit writer stopped".into()),
+			};
 		}
 		let (ack, done) = bounded(1);
+		let started = Instant::now();
 		let result = tx.send_timeout(
 			Job {
 				event,
@@ -77,8 +83,18 @@ impl Writer {
 			},
 			self.wait,
 		);
+		let enqueue_ns = started.elapsed().as_nanos() as u64;
 		drop(tx);
-		if result.is_err() {
+		tracing::debug!(target: "asp_audit_timing", enqueue_ns, "mandatory enqueue");
+		if let Err(error) = result {
+			let reason = if error.is_disconnected() {
+				"disconnected"
+			} else if self.wait.is_zero() {
+				"queue_full"
+			} else {
+				"enqueue_timeout"
+			};
+			tracing::warn!(target: "asp_audit_timing", reason, "mandatory enqueue failed");
 			self.rejected.fetch_add(1, Ordering::Relaxed);
 			return Err("audit queue full or disconnected".into());
 		}
@@ -123,6 +139,7 @@ fn run(store: SecurityEventStore, rx: Receiver<Job>, limit: usize, delay: Durati
 		while offset < events.len() {
 			match commit(&store, &mut events[offset..]) {
 				Ok(n) => {
+					tracing::debug!(target: "asp_audit_timing", batch_records = n, "committed");
 					groups += 1;
 					committed += n as u64;
 					for ack in acks[offset..offset + n].iter().flatten() {
