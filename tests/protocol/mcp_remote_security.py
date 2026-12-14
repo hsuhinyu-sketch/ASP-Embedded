@@ -24,6 +24,11 @@ import mcp_wire_profile as wire
 from sampling_profile import tls_identity
 
 
+def earliest_expiry(first, second):
+    """Compare instants. Chrono may emit .123Z while datetime emits .123456+00:00."""
+    return min(first, second, key=lambda stamp: datetime.fromisoformat(stamp.replace('Z', '+00:00')))
+
+
 class Authority(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -52,7 +57,7 @@ class Authority(http.server.BaseHTTPRequestHandler):
                             token=token, expiresAt=expires)
             approval = request.get('authorizationContext', {}).get('approval')
             if approval:
-                response['expiresAt'] = min(expires, approval['expiresAt'])
+                response['expiresAt'] = earliest_expiry(expires, approval['expiresAt'])
                 response['approvalId'] = approval['approvalId']
             if self.server.approval_binding == 'extend':
                 response['expiresAt'] = (datetime.now(timezone.utc) + timedelta(seconds=10)).isoformat()

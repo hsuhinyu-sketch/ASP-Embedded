@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/hsuhsinyu/Projects/ASP-Embedded/benchmarks/run.py", line 243, in <module>
+    if __name__=='__main__' and 'protected' in sys.argv:protected()
+                                                        ~~~~~~~~~^^
+  File "/home/hsuhsinyu/Projects/ASP-Embedded/benchmarks/run.py", line 236, in protected
+    case.accepted(reply)
+    ~~~~~~~~~~~~~^^^^^^^
+  File "/home/hsuhsinyu/Projects/ASP-Embedded/tests/protocol/mcp_remote_security.py", line 187, in accepted
+    self.assertEqual(response[0], 200, response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/unittest/case.py", line 949, in assertEqual
+    assertion_func(first, second, msg=msg)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/unittest/case.py", line 942, in _baseAssertEqual
+    raise self.failureException(msg)
+AssertionError: 403 != 200 : (403, {'content-type': 'application/json', 'content-length': '117', 'date': 'Mon, 14 Dec 2026 06:27:08 GMT'}, [{'jsonrpc': '2.0', 'id': 31, 'error': {'code': -32603, 'message': 'Security check failed', 'data': {'code': 'security_denied'}}}])

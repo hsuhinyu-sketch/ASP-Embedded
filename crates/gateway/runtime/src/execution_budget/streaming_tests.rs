@@ -21,6 +21,7 @@ fn scope() -> ExecutionScope {
 		"local-model",
 	);
 	ExecutionScope {
+		operation: Operation::new(None),
 		handle,
 		fingerprint: "configuration".into(),
 		logical: Default::default(),
@@ -418,4 +419,101 @@ async fn cancellation_before_poll_and_during_pending_never_read_again() {
 			usage(&scope, 1, 0);
 		}
 	}
+}
+
+#[test]
+fn child_retries_share_one_charge_and_siblings_share_limits() {
+	let root = scope();
+	let child = root.fork_call();
+	let sibling = root.fork_call();
+	assert!(root.operation.parent.is_none());
+	assert_eq!(child.operation.parent, Some(root.operation.id));
+	assert_eq!(sibling.operation.parent, Some(root.operation.id));
+	assert_ne!(sibling.operation.id, child.operation.id);
+	assert_eq!(child.fork_call().operation.parent, Some(child.operation.id));
+	assert!(root.same_execution(&child));
+	assert_eq!(child.deadline(), root.deadline());
+	let first = child.reserve(CallKind::Model, &child.action).unwrap();
+	assert!(
+		sibling
+			.reserve(CallKind::Transport, &sibling.action)
+			.is_err()
+	);
+	usage(&root, 1, 1);
+	drop(first);
+	assert!(sibling.reserve(CallKind::Model, &sibling.action).is_err());
+	let retry = child.clone();
+	assert_eq!(retry.operation.id, child.operation.id);
+	drop(retry.reserve(CallKind::Model, &retry.action).unwrap());
+	assert!(root.reserve(CallKind::Transport, &root.action).is_err());
+	usage(&root, 2, 0);
+}
+
+#[tokio::test]
+async fn cancelling_parent_stops_pending_child_and_releases_stream_lease() {
+	let root = scope();
+	let child = root.fork_call();
+	let (stream, polls, drops) = response(&child, "pending");
+	let mut body = stream.into_body();
+	let mut frame = Box::pin(body.frame());
+	let mut pending = Box::pin(child.run(std::future::pending::<()>()));
+	assert!(futures_util::poll!(&mut frame).is_pending());
+	assert!(futures_util::poll!(&mut pending).is_pending());
+	root.handle.cancel().unwrap();
+	assert!(matches!(
+		futures_util::poll!(&mut pending),
+		Poll::Ready(Err(_))
+	));
+	assert!(matches!(
+		futures_util::poll!(&mut frame),
+		Poll::Ready(Some(Err(_)))
+	));
+	drop(frame);
+	assert!(body.frame().await.is_none());
+	assert_eq!(polls.load(Ordering::SeqCst), 1);
+	assert_eq!(drops.load(Ordering::SeqCst), 1);
+	usage(&root, 1, 0);
+}
+
+#[test]
+fn transport_fanout_and_agent_fallback_share_attempts_without_double_charging() {
+	let root = scope();
+	let branch = root.clone();
+	let first = branch.reserve(CallKind::Transport, &branch.action).unwrap();
+	assert!(matches!(
+		root.reserve(CallKind::Transport, &root.action),
+		Err(ProxyError::ExecutionBudget(BudgetError::Concurrency))
+	));
+	drop(first);
+	drop(root.reserve(CallKind::Transport, &root.action).unwrap());
+	assert!(matches!(
+		branch.reserve(CallKind::Transport, &branch.action),
+		Err(ProxyError::ExecutionBudget(BudgetError::Attempts))
+	));
+	let usage = root.handle.usage().unwrap();
+	assert_eq!(
+		(
+			usage.attempts,
+			usage.concurrent,
+			usage.model_calls,
+			usage.tool_calls,
+			usage.agent_calls
+		),
+		(2, 0, 0, 0, 0)
+	);
+
+	let agent = scope();
+	let action = security_pipeline::agent_invoke_for_identity(
+		"agent-request",
+		Default::default(),
+		"local-agent",
+	);
+	for attempt in [agent.clone(), agent.clone()] {
+		drop(attempt.reserve(CallKind::Agent, &action).unwrap());
+	}
+	let usage = agent.handle.usage().unwrap();
+	assert_eq!(
+		(usage.attempts, usage.concurrent, usage.agent_calls),
+		(2, 0, 1)
+	);
 }

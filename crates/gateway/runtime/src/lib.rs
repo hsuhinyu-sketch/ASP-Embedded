@@ -42,6 +42,7 @@ pub mod json;
 pub mod llm;
 pub mod management;
 pub mod mcp;
+pub(crate) mod output_control;
 pub mod parse;
 pub mod proxy;
 #[cfg(feature = "gateway-rag")]

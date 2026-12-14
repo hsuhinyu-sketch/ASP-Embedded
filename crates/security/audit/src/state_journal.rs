@@ -264,6 +264,11 @@ impl StateJournal {
 	}
 	pub fn append<T: Serialize>(&mut self, event: &T) -> io::Result<()> {
 		self.check()?;
+		let bytes = Self::encode_record(event).inspect_err(|_| self.healthy = false)?;
+		self.append_encoded(&bytes)
+	}
+
+	pub(crate) fn encode_record<T: Serialize>(event: &T) -> io::Result<Vec<u8>> {
 		// Enforce the byte budget DURING serialization, not after allocating an arbitrary Vec.
 		struct BoundedBuffer(Vec<u8>);
 		impl Write for BoundedBuffer {
@@ -279,20 +284,20 @@ impl StateJournal {
 			}
 		}
 		let mut buffer = BoundedBuffer(Vec::new());
-		if let Err(error) = serde_json::to_writer(&mut buffer, event) {
-			self.healthy = false;
-			return Err(io::Error::other(error));
-		}
-		let mut bytes = buffer.0;
-		bytes.push(b'\n');
-		if bytes.len() > Self::MAX_RECORD
-			|| self.length.saturating_add(bytes.len() as u64) > self.max_bytes
-		{
+		serde_json::to_writer(&mut buffer, event).map_err(io::Error::other)?;
+		buffer.0.push(b'\n');
+		Ok(buffer.0)
+	}
+
+	// Only called with complete newline-delimited records from encode_record.
+	pub(crate) fn append_encoded(&mut self, bytes: &[u8]) -> io::Result<()> {
+		self.check()?;
+		if bytes.is_empty() || self.length.saturating_add(bytes.len() as u64) > self.max_bytes {
 			self.healthy = false;
 			return Err(io::Error::other("state journal capacity exhausted"));
 		}
 		let result = (|| {
-			self.file.write_all(&bytes)?;
+			self.file.write_all(bytes)?;
 			self.file.sync_data()?;
 			if self.fresh {
 				File::open(self.path.parent().expect("validated"))?.sync_all()?;

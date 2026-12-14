@@ -27,6 +27,9 @@ impl std::fmt::Debug for FlowAccess {
 	}
 }
 impl FlowAccess {
+	pub(crate) fn audit_digest(&self) -> &str {
+		&self.correlation
+	}
 	#[cfg(feature = "gateway-mcp")]
 	pub(crate) fn restricts_untrusted_payloads(&self) -> bool {
 		self.policy.restrict_untrusted_payloads
@@ -73,12 +76,9 @@ impl FlowAccess {
 		action: &ActionRequest,
 		destination: &str,
 	) -> bool {
-		let class = self.policy.egress_classification(class);
 		self
 			.policy
-			.destinations
-			.iter()
-			.filter(|p| p.classification <= class)
+			.applicable_destinations(class)
 			.all(|p| p.permits(action, destination))
 	}
 
@@ -88,15 +88,11 @@ impl FlowAccess {
 		action: &ActionRequest,
 		destination: &str,
 	) -> Result<(), ProxyError> {
-		let class = self.policy.egress_classification(class);
-		// Intersection, not replacement: an elevated label can only reduce available exits.
+		let effective = self.policy.egress_classification(class);
+		let mut checked = 0;
 		let result: Result<(), ProxyError> = (|| {
-			for policy in self
-				.policy
-				.destinations
-				.iter()
-				.filter(|p| p.classification <= class)
-			{
+			for policy in self.policy.applicable_destinations(class) {
+				checked += 1;
 				security_integration_runtime::check_data_egress(
 					policy,
 					action,
@@ -107,28 +103,20 @@ impl FlowAccess {
 			}
 			Ok(())
 		})();
-		use security_audit::AuditSink;
-		let decision = security_types::Decision {
-			approval: None,
-			request_id: action.request_id.clone(),
-			effect: if result.is_ok() {
-				security_types::DecisionEffect::Allow
-			} else {
-				security_types::DecisionEffect::Deny
-			},
-			policy_id: Some(format!("cross-component:{}", self.correlation)),
-			policy_version: None,
-			expires_at: None,
-		};
 		let mut audited = action.clone();
 		audited.resource.id = destination.into();
-		crate::security_events::UiSecurityAuditSink.record(security_audit::event_from_decision(
-			uuid::Uuid::new_v4().to_string(),
+		audit_context(
 			&audited,
-			&decision,
-		));
+			result.is_ok(),
+			ContextEvent::Destination {
+				digest: &self.correlation,
+				context: class,
+				effective,
+				checked,
+			},
+		);
 		result?;
-		tracing::debug!(context = %self.correlation, request_id = %action.request_id, ?class, "cross-component destination authorized");
+		tracing::debug!(context = %self.correlation, request_id = %action.request_id, ?effective, "cross-component destination authorized");
 		Ok(())
 	}
 }
@@ -318,7 +306,7 @@ fn audit_invalid_context(config: &SecurityConfig, extensions: &http::Extensions)
 			.clone(),
 	);
 	action.action.name = "context/use".into();
-	audit_context(&action, false, "cross-component:invalid-context".into());
+	audit_context(&action, false, ContextEvent::Invalid);
 }
 
 pub(crate) fn prepare(
@@ -359,6 +347,49 @@ pub(crate) async fn prepare_async(
 		audit_invalid_context(config, extensions);
 	}
 	result
+}
+
+/// Describes only this retrieval, never the accumulated state of a reused context.
+#[cfg(feature = "gateway-rag")]
+struct Retrieval {
+	class: DataClassification,
+	documents: Vec<security_types::DocumentVersion>,
+	facts: serde_json::Value,
+}
+
+#[cfg(feature = "gateway-rag")]
+impl Retrieval {
+	fn from_context(context: &security_rag::GuardedContext, extending: bool) -> Self {
+		let class = context.classification.unwrap_or_default();
+		let documents: Vec<_> = context
+			.chunks
+			.iter()
+			.filter_map(security_rag::lifecycle::document_reference)
+			.collect();
+		// Sort a borrowed view only. Preserve the original store input and capacity checks.
+		let versions: std::collections::BTreeSet<_> = documents.iter().collect();
+		let digest = if versions.is_empty() {
+			None
+		} else {
+			serde_json::to_string(&versions)
+				.ok()
+				.map(|s| crate::security::digest(&s))
+		};
+		let facts = serde_json::json!({
+				"operation": if extending { "extend" } else { "create" },
+				"inputClassification": class,
+				"classificationDefaulted": context.classification.is_none(),
+				"chunkCount": context.chunks.len(),
+				"unversionedChunks": context.chunks.len() - documents.len(),
+				"documentVersions": versions.len(),
+				"documentSetDigest": digest,
+		});
+		Self {
+			class,
+			documents,
+			facts,
+		}
+	}
 }
 
 #[cfg(feature = "gateway-rag")]
@@ -403,17 +434,19 @@ impl RagIssuer {
 		&self,
 		context: &security_rag::GuardedContext,
 		result: Result<String, String>,
+		facts: serde_json::Value,
 	) -> Result<String, String> {
 		let action = security_pipeline::context_assemble_for_identity(
 			self.request_id.clone(),
 			self.owner.identity(),
 			context.corpus_id.clone(),
 		);
-		let rule = match &result {
-			Ok(id) => format!("cross-component:issue:{}", crate::security::digest(id)),
-			Err(_) => "cross-component:issue-denied".into(),
-		};
-		audit_context(&action, result.is_ok(), rule);
+		let digest = result.as_ref().ok().map(|id| crate::security::digest(id));
+		audit_context(
+			&action,
+			result.is_ok(),
+			ContextEvent::Issue(digest.as_deref(), facts),
+		);
 		result
 	}
 
@@ -440,7 +473,7 @@ impl RagIssuer {
 		audit_context(
 			action,
 			result.is_ok(),
-			format!("cross-component:revoke:{}", crate::security::digest(id)),
+			ContextEvent::Revoke(&crate::security::digest(id)),
 		);
 		result.map_err(|_| "context revocation denied".into())
 	}
@@ -488,7 +521,7 @@ impl gateway_rag::http::ContextConstraintIssuer for RagIssuer {
 			audit_context(
 				&action,
 				result.is_ok(),
-				format!("cross-component:revoke:{}", crate::security::digest(id)),
+				ContextEvent::Revoke(&crate::security::digest(id)),
 			);
 			result.map_err(|_| "context revocation denied".into())
 		})
@@ -500,22 +533,17 @@ impl gateway_rag::http::ContextConstraintIssuer for RagIssuer {
 		parent: Option<&'a str>,
 	) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send + 'a>> {
 		Box::pin(async move {
+			let input = Retrieval::from_context(context, parent.is_some());
 			let result = issue_documents_async(
 				self.owner.clone(),
 				&self.config,
-				context
-					.classification
-					.unwrap_or(DataClassification::Restricted),
+				input.class,
 				parent,
-				context
-					.chunks
-					.iter()
-					.filter_map(security_rag::lifecycle::document_reference)
-					.collect(),
+				input.documents,
 			)
 			.await
 			.map_err(|_| "cross-component context issuance denied".to_string());
-			self.audit_issue(context, result)
+			self.audit_issue(context, result, input.facts)
 		})
 	}
 
@@ -524,26 +552,46 @@ impl gateway_rag::http::ContextConstraintIssuer for RagIssuer {
 		context: &security_rag::GuardedContext,
 		parent: Option<&str>,
 	) -> Result<String, String> {
+		let input = Retrieval::from_context(context, parent.is_some());
 		let result = issue_documents(
 			self.owner.clone(),
 			&self.config,
-			context
-				.classification
-				.unwrap_or(DataClassification::Restricted),
+			input.class,
 			parent,
-			context
-				.chunks
-				.iter()
-				.filter_map(security_rag::lifecycle::document_reference)
-				.collect(),
+			input.documents,
 		)
 		.map_err(|_| "cross-component context issuance denied".to_string());
-		self.audit_issue(context, result)
+		self.audit_issue(context, result, input.facts)
 	}
 }
 
-fn audit_context(action: &ActionRequest, allowed: bool, rule: String) {
-	use security_audit::AuditSink;
+enum ContextEvent<'a> {
+	Destination {
+		digest: &'a str,
+		context: DataClassification,
+		effective: DataClassification,
+		checked: usize,
+	},
+	Invalid,
+	#[cfg(feature = "gateway-rag")]
+	Issue(Option<&'a str>, serde_json::Value),
+	#[cfg(feature = "gateway-rag")]
+	Revoke(&'a str),
+}
+
+fn audit_context(action: &ActionRequest, allowed: bool, event: ContextEvent<'_>) {
+	let (phase, digest, rule) = match event {
+		ContextEvent::Destination { digest: id, .. } => {
+			("destination", Some(id), format!("cross-component:{id}"))
+		},
+		ContextEvent::Invalid => ("use", None, "cross-component:invalid-context".into()),
+		#[cfg(feature = "gateway-rag")]
+		ContextEvent::Issue(Some(id), _) => ("issue", Some(id), format!("cross-component:issue:{id}")),
+		#[cfg(feature = "gateway-rag")]
+		ContextEvent::Issue(None, _) => ("issue", None, "cross-component:issue-denied".into()),
+		#[cfg(feature = "gateway-rag")]
+		ContextEvent::Revoke(id) => ("revoke", Some(id), format!("cross-component:revoke:{id}")),
+	};
 	let decision = security_types::Decision {
 		approval: None,
 		request_id: action.request_id.clone(),
@@ -556,9 +604,79 @@ fn audit_context(action: &ActionRequest, allowed: bool, rule: String) {
 		policy_version: None,
 		expires_at: None,
 	};
-	crate::security_events::UiSecurityAuditSink.record(security_audit::event_from_decision(
-		uuid::Uuid::new_v4().to_string(),
-		action,
-		&decision,
-	));
+	crate::security_events::UiSecurityAuditSink::record_enriched(
+		security_audit::event_from_decision(uuid::Uuid::new_v4().to_string(), action, &decision),
+		|details| {
+			let mut data = serde_json::json!({"phase":phase,"digest":digest});
+			match event {
+				ContextEvent::Destination {
+					context,
+					effective,
+					checked,
+					..
+				} => {
+					data["contextClassification"] = serde_json::json!(context);
+					data["egressClassification"] = serde_json::json!(effective);
+					data["levelsChecked"] = serde_json::json!(checked);
+				},
+				#[cfg(feature = "gateway-rag")]
+				ContextEvent::Issue(Some(_), facts) => data["retrieval"] = facts,
+				_ => {},
+			}
+			details.insert("context".into(), data);
+		},
+	);
+}
+
+#[cfg(all(test, feature = "gateway-rag"))]
+mod retrieval_tests {
+	use super::*;
+	use serde_json::json;
+
+	#[test]
+	fn version_summary_is_order_independent_and_distinguishes_missing_provenance() {
+		let mut context = security_rag::GuardedContext {
+			corpus_id: "docs".into(),
+			query_hash: "query".into(),
+			chunks: vec![],
+			context_tokens: 0,
+			classification: None,
+			removed_chunk_ids: vec![],
+			redacted_chunk_ids: vec![],
+			findings: vec![],
+		};
+		let empty = Retrieval::from_context(&context, false);
+		assert_eq!(empty.class, DataClassification::Restricted);
+		assert_eq!(empty.facts["classificationDefaulted"], true);
+		assert!(empty.facts["documentSetDigest"].is_null());
+		let mut chunk: security_rag::KnowledgeChunk = serde_json::from_value(json!({
+				"id":"chunk","documentId":"private-id","corpusId":"docs","tenantId":"owner",
+				"content":"private-text","sourceHash":"hash","tokenCount":1
+		}))
+		.unwrap();
+		context.chunks.push(chunk.clone());
+		let legacy = Retrieval::from_context(&context, false);
+		assert_eq!(legacy.facts["unversionedChunks"], 1);
+		assert!(legacy.facts["documentSetDigest"].is_null());
+		chunk.source_origin = serde_json::from_value(json!({"kind":"lifecycle","authority":"store",
+            "version":1,"revision":1,"origin":{"kind":"submitted"}}))
+		.unwrap();
+		context.chunks.push(chunk.clone());
+		chunk.document_id = "other".into();
+		context.chunks.push(chunk.clone());
+		let first = Retrieval::from_context(&context, false);
+		context.chunks.reverse();
+		context.chunks.push(chunk);
+		let repeated = Retrieval::from_context(&context, true);
+		assert_eq!(repeated.documents.len(), 3);
+		assert_eq!(repeated.facts["chunkCount"], 4);
+		assert_eq!(repeated.facts["documentVersions"], 2);
+		assert_eq!(repeated.facts["unversionedChunks"], 1);
+		assert!(first.facts["documentSetDigest"].is_string());
+		assert_eq!(
+			first.facts["documentSetDigest"],
+			repeated.facts["documentSetDigest"]
+		);
+		assert!(!repeated.facts.to_string().contains("private-"));
+	}
 }

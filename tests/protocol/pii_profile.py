@@ -4,6 +4,8 @@
 The optional Analyzer fixture checks the official HTTP contract, not Presidio NLP accuracy.
 """
 import argparse
+import base64
+import hashlib
 import concurrent.futures
 import http.server
 import json
@@ -59,6 +61,11 @@ class Analyzer(http.server.BaseHTTPRequestHandler):
             pass
 
 
+def requires_analyzer(test):
+    test.requires_analyzer = True
+    return test
+
+
 class Pii(RagLlmFixture):
     def setUp(self):
         super().setUp()
@@ -101,6 +108,21 @@ class Pii(RagLlmFixture):
         self.assertNotIn(b'alice@example.com', body)
         self.assertFalse(self.model.requests)
 
+    def assert_inspection(self, context, backend):
+        digest = base64.urlsafe_b64encode(hashlib.sha256(context.encode()).digest()).decode().rstrip('=')
+        events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
+                  for line in path.read_text().splitlines()]
+        inspections = [e for e in events if e.get('kind') == 'piiInspection']
+        self.assertTrue(inspections)
+        routes = {e['requestId'] for e in events if e.get('details', {}).get('routing', {}).get('contextDigest') == digest}
+        for event in inspections:
+            self.assertIn(event['requestId'], routes)
+            self.assertEqual(event['details']['contextDigest'], digest)
+            self.assertEqual(event['details']['backend'], backend)
+            self.assertTrue(event['details']['modified'])
+            self.assertNotIn(context, json.dumps(event))
+        self.assertNotIn('alice@example.com', json.dumps(events))
+
     def test_rag_returns_authorized_source_and_model_receives_masked_payload(self):
         self.begin_pii()
         context, result = self.context()
@@ -111,6 +133,7 @@ class Pii(RagLlmFixture):
         self.assertEqual(self.model.requests[-1][2]['messages'][-1]['content'], self.masked())
         audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
         self.assertIn('piiInspection', audit)
+        self.assert_inspection(context, 'native')
         self.assertNotIn('alice@example.com', audit + (self.directory / 'gateway.log').read_text())
         self.evidence[self.id()] = {'actualModelCalls': 1, 'maskedModelInput': True, 'provenanceRetained': True}
 
@@ -146,6 +169,7 @@ class Pii(RagLlmFixture):
         self.assert_model_denied(reply)
         self.assertEqual(reply[0], 403)
 
+    @requires_analyzer
     def test_authorization_denials_never_invoke_detector(self):
         server = self.sidecar()
         self.deny('modelInvoke')
@@ -155,6 +179,7 @@ class Pii(RagLlmFixture):
             self.assert_model_denied(self.generate(*self.context(), token=token))
         self.assertEqual(len(server.requests), before)
 
+    @requires_analyzer
     def test_presidio_wire_offsets_preserve_chinese_and_rewrite_model_input(self):
         server = self.sidecar()
         self.begin_pii()
@@ -164,7 +189,9 @@ class Pii(RagLlmFixture):
         self.assertNotIn('alice@example.com', json.dumps(self.model.requests))
         self.assertEqual(server.requests[-1]['entities'], ['EMAIL_ADDRESS'])
         self.assertFalse(server.requests[-1]['return_decision_process'])
+        self.assert_inspection(context, 'presidio')
 
+    @requires_analyzer
     def test_presidio_errors_fail_closed_without_raw_error_echo(self):
         server = self.sidecar()
         self.begin_pii()
@@ -175,6 +202,7 @@ class Pii(RagLlmFixture):
                 self.assert_model_denied(reply)
                 self.assertNotIn(b'sensitive-upstream-error', reply[2])
 
+    @requires_analyzer
     def test_presidio_timeout_is_not_unchecked_passthrough(self):
         server = self.sidecar()
         self.pii['timeoutMs'] = 100
@@ -195,6 +223,7 @@ class Pii(RagLlmFixture):
         audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
         self.assertIn('Timeout', audit)
 
+    @requires_analyzer
     def test_presidio_unavailable_at_startup_is_rejected(self):
         server = self.sidecar()
         server.mode = 'status'
@@ -202,6 +231,7 @@ class Pii(RagLlmFixture):
             self.start()
         self.assertFalse(self.model.requests)
 
+    @requires_analyzer
     def test_failed_hot_candidate_preserves_the_previous_enforce_policy(self):
         self.pii['policy'] = {'entities': {'EMAIL_ADDRESS': {'action': 'block'}}}
         self.begin_pii()
@@ -216,6 +246,7 @@ class Pii(RagLlmFixture):
         self.assertEqual(reply[0], 200, reply)
         self.assertNotIn('alice@example.com', self.model.requests[-1][2]['messages'][-1]['content'])
 
+    @requires_analyzer
     def test_dependency_egress_rejection_precedes_any_analyzer_request(self):
         server = self.sidecar()
         target = f'127.0.0.1:{self.backend.server_port}'
@@ -270,6 +301,7 @@ class Pii(RagLlmFixture):
         self.assertEqual(len(self.model.requests), 2)
         self.assertNotIn('alice@example.com', self.model.requests[-1][2]['messages'][-1]['content'])
 
+    @requires_analyzer
     def test_required_content_audit_failure_prevents_model_dispatch(self):
         server = self.sidecar()
         self.system['security']['requiredAudit'] = {'actionTypes': ['modelInvoke']}
@@ -284,6 +316,7 @@ class Pii(RagLlmFixture):
         self.assert_model_denied(result)
         self.assertNotEqual(result[0], 200)
 
+    @requires_analyzer
     def test_configuration_update_cancels_inflight_detector_and_invalidates_context(self):
         server = self.sidecar()
         self.begin_pii()
@@ -318,6 +351,7 @@ class Pii(RagLlmFixture):
         self.assertEqual(sent['messages'][2]['tool_call_id'], 'c')
         self.assertEqual(json.loads(sent['messages'][1]['tool_calls'][0]['function']['arguments'])['email'], '[EMAIL_ADDRESS]')
 
+    @requires_analyzer
     def test_supported_formats_send_only_business_text_to_analyzer(self):
         server = self.sidecar()
         self.system['security'].pop('crossComponent', None)
@@ -432,6 +466,7 @@ class Pii(RagLlmFixture):
         body = {'model': 'local', 'messages': [{'role': 'user', 'content': 'alice@example.com'}, {'role': 'user', 'content': 'bob@example.com'}]}
         self.assert_model_denied(self.call(self.gateway.model_port, '/v1/chat/completions', body, context))
 
+    @requires_analyzer
     def test_shadow_detector_failure_is_observable_and_preserves_actual_payload(self):
         server = self.sidecar()
         self.pii['mode'] = 'shadow'
@@ -481,6 +516,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=lambda p: str(Path(p).resolve()))
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--native-only', action='store_true')
     args = parser.parse_args()
     # The base fixture reads this module's binary location.
     import rag_profile
@@ -488,7 +524,8 @@ if __name__ == '__main__':
     sampling_profile.BINARY = args.binary
     if args.report:
         gateway_faults.ARTIFACTS = args.report.with_suffix('.gateway')
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(Pii)
+    suite = unittest.TestSuite(Pii(name) for name in unittest.defaultTestLoader.getTestCaseNames(Pii)
+                               if not args.native_only or not getattr(getattr(Pii, name), 'requires_analyzer', False))
     suite.addTests(SamplingPii(name) for name in ('test_pii_sampling_uses_the_same_model_egress', 'test_pii_sampling_block_produces_no_model_or_reply_side_effect'))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if args.report:

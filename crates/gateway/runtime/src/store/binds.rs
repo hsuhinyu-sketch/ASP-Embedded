@@ -601,6 +601,7 @@ impl LLMRequestPolicies {
 
 #[derive(Debug, Default)]
 pub struct LLMResponsePolicies {
+	pub(crate) output: Vec<crate::output_control::Inspection>,
 	pub streaming_limits: llm::policy::streaming_limits::StreamingLimits,
 	pub local_rate_limit: Vec<http::localratelimit::RateLimit>,
 	pub remote_rate_limit: Option<http::remoteratelimit::LLMResponseAmend>,

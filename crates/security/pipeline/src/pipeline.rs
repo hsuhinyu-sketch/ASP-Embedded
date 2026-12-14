@@ -6,6 +6,7 @@ use security_audit::{AuditSink, event_from_decision};
 use security_engine::decide;
 use security_policy::Policy;
 use security_types::{ActionRequest, ActionType, ApprovalGrant, Decision, DecisionEffect};
+use security_types::{AttributeSelector, ValidityWindow};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -334,18 +335,26 @@ impl<'de> serde::Deserialize<'de> for DynamicPolicy {
 }
 
 impl DynamicPolicy {
+	pub fn attributes(&self) -> AttributeSelector<'_> {
+		AttributeSelector {
+			session: self.session_id.as_deref(),
+			client: self.client_id.as_deref(),
+			..self.policy.attributes()
+		}
+	}
+
+	pub fn validity(&self) -> ValidityWindow {
+		ValidityWindow {
+			not_before: self.not_before,
+			expires_at: self.expires_at,
+		}
+	}
+
 	fn matches(&self, request: &ActionRequest, now: DateTime<Utc>) -> bool {
-		self.policy.matches(request)
-			&& self
-				.session_id
-				.as_deref()
-				.is_none_or(|session| request.authorization_context.session_id.as_deref() == Some(session))
-			&& self
-				.client_id
-				.as_deref()
-				.is_none_or(|client| request.authorization_context.client_id.as_deref() == Some(client))
-			&& self.not_before.is_none_or(|not_before| now >= not_before)
-			&& self.expires_at.is_none_or(|expires_at| now < expires_at)
+		self.policy.enabled
+			&& self.attributes().matches(request)
+			&& self.policy.selector().matches(request)
+			&& self.validity().contains(now)
 	}
 }
 
@@ -369,23 +378,15 @@ impl LocalDynamicPdp {
 impl DynamicPdp for LocalDynamicPdp {
 	fn decide(&self, request: &ActionRequest) -> Result<Decision, DynamicPdpError> {
 		let now = Utc::now();
-		let select = |effect| {
-			self
-				.policies
-				.iter()
-				.filter(|policy| policy.policy.effect == effect && policy.matches(request, now))
-				.fold(None::<&DynamicPolicy>, |selected, policy| match selected {
-					Some(current) if current.policy.priority >= policy.policy.priority => Some(current),
-					_ => Some(policy),
-				})
-		};
-		let selected = select(DecisionEffect::Deny).or_else(|| select(DecisionEffect::Allow));
+		let selection = security_policy::select(
+			self.policies.iter().filter(|p| p.matches(request, now)),
+			|p| &p.policy,
+		);
+		let selected = selection.rule;
 		Ok(Decision {
 			approval: None,
 			request_id: request.request_id.clone(),
-			effect: selected
-				.map(|policy| policy.policy.effect)
-				.unwrap_or(DecisionEffect::Deny),
+			effect: selection.outcome.effect(),
 			policy_id: selected
 				.map(|policy| policy.policy.id.clone())
 				.or_else(|| Some("dynamic-pdp:no-matching-policy".into())),
@@ -747,6 +748,15 @@ pub struct AgentIdentityRegistry {
 	agents: Arc<[RegisteredAgentConfig]>,
 }
 
+impl RegisteredAgentConfig {
+	fn validity(&self) -> ValidityWindow {
+		ValidityWindow {
+			not_before: self.not_before,
+			expires_at: self.expires_at,
+		}
+	}
+}
+
 impl AgentIdentityRegistry {
 	pub fn from_config(config: AgentIdentityRegistryConfig) -> Result<Self, String> {
 		let mut seen = std::collections::HashSet::new();
@@ -760,11 +770,7 @@ impl AgentIdentityRegistry {
 					agent.agent_id
 				));
 			}
-			if agent.not_before.is_some_and(|not_before| {
-				agent
-					.expires_at
-					.is_some_and(|expires_at| expires_at <= not_before)
-			}) {
+			if agent.validity().is_empty() {
 				return Err(format!(
 					"registered Agent '{}' has an invalid validity interval",
 					agent.agent_id
@@ -835,9 +841,7 @@ impl SecurityControl for AgentIdentityRegistry {
 			});
 		}
 		let now = chrono::Utc::now();
-		if agent.not_before.is_some_and(|not_before| now < not_before)
-			|| agent.expires_at.is_some_and(|expires_at| now >= expires_at)
-		{
+		if !agent.validity().contains(now) {
 			return Err(ControlDenial {
 				control_id: self.id().into(),
 				reason: format!(
@@ -1174,6 +1178,25 @@ pub struct AgentDelegation {
 	delegations: Vec<AgentDelegationConfig>,
 }
 
+impl AgentDelegationConfig {
+	pub fn attributes(&self) -> AttributeSelector<'_> {
+		AttributeSelector {
+			user: Some(&self.user_id),
+			agent: Some(&self.agent_id),
+			delegation: Some(&self.id),
+			tenant: self.tenant_id.as_deref(),
+			..Default::default()
+		}
+	}
+
+	pub fn validity(&self) -> ValidityWindow {
+		ValidityWindow {
+			not_before: self.not_before,
+			expires_at: self.expires_at,
+		}
+	}
+}
+
 impl AgentDelegation {
 	pub fn new(delegations: Vec<AgentDelegationConfig>) -> Self {
 		Self { delegations }
@@ -1184,36 +1207,23 @@ impl AgentDelegation {
 		request: &ActionRequest,
 		now: chrono::DateTime<chrono::Utc>,
 	) -> bool {
-		let subject = &request.subject;
-		grant.id == subject.delegation_id.as_deref().unwrap_or_default()
-			&& grant.user_id == subject.user_id.as_deref().unwrap_or_default()
-			&& grant.agent_id == subject.agent_id.as_deref().unwrap_or_default()
-			&& grant
-				.tenant_id
-				.as_deref()
-				.is_none_or(|tenant| subject.tenant_id.as_deref() == Some(tenant))
-			&& grant.not_before.is_none_or(|not_before| now >= not_before)
-			&& grant.expires_at.is_none_or(|expires_at| now < expires_at)
+		grant.attributes().matches(request)
+			&& grant.validity().contains(now)
 			&& grant.scopes.iter().any(|scope| scope.matches(request))
 	}
 }
 
 impl DelegationScope {
+	pub fn selector(&self) -> security_types::OperationSelector<'_> {
+		security_types::OperationSelector {
+			action_type: self.action_type,
+			action_name: self.action_name.as_deref(),
+			resource_type: self.resource_type,
+			resource_id: self.resource_id.as_deref(),
+		}
+	}
 	fn matches(&self, request: &ActionRequest) -> bool {
-		self
-			.action_type
-			.is_none_or(|action_type| action_type == request.action.action_type)
-			&& self
-				.action_name
-				.as_deref()
-				.is_none_or(|name| name == request.action.name)
-			&& self
-				.resource_id
-				.as_deref()
-				.is_none_or(|id| id == request.resource.id)
-			&& self
-				.resource_type
-				.is_none_or(|resource_type| resource_type == request.resource.resource_type)
+		self.selector().matches(request)
 	}
 }
 
@@ -1669,7 +1679,9 @@ where
 		let Some(capabilities) = &self.capabilities else {
 			return Err(GatewayError::CapabilityUnavailable);
 		};
-		Ok(capabilities.issue_until(request, arguments, expires_at))
+		capabilities
+			.issue_until(request, arguments, expires_at)
+			.map_err(|_| GatewayError::CapabilityUnavailable)
 	}
 
 	pub fn consume_tool_capability(

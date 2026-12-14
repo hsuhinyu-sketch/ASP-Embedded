@@ -1,0 +1,290 @@
+[
+  {
+    "label": "R1",
+    "kind": "LLM",
+    "block": 0,
+    "position": 0,
+    "qps": 24961.211170618553,
+    "errors": 0,
+    "p99": 0.969878
+  },
+  {
+    "label": "R1",
+    "kind": "SSE",
+    "block": 0,
+    "position": 0,
+    "qps": 23550.83165060145,
+    "errors": 0,
+    "p99": 1.049905
+  },
+  {
+    "label": "R1-strip",
+    "kind": "LLM",
+    "block": 0,
+    "position": 1,
+    "qps": 24893.82288456167,
+    "errors": 0,
+    "p99": 0.973595
+  },
+  {
+    "label": "R1-strip",
+    "kind": "SSE",
+    "block": 0,
+    "position": 1,
+    "qps": 23202.22405213211,
+    "errors": 0,
+    "p99": 1.118061
+  },
+  {
+    "label": "Thin",
+    "kind": "LLM",
+    "block": 0,
+    "position": 2,
+    "qps": 23653.72572881624,
+    "errors": 0,
+    "p99": 1.029398
+  },
+  {
+    "label": "Thin",
+    "kind": "SSE",
+    "block": 0,
+    "position": 2,
+    "qps": 22511.4288954033,
+    "errors": 0,
+    "p99": 1.070383
+  },
+  {
+    "label": "R2",
+    "kind": "LLM",
+    "block": 0,
+    "position": 3,
+    "qps": 24958.704152854927,
+    "errors": 0,
+    "p99": 0.974777
+  },
+  {
+    "label": "R2",
+    "kind": "SSE",
+    "block": 0,
+    "position": 3,
+    "qps": 23861.841568498967,
+    "errors": 0,
+    "p99": 1.018778
+  },
+  {
+    "label": "R1-strip",
+    "kind": "SSE",
+    "block": 1,
+    "position": 0,
+    "qps": 23972.478120248696,
+    "errors": 0,
+    "p99": 1.015101
+  },
+  {
+    "label": "R1-strip",
+    "kind": "LLM",
+    "block": 1,
+    "position": 0,
+    "qps": 25375.205966786394,
+    "errors": 0,
+    "p99": 0.960781
+  },
+  {
+    "label": "R2",
+    "kind": "SSE",
+    "block": 1,
+    "position": 1,
+    "qps": 23678.087623529354,
+    "errors": 0,
+    "p99": 1.039265
+  },
+  {
+    "label": "R2",
+    "kind": "LLM",
+    "block": 1,
+    "position": 1,
+    "qps": 24925.694153730466,
+    "errors": 0,
+    "p99": 0.978483
+  },
+  {
+    "label": "R1",
+    "kind": "SSE",
+    "block": 1,
+    "position": 2,
+    "qps": 23820.25546933216,
+    "errors": 0,
+    "p99": 1.018157
+  },
+  {
+    "label": "R1",
+    "kind": "LLM",
+    "block": 1,
+    "position": 2,
+    "qps": 24635.305568825708,
+    "errors": 0,
+    "p99": 1.00359
+  },
+  {
+    "label": "Thin",
+    "kind": "SSE",
+    "block": 1,
+    "position": 3,
+    "qps": 22539.223710726277,
+    "errors": 0,
+    "p99": 1.085701
+  },
+  {
+    "label": "Thin",
+    "kind": "LLM",
+    "block": 1,
+    "position": 3,
+    "qps": 23610.73503398635,
+    "errors": 0,
+    "p99": 1.034627
+  },
+  {
+    "label": "R2",
+    "kind": "LLM",
+    "block": 2,
+    "position": 0,
+    "qps": 24804.89122660051,
+    "errors": 0,
+    "p99": 0.984965
+  },
+  {
+    "label": "R2",
+    "kind": "SSE",
+    "block": 2,
+    "position": 0,
+    "qps": 23809.53000300216,
+    "errors": 0,
+    "p99": 1.015542
+  },
+  {
+    "label": "Thin",
+    "kind": "LLM",
+    "block": 2,
+    "position": 1,
+    "qps": 23883.283222874725,
+    "errors": 0,
+    "p99": 1.031361
+  },
+  {
+    "label": "Thin",
+    "kind": "SSE",
+    "block": 2,
+    "position": 1,
+    "qps": 23010.992271233532,
+    "errors": 0,
+    "p99": 1.060735
+  },
+  {
+    "label": "R1-strip",
+    "kind": "LLM",
+    "block": 2,
+    "position": 2,
+    "qps": 25222.960875098805,
+    "errors": 0,
+    "p99": 0.958707
+  },
+  {
+    "label": "R1-strip",
+    "kind": "SSE",
+    "block": 2,
+    "position": 2,
+    "qps": 24088.231829306813,
+    "errors": 0,
+    "p99": 1.00366
+  },
+  {
+    "label": "R1",
+    "kind": "LLM",
+    "block": 2,
+    "position": 3,
+    "qps": 24263.6638877974,
+    "errors": 0,
+    "p99": 1.061025
+  },
+  {
+    "label": "R1",
+    "kind": "SSE",
+    "block": 2,
+    "position": 3,
+    "qps": 23567.090951019578,
+    "errors": 0,
+    "p99": 1.033114
+  },
+  {
+    "label": "Thin",
+    "kind": "SSE",
+    "block": 3,
+    "position": 0,
+    "qps": 22386.375616820893,
+    "errors": 0,
+    "p99": 1.115066
+  },
+  {
+    "label": "Thin",
+    "kind": "LLM",
+    "block": 3,
+    "position": 0,
+    "qps": 23597.64332421655,
+    "errors": 0,
+    "p99": 1.042211
+  },
+  {
+    "label": "R1",
+    "kind": "SSE",
+    "block": 3,
+    "position": 1,
+    "qps": 23795.549083791044,
+    "errors": 0,
+    "p99": 1.022325
+  },
+  {
+    "label": "R1",
+    "kind": "LLM",
+    "block": 3,
+    "position": 1,
+    "qps": 24602.879580851506,
+    "errors": 0,
+    "p99": 0.994914
+  },
+  {
+    "label": "R2",
+    "kind": "SSE",
+    "block": 3,
+    "position": 2,
+    "qps": 23760.017385534207,
+    "errors": 0,
+    "p99": 1.01994
+  },
+  {
+    "label": "R2",
+    "kind": "LLM",
+    "block": 3,
+    "position": 2,
+    "qps": 24950.99001329772,
+    "errors": 0,
+    "p99": 0.976089
+  },
+  {
+    "label": "R1-strip",
+    "kind": "SSE",
+    "block": 3,
+    "position": 3,
+    "qps": 23966.0358208448,
+    "errors": 0,
+    "p99": 1.014891
+  },
+  {
+    "label": "R1-strip",
+    "kind": "LLM",
+    "block": 3,
+    "position": 3,
+    "qps": 24803.579389039398,
+    "errors": 0,
+    "p99": 0.975027
+  }
+]

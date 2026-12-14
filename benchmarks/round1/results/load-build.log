@@ -1,0 +1,90 @@
+     Locking 42 packages to latest Rust 1.96.1 compatible versions
+      Adding android_system_properties v0.1.7
+      Adding autocfg v1.5.1
+      Adding axum-macros v0.5.1
+      Adding block-buffer v0.12.1
+      Adding cc v1.8.0
+      Adding chrono v0.4.45
+      Adding const-oid v0.10.2
+      Adding core-foundation-sys v0.8.7
+      Adding cpufeatures v0.3.1
+      Adding crypto-common v0.2.2
+      Adding digest v0.11.3
+      Adding equivalent v1.0.3
+      Adding find-msvc-tools v0.1.14
+      Adding foldhash v0.2.0
+      Adding getrandom v0.4.3
+      Adding hashbrown v0.17.1
+      Adding hybrid-array v0.4.15
+      Adding iana-time-zone v0.1.65
+      Adding iana-time-zone-haiku v0.1.2
+      Adding indexmap v2.14.2
+      Adding num-traits v0.2.19
+      Adding r-efi v6.0.0
+      Adding security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+      Adding security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+      Adding security-engine v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/engine)
+      Adding security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+      Adding security-policy v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/policy)
+      Adding security-types v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/types)
+      Adding serde_json_path_to_error v0.1.5
+      Adding sha2 v0.11.1
+      Adding shlex v2.0.1
+      Adding syn v2.0.119
+      Adding thiserror v2.0.21
+      Adding thiserror-impl v2.0.21
+      Adding tracing-attributes v0.1.31
+      Adding typenum v1.20.1
+      Adding uuid v1.28.0
+      Adding windows-core v0.62.2
+      Adding windows-implement v0.60.2
+      Adding windows-interface v0.59.3
+      Adding windows-result v0.4.1
+      Adding windows-strings v0.5.1
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling syn v2.0.119
+   Compiling hashbrown v0.17.1
+   Compiling autocfg v1.5.1
+   Compiling equivalent v1.0.3
+   Compiling serde_json v1.0.154
+   Compiling indexmap v2.14.2
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling iana-time-zone v0.1.65
+   Compiling uuid v1.28.0
+   Compiling chrono v0.4.45
+   Compiling typenum v1.20.1
+   Compiling tracing-attributes v0.1.31
+   Compiling hybrid-array v0.4.15
+   Compiling tracing v0.1.44
+   Compiling security-types v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/types)
+   Compiling tower v0.5.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling hyper-util v0.1.21
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling const-oid v0.10.2
+   Compiling thiserror v2.0.21
+   Compiling serde_urlencoded v0.7.1
+   Compiling digest v0.11.3
+   Compiling axum-core v0.5.6
+   Compiling security-policy v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/policy)
+   Compiling security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+   Compiling axum-macros v0.5.1
+   Compiling thiserror-impl v2.0.21
+   Compiling cpufeatures v0.3.1
+   Compiling sha2 v0.11.1
+   Compiling axum v0.8.9
+   Compiling tower-http v0.6.11
+   Compiling security-engine v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/engine)
+   Compiling serde_json_path_to_error v0.1.5
+   Compiling reqwest v0.13.5
+   Compiling security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+   Compiling security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+   Compiling asp-load v0.1.0 (/home/hsuhsinyu/Projects/ASP-Embedded/benchmarks)
+    Finished `release` profile [optimized] target(s) in 10.83s
+   Compiling asp-load v0.1.0 (/home/hsuhsinyu/Projects/ASP-Embedded/benchmarks)
+    Finished `release` profile [optimized] target(s) in 1.15s

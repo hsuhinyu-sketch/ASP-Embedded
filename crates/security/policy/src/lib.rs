@@ -1,4 +1,6 @@
-use security_types::{ActionRequest, ActionType, DecisionEffect, ResourceType};
+use security_types::{
+	ActionRequest, ActionType, AttributeSelector, DecisionEffect, OperationSelector, ResourceType,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -20,72 +22,82 @@ pub struct Policy {
 
 impl Policy {
 	pub fn matches(&self, request: &ActionRequest) -> bool {
-		if !self.enabled {
-			return false;
+		self.enabled && self.attributes().matches(request) && self.selector().matches(request)
+	}
+
+	pub fn attributes(&self) -> AttributeSelector<'_> {
+		AttributeSelector {
+			tenant: self.tenant_id.as_deref(),
+			user: self.user_id.as_deref(),
+			agent: self.agent_id.as_deref(),
+			..Default::default()
 		}
-		if self
-			.tenant_id
-			.as_deref()
-			.is_some_and(|v| request.subject.tenant_id.as_deref() != Some(v))
-		{
-			return false;
+	}
+
+	pub fn selector(&self) -> OperationSelector<'_> {
+		OperationSelector {
+			action_type: self.action_type,
+			action_name: self.action_name.as_deref(),
+			resource_type: self.resource_type,
+			resource_id: self.resource_id.as_deref(),
 		}
-		if self
-			.user_id
-			.as_deref()
-			.is_some_and(|v| request.subject.user_id.as_deref() != Some(v))
-		{
-			return false;
-		}
-		if self
-			.agent_id
-			.as_deref()
-			.is_some_and(|v| request.subject.agent_id.as_deref() != Some(v))
-		{
-			return false;
-		}
-		if self
-			.action_type
-			.is_some_and(|v| request.action.action_type != v)
-		{
-			return false;
-		}
-		if self
-			.action_name
-			.as_deref()
-			.is_some_and(|v| request.action.name != v)
-		{
-			return false;
-		}
-		if self
-			.resource_id
-			.as_deref()
-			.is_some_and(|v| request.resource.id != v)
-		{
-			return false;
-		}
-		if self
-			.resource_type
-			.is_some_and(|v| request.resource.resource_type != v)
-		{
-			return false;
-		}
-		true
 	}
 }
 
-pub fn evaluate<'a>(policies: &'a [Policy], request: &ActionRequest) -> Option<&'a Policy> {
-	// A matching deny always wins. Within the same effect, the highest priority wins;
-	// declaration order is retained as the deterministic tie-breaker.
-	let highest_priority = |effect| {
-		policies
-			.iter()
-			.filter(|policy| policy.effect == effect && policy.matches(request))
-			.fold(None::<&Policy>, |selected, policy| match selected {
-				Some(current) if current.priority >= policy.priority => Some(current),
-				_ => Some(policy),
-			})
-	};
+/// Classification at one policy stage, before any later controls or audit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RuleOutcome {
+	Allow,
+	ExplicitDeny,
+	DefaultDeny,
+}
 
-	highest_priority(DecisionEffect::Deny).or_else(|| highest_priority(DecisionEffect::Allow))
+impl RuleOutcome {
+	pub fn effect(self) -> DecisionEffect {
+		match self {
+			Self::Allow => DecisionEffect::Allow,
+			Self::ExplicitDeny | Self::DefaultDeny => DecisionEffect::Deny,
+		}
+	}
+}
+
+pub struct Selection<'a, T> {
+	pub outcome: RuleOutcome,
+	pub rule: Option<&'a T>,
+}
+
+/// Deny overrides allow. Within the same effect the first highest priority rule wins.
+/// The caller supplies only matching rules and keeps the original rule metadata.
+pub fn select<'a, T: 'a>(
+	matching: impl Iterator<Item = &'a T>,
+	policy: impl Fn(&T) -> &Policy,
+) -> Selection<'a, T> {
+	let mut selected = None;
+	let mut rank = None;
+	for rule in matching {
+		let p = policy(rule);
+		let candidate = (p.effect == DecisionEffect::Deny, p.priority);
+		if rank.is_none_or(|best| candidate > best) {
+			selected = Some(rule);
+			rank = Some(candidate);
+		}
+	}
+	let outcome = match rank {
+		Some((true, _)) => RuleOutcome::ExplicitDeny,
+		Some((false, _)) => RuleOutcome::Allow,
+		None => RuleOutcome::DefaultDeny,
+	};
+	Selection {
+		outcome,
+		rule: selected,
+	}
+}
+
+pub fn classify<'a>(policies: &'a [Policy], request: &ActionRequest) -> Selection<'a, Policy> {
+	select(policies.iter().filter(|p| p.matches(request)), |p| p)
+}
+
+pub fn evaluate<'a>(policies: &'a [Policy], request: &ActionRequest) -> Option<&'a Policy> {
+	classify(policies, request).rule
 }

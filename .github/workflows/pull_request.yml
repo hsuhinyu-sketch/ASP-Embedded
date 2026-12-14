@@ -58,12 +58,22 @@ jobs:
         run: cargo test -p security-integration-runtime --features a2a-sqlite --test fault_recovery
       - name: Build production gateway for protocol acceptance
         run: cargo build -p ai-security-platform-app --bin ai-security-platform
+      - name: Policy snapshots and publication consistency
+        run: |
+          python3 tests/protocol/check_security_report.py --binary target/debug/ai-security-platform
+          python3 tests/protocol/run_full_tcp.py --launcher sudo --profile policy-reload --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-policy-reload.json
+      - name: Context classification and revision lineage
+        run: python3 tests/protocol/run_full_tcp.py --launcher sudo --profile data-flow --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-data-flow.json
+      - name: Output classification across tool, artifact and model delivery
+        run: python3 tests/protocol/run_full_tcp.py --launcher sudo --profile output-control --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-output-control.json
       - name: TCP acceptance harness regression tests
         run: AISP_TEST_NETNS_LAUNCHER=sudo python3 -m unittest discover -s tests/protocol -p 'test_*.py' -v
       - name: TCP protocol and lifecycle fault acceptance on isolated Linux loopback
         run: python3 tests/protocol/run_full_tcp.py --launcher sudo --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-protocol-acceptance.json
       - name: Model routing and execution boundary acceptance
         run: python3 tests/protocol/run_full_tcp.py --launcher sudo --profile routing --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-routing-acceptance.json
+      - name: Model failover and MCP fanout accounting
+        run: python3 tests/protocol/run_full_tcp.py --launcher sudo --profile execution-consistency --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-execution-consistency.json
       - name: Legacy MCP Sampling execution boundary acceptance
         run: python3 tests/protocol/run_full_tcp.py --launcher sudo --profile sampling --rounds 3 --binary target/debug/ai-security-platform --report /tmp/aisp-sampling-acceptance.json
       - name: MCP wire and version compatibility acceptance
@@ -90,7 +100,7 @@ jobs:
           python3 - <<'PYTHON'
           import json
           from pathlib import Path
-          for location in ['/tmp/aisp-protocol-acceptance.json', '/tmp/aisp-routing-acceptance.json', '/tmp/aisp-sampling-acceptance.json', '/tmp/aisp-mcp-wire-acceptance.json', '/tmp/aisp-mcp-security-acceptance.json', '/tmp/aisp-a2a-acceptance.json', '/tmp/aisp-a2a-durable-acceptance.json', '/tmp/aisp-rag-acceptance.json', '/tmp/aisp-rag-llm-acceptance.json', '/tmp/aisp-security-content-acceptance.json', '/tmp/aisp-workflow-acceptance.json', '/tmp/aisp-workflow-durable-acceptance.json']:
+          for location in ['/tmp/aisp-protocol-acceptance.json', '/tmp/aisp-routing-acceptance.json', '/tmp/aisp-execution-consistency.json', '/tmp/aisp-policy-reload.json', '/tmp/aisp-data-flow.json', '/tmp/aisp-output-control.json', '/tmp/aisp-sampling-acceptance.json', '/tmp/aisp-mcp-wire-acceptance.json', '/tmp/aisp-mcp-security-acceptance.json', '/tmp/aisp-a2a-acceptance.json', '/tmp/aisp-a2a-durable-acceptance.json', '/tmp/aisp-rag-acceptance.json', '/tmp/aisp-rag-llm-acceptance.json', '/tmp/aisp-security-content-acceptance.json', '/tmp/aisp-workflow-acceptance.json', '/tmp/aisp-workflow-durable-acceptance.json']:
               path = Path(location)
               if path.exists():
                   data = json.loads(path.read_text())

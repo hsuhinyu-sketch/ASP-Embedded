@@ -637,12 +637,38 @@ impl Relay {
 		);
 		let stream = crate::execution_budget::record_mcp_result(stream.await, &ctx, id.clone());
 
-		match guardrails {
-			Some(guardrails) => Ok(Messages::from_stream(wrap_with_guardrails(
-				stream, guardrails,
-			))),
-			None => Ok(stream),
+		let stream = match guardrails {
+			Some(guardrails) => Messages::from_stream(wrap_with_guardrails(stream, guardrails)),
+			None => stream,
+		};
+		use crate::output_control::{Inspection, Scope};
+		if let Some(config) = &self.security_audit
+			&& config
+				.output_control
+				.as_ref()
+				.is_some_and(|o| o.tool_result.is_some())
+			&& matches!(
+				protected_request.request.method().to_string().as_str(),
+				"tools/call" | "tasks/result"
+			) && let Some(control) = Inspection::bind(
+			Scope::Tool,
+			config,
+			&crate::security::request_id(ctx.extensions_mut()),
+		) {
+			return Ok(Messages::from_stream(stream.map(move |msg| {
+				let rpc = msg?;
+				if let ServerJsonRpcMessage::Response(resp) = &rpc
+					&& !control.json(serde_json::to_value(&resp.result).ok().as_ref())
+				{
+					return Ok(ServerJsonRpcMessage::error(
+						ErrorData::internal_error("Output policy denied delivery", None),
+						Some(resp.id.clone()),
+					));
+				}
+				Ok(rpc)
+			})));
 		}
+		Ok(stream)
 	}
 
 	pub async fn send_single(

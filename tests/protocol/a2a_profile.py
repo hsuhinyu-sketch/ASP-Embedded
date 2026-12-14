@@ -256,9 +256,47 @@ class Durable(A2A):
         self.start(); task = self.create()['id']; public, config = self.register(task); cursor = self.last_cursor; self.assertIsNotNone(cursor)
         # The registration checkpoint precedes newly committed inbox events.
         self.assertEqual(self.callback(config, self.push_task(task))[0], 202)
+        before_restart = self.server.calls.copy()
+        self.gateway.stop()
+        self.start()
         status, body = self.recover(task, cursor); self.assertEqual(status, 200, body)
+        self.assertEqual(self.server.calls, before_restart)
         self.assertEqual(json.loads(body)['result']['scope'], 'gateway-observed'); self.assertGreaterEqual(len(json.loads(body)['result']['events']), 1); self.assertNotIn(b'hidden-content', body); self.assertNotIn(b'"sequence"', body)
         before = sum(self.server.calls.values()); self.denied(self.rpc('aisp.events/read', {'id': task, 'after': cursor}, self.gateway.token(user='bob'))); self.assertEqual(sum(self.server.calls.values()), before)
+        self.assertIn(b'visible-content', body)
+        self.gateway.stop()
+        self.security['outputControl'] = {'agentArtifact': {
+            'defaultClassification': 'public', 'maxClassification': 'internal',
+            'rules': [{'pattern': 'visible-content', 'classification': 'restricted'}]}}
+        self.start()
+        status, filtered = self.recover(task, cursor)
+        # Cursors bind the full policy, including the output rules.
+        self.assertEqual(status, 403, filtered)
+        self.assertNotIn(b'visible-content', filtered)
+        self.assertEqual(self.server.calls, before_restart)
+
+    def durable_filtered_artifact_stays_hidden_after_push_and_restart(self):
+        self.security['outputControl'] = {'agentArtifact': {
+            'defaultClassification': 'public', 'maxClassification': 'internal',
+            'rules': [{'pattern': 'visible-content', 'classification': 'restricted'}]}}
+        self.start()
+        task = self.create()
+        self.assertFalse(task.get('artifacts'))
+        _, config = self.register(task['id'])
+        cursor = self.last_cursor
+        event = self.push_task(task['id'])
+        self.assertIn('visible-content', json.dumps(event))
+        self.assertEqual(self.callback(config, event)[0], 202)
+        before = self.server.calls.copy()
+        self.gateway.stop()
+        self.start()
+        status, body = self.recover(task['id'], cursor)
+        self.assertEqual(status, 200, body)
+        self.assertTrue(json.loads(body)['result']['events'])
+        self.assertNotIn(b'visible-content', body)
+        self.assertNotIn(b'hidden-content', body)
+        self.assertEqual(self.server.calls, before)
+
     def durable_event_storage_failure_prevents_stream_disclosure(self):
         self.start(); path = Path(self.security['a2aObjects']['eventRecovery']['storage']['path']); self.assertTrue(path.exists()); path.rename(path.with_suffix('.unavailable'))
         connection, response = self.rpc('message/stream', {'message': self.message()}, stream=True); body = self.read_stream(response); connection.close(); self.assertEqual(self.server.calls['message/stream'], 1); self.assertNotIn(b'"result"', body); self.assertIsNone(self.gateway.process.poll())

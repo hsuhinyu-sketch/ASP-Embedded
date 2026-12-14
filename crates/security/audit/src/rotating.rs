@@ -291,6 +291,60 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 		}
 		Ok(())
 	}
+	/// Commit a contiguous prefix with one write and one sync. Never cross a segment
+	/// boundary in a group: creating a segment must still durably publish its head.
+	/// Callers retry only the untouched suffix, never an ambiguous I/O failure.
+	pub fn append_prefix(&mut self, events: &[T]) -> io::Result<usize> {
+		if events.is_empty() {
+			return Ok(0);
+		}
+		if self.segments.is_empty() || events.len() == 1 {
+			self.append(&events[0])?;
+			return Ok(1);
+		}
+		let result = self.append_group(events);
+		if result.is_err() {
+			self.healthy = false;
+		}
+		match result? {
+			0 => {
+				self.append(&events[0])?;
+				Ok(1)
+			},
+			n => Ok(n),
+		}
+	}
+	fn append_group(&mut self, events: &[T]) -> io::Result<usize> {
+		let millis = self.check()?;
+		self.prune(millis)?;
+		let last = self.segments.back_mut().expect("active segment");
+		let mut bytes = Vec::new();
+		let mut sequence = self.next_sequence;
+		for event in events.iter().take(128) {
+			let line = StateJournal::encode_record(&Entry {
+				version: 1,
+				sequence,
+				millis,
+				event,
+			})?;
+			if (bytes.len() + line.len()) as u64 > last.journal.remaining_bytes() {
+				break;
+			}
+			sequence = sequence
+				.checked_add(1)
+				.ok_or_else(|| io::Error::other("audit sequence exhausted"))?;
+			bytes.extend_from_slice(&line);
+		}
+		if bytes.is_empty() {
+			return Ok(0);
+		}
+		last.journal.append_encoded(&bytes)?;
+		let n = sequence - self.next_sequence;
+		last.last_millis = millis;
+		self.next_sequence = sequence;
+		self.highwater = millis;
+		Ok(n as usize)
+	}
 	pub fn append(&mut self, event: &T) -> io::Result<()> {
 		let result = self.append_inner(event);
 		match &result {

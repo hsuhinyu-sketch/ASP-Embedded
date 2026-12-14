@@ -1,0 +1,16 @@
+2026-12-14T08:38:52Z Release builds
+2026-12-14T08:39:22Z Workspace tests
+2026-12-14T08:39:22Z parallel 1
+2026-12-14T08:40:49Z parallel 2
+2026-12-14T08:41:24Z parallel 3
+2026-12-14T08:42:00Z parallel 4
+2026-12-14T08:42:35Z parallel 5
+2026-12-14T08:43:10Z Smoke and component measurements
+2026-12-14T08:43:54Z Strong persistence
+2026-12-14T08:44:16Z Full LTO protocol measurements
+2026-12-14T08:44:39Z ThinLTO comparison
+2026-12-14T08:45:03Z Policy, content, protected tool, capacity, failover, sessions
+2026-12-14T08:47:10Z Soak 300s
+2026-12-14T08:52:14Z Balanced crossover
+2026-12-14T08:52:47Z Verify and report
+2026-12-14T08:52:48Z Complete

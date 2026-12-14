@@ -31,7 +31,15 @@ class DurableWorkflow(Workflow):
         calls = self.agent.calls.copy()
         self.assertIn(self.agent_rpc('tasks/get', {'id': task['id']}, fresh)[0], (400, 403))
         self.assertEqual(self.agent.calls, calls)
-        self.evidence[self.id()] = {'sameContextAfterRestart': True, 'contextReplacementDenied': True}
+        self.assertEqual(self.agent.calls['message/send'], 1)
+        self.assertEqual(self.agent.calls['tasks/get'], 1)
+        self.assertEqual(self.revoke(context)[0], 200)
+        self.gateway.stop()
+        self.gateway.start()
+        self.assertIn(self.agent_rpc('tasks/get', {'id': task['id']}, context)[0], (400, 403))
+        self.assertEqual(self.agent.calls, calls)
+        self.evidence[self.id()] = {'sameContextAfterRestart': True, 'contextReplacementDenied': True,
+                                    'revocationSurvivesRestart': True, 'upstreamCalls': dict(calls)}
 
 
 if __name__ == '__main__':

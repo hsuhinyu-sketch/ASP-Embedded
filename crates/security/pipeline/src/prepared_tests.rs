@@ -821,3 +821,102 @@ fn enabled_cache_keeps_subject_action_resource_context_and_policy_version_isolat
 	assert!(build("v2").decide(&action()).is_err());
 	assert_eq!(calls.load(Ordering::SeqCst), 9);
 }
+
+#[test]
+fn local_policy_stages_agree_on_precedence_and_default_deny() {
+	use security_policy::RuleOutcome;
+	let mut rules = config().policies;
+	rules[0].priority = i32::MAX;
+	let request = action();
+	let mut deny = rules[0].clone();
+	deny.effect = DecisionEffect::Deny;
+	deny.id = "first".into();
+	deny.priority = i32::MIN;
+	rules.push(deny.clone());
+	deny.id = "second".into();
+	rules.push(deny);
+	for (count, outcome, id) in [
+		(0, RuleOutcome::DefaultDeny, None),
+		(1, RuleOutcome::Allow, Some("allow")),
+		(3, RuleOutcome::ExplicitDeny, Some("first")),
+	] {
+		let active = &rules[..count];
+		let selection = security_policy::classify(active, &request);
+		assert_eq!(selection.outcome, outcome);
+		assert_eq!(
+			security_policy::evaluate(active, &request).map(|p| p.id.as_str()),
+			id
+		);
+		let decision = security_engine::decide(active, &request);
+		assert_eq!(decision.effect, outcome.effect());
+		assert_eq!(decision.policy_id.as_deref(), id);
+		let dynamic = active
+			.iter()
+			.map(|p| serde_json::from_value(serde_json::to_value(p).unwrap()).unwrap())
+			.collect();
+		let result = LocalDynamicPdp::new(dynamic, "v1")
+			.decide(&request)
+			.unwrap();
+		assert_eq!(result.effect, decision.effect);
+		assert_eq!(result.policy_version.as_deref(), Some("v1"));
+		assert_eq!(
+			result.policy_id.as_deref(),
+			id.or(Some("dynamic-pdp:no-matching-policy"))
+		);
+	}
+	rules[2].priority = 0;
+	assert_eq!(
+		security_engine::decide(&rules, &request)
+			.policy_id
+			.as_deref(),
+		Some("second")
+	);
+}
+
+#[test]
+fn verified_attributes_and_half_open_validity_match_across_controls() {
+	let mut request = action();
+	request.subject.agent_id = Some("agent".into());
+	request.subject.delegation_id = Some("grant".into());
+	request.authorization_context.client_id = Some("client".into());
+	request.authorization_context.session_id = Some("session".into());
+	let dynamic:DynamicPolicy=serde_json::from_value(json!({
+        "id":"p","enabled":true,"effect":"allow","tenantId":"tenant-a","userId":"alice","agentId":"agent",
+        "clientId":"client","sessionId":"session","notBefore":"2026-01-01T00:00:00Z","expiresAt":"2026-01-02T00:00:00Z"
+    })).unwrap();
+	let grant:AgentDelegationConfig=serde_json::from_value(json!({
+        "id":"grant","tenantId":"tenant-a","userId":"alice","agentId":"agent","scopes":[{"actionType":"toolInvoke"}],
+        "notBefore":"2026-01-01T00:00:00Z","expiresAt":"2026-01-02T00:00:00Z"
+    })).unwrap();
+	let start = dynamic.not_before.unwrap();
+	let end = dynamic.expires_at.unwrap();
+	for (now, expected) in [
+		(start - Duration::seconds(1), false),
+		(start, true),
+		(end - Duration::seconds(1), true),
+		(end, false),
+	] {
+		assert_eq!(dynamic.matches(&request, now), expected);
+		assert_eq!(
+			AgentDelegation::matches_grant(&grant, &request, now),
+			expected
+		);
+	}
+	for field in ["user", "tenant", "agent", "session", "client", "delegation"] {
+		let mut changed = request.clone();
+		let target = match field {
+			"user" => &mut changed.subject.user_id,
+			"tenant" => &mut changed.subject.tenant_id,
+			"agent" => &mut changed.subject.agent_id,
+			"session" => &mut changed.authorization_context.session_id,
+			"client" => &mut changed.authorization_context.client_id,
+			_ => &mut changed.subject.delegation_id,
+		};
+		*target = None;
+		assert_eq!(dynamic.matches(&changed, start), field == "delegation");
+		assert_eq!(
+			AgentDelegation::matches_grant(&grant, &changed, start),
+			matches!(field, "client" | "session")
+		);
+	}
+}

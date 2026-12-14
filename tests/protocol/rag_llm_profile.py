@@ -203,9 +203,6 @@ class RagLlmFixture(RagFixture):
     def revoke(self, context, token=True):
         return self.call(self.port, '/v1/rag/contexts/revoke', {'contextId': context}, token=token)
 
-class RagLlm(RagLlmFixture):
-    evidence = {}
-
     def configure_restricted_payloads(self, *, allow_model=False, enabled=True):
         flow = self.system['security']['crossComponent']
         if enabled:
@@ -219,6 +216,10 @@ class RagLlm(RagLlmFixture):
         self.system['security']['dependencyEgress'] = {
             'requireTls': False, 'destinations': {'embedding': [target], 'qdrant': [target]},
         }
+
+
+class RagLlm(RagLlmFixture):
+    evidence = {}
 
     def test_restricted_payload_policy_denies_public_only_model(self):
         self.configure_restricted_payloads()
@@ -520,17 +521,91 @@ class RagLlm(RagLlmFixture):
         self.assertEqual(len(self.model.requests), 0)
 
 
+class DataFlow(RagLlmFixture):
+    evidence = {}
+
+    def setUp(self):
+        super().setUp()
+        self.audit = self.directory / 'audit'
+        self.audit.mkdir(mode=0o700)
+        self.config['config']['securityAudit'] = {'directory': str(self.audit)}
+
+    def events(self, phase):
+        events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
+                  for line in path.read_text().splitlines()]
+        contexts = [e.get('details', {}).get('context', {}) for e in events]
+        return [item for item in contexts if item.get('phase') == phase]
+
+    def assert_destination(self, stored, digest):
+        checks = self.events('destination')
+        self.assertTrue(checks)
+        for item in checks:
+            self.assertEqual(item['digest'], digest)
+            self.assertEqual(item['contextClassification'], stored)
+            self.assertEqual(item['egressClassification'], 'restricted')
+            self.assertEqual(item['levelsChecked'], 3)
+
+    def test_extensions_preserve_highest_class(self):
+        self.system['rag']['ingestion'] = {'defaultClassification': 'public', 'classificationRules': [
+            {'id': 'upgrade', 'classification': 'restricted', 'pattern': 'higher-class'}]}
+        context, first = self.begin()
+        self.assertEqual(first['classification'], 'public')
+        self.assertEqual(self.ingest('higher-class evidence', document='doc-second')[0], 201)
+        same, high = self.context(context)
+        self.assertEqual(same, context)
+        self.assertEqual(high['classification'], 'restricted')
+        with self.backend.condition:
+            self.backend.override = [copy.deepcopy(self.backend.points[0])]
+        again, low = self.context(context)
+        self.assertEqual(again, context)
+        self.assertEqual(low['classification'], 'public')
+        self.assertEqual(self.generate(again, low)[0], 200)
+        issued = self.events('issue')
+        self.assertEqual(len({i['digest'] for i in issued}), 1)
+        facts = [i['retrieval'] for i in issued]
+        self.assertEqual([f['operation'] for f in facts], ['create', 'extend', 'extend'])
+        self.assertEqual([f['inputClassification'] for f in facts], ['public', 'restricted', 'public'])
+        self.assertEqual([f['documentVersions'] for f in facts], [1, 2, 1])
+        self.assertEqual(facts[0]['documentSetDigest'], facts[2]['documentSetDigest'])
+        self.assertNotEqual(facts[0]['documentSetDigest'], facts[1]['documentSetDigest'])
+        for raw in (context, 'higher-class evidence', 'doc-second', 'visible knowledge'):
+            self.assertNotIn(raw, json.dumps(issued))
+        self.assert_destination('restricted', issued[0]['digest'])
+
+    def test_restricted_payload_keeps_stored_class(self):
+        self.configure_restricted_payloads(allow_model=True)
+        context, result = self.begin()
+        self.assertEqual(result['classification'], 'public')
+        self.assertEqual(self.generate(context, result)[0], 200)
+        self.assert_destination('public', self.events('issue')[0]['digest'])
+
+    def test_document_revision_changes_version_digest(self):
+        context, result = self.begin()
+        self.assertEqual(self.ingest('updated evidence')[0], 201)
+        self.assert_blocked(self.generate(context, result), 0)
+        fresh, updated = self.context()
+        self.assertEqual(self.generate(fresh, updated)[0], 200)
+        before, after = [i['retrieval'] for i in self.events('issue')]
+        for item in (before, after):
+            self.assertEqual(item['documentVersions'], 1)
+            self.assertEqual(item['unversionedChunks'], 0)
+            self.assertTrue(item['documentSetDigest'])
+        self.assertNotEqual(before['documentSetDigest'], after['documentSetDigest'])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=lambda p: str(Path(p).resolve()))
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--data-flow', action='store_true')
     args = parser.parse_args()
+    case = DataFlow if args.data_flow else RagLlm
     rag_profile.BINARY = args.binary
     if args.report:
         gateway_faults.ARTIFACTS = args.report.with_suffix('.gateway')
-    result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(RagLlm))
+    result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(case))
     if args.report:
         args.report.write_text(json.dumps({'successful': result.wasSuccessful(), 'testsRun': result.testsRun,
             'failures': [str(t) for t, _ in result.failures], 'errors': [str(t) for t, _ in result.errors],
-            'skipped': [str(t) for t, _ in result.skipped], 'evidence': RagLlm.evidence}, indent=2) + '\n')
+            'skipped': [str(t) for t, _ in result.skipped], 'evidence': case.evidence}, indent=2) + '\n')
     raise SystemExit(0 if result.wasSuccessful() else 1)

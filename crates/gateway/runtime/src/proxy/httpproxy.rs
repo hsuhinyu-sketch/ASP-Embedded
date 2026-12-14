@@ -2862,7 +2862,12 @@ async fn make_backend_call(
 			#[cfg(feature = "security-pii")]
 			let mut req = req;
 			#[cfg(feature = "security-pii")]
-			crate::llm::pii::install(&mut req, &backend_call.backend_policies, route_type)?;
+			crate::llm::pii::install(
+				&mut req,
+				&backend_call.backend_policies,
+				route_type,
+				flow.as_deref(),
+			)?;
 			#[cfg(feature = "gateway-mcp")]
 			if crate::mcp::dispatch::is_model_call(&req) && route_type != RouteType::Completions {
 				return Err(ProxyError::AuthorizationFailed.into());
@@ -2876,6 +2881,11 @@ async fn make_backend_call(
 				&egress_request_id,
 				&egress_identity,
 			)?;
+			let output =
+				crate::output_control::model(&req, &backend_call.backend_policies, &egress_request_id);
+			if !output.is_empty() && !route_type.supports_content_controls() {
+				return Err(ProxyError::AuthorizationFailed.into());
+			}
 			match Box::pin(super::llm_request::prepare(
 				route_type,
 				llm,
@@ -2892,7 +2902,11 @@ async fn make_backend_call(
 					request,
 					response_policies,
 					llm_request,
-				} => (request, response_policies, llm_request),
+				} => {
+					let mut response_policies = response_policies;
+					response_policies.output = output;
+					(request, response_policies, llm_request)
+				},
 				super::llm_request::PreparedRequest::Response(response) => return Ok(response),
 			}
 		} else {
@@ -2972,12 +2986,12 @@ async fn make_backend_call(
 		return Ok(resp);
 	}
 	// This runs per outbound attempt, after dynamic target rewriting and provider setup.
-	for guard in routing_guards.iter().flat_map(|guards| guards.0.iter()) {
-		Box::pin(guard.dispatch(&backend_call.target)).await?;
-	}
-	for guard in routing_guards.iter().flat_map(|guards| guards.0.iter()) {
-		guard.check_response_current(&backend_call.target).await?;
-	}
+	let response_target = backend_call.target.clone();
+	let route_dispatch = Box::pin(super::routing_security::AuthorizedRoute::authorize(
+		routing_guards.as_deref(),
+		&response_target,
+	))
+	.await?;
 	if let Some(flow) = &flow {
 		let destination = backend_call.target.to_string();
 		let mut recognized = false;
@@ -3347,7 +3361,6 @@ async fn make_backend_call(
 	dtrace::snapshot!(Request, "final request", &req);
 	let request_body_limit = crate::http::buffer_limit(&req);
 	let req = req.map(|b| dtrace::TracingBody::maybe_wrap("final request", b, request_body_limit));
-	let response_target = backend_call.target.clone();
 	let call = client::Call {
 		req,
 		target: backend_call.target,
@@ -3382,10 +3395,7 @@ async fn make_backend_call(
 		} else {
 			None
 		};
-	// Another guard or transport preparation may have awaited after this guard authorized.
-	for guard in routing_guards.iter().flat_map(|guards| guards.0.iter()) {
-		guard.check_response_current(&response_target).await?;
-	}
+	let route_dispatch = Box::pin(route_dispatch.ready()).await?;
 	#[cfg(feature = "gateway-mcp")]
 	crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?;
 	#[cfg(feature = "gateway-a2a")]
@@ -3396,14 +3406,11 @@ async fn make_backend_call(
 	}
 	#[cfg(feature = "gateway-mcp")]
 	crate::mcp::dispatch::before_send(&call.req)?;
+	let send = route_dispatch.send(&upstream, call);
 	let resp = if let Some(scope) = &execution_scope {
-		Box::pin(scope.run_for(
-			&execution_action.as_ref().expect("budget action").1,
-			upstream.call(call),
-		))
-		.await?
+		Box::pin(scope.run_for(&execution_action.as_ref().expect("budget action").1, send)).await?
 	} else {
-		upstream.call(call).await
+		send.await
 	};
 	let outbound_end = Instant::now();
 	log.add(|l| {

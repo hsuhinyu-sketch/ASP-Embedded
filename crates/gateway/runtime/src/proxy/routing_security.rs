@@ -10,6 +10,10 @@ use crate::{
 };
 use std::sync::Arc;
 
+#[path = "route_dispatch.rs"]
+mod dispatch;
+pub(super) use dispatch::AuthorizedRoute;
+
 #[cfg(test)]
 #[path = "routing_security_tests.rs"]
 mod tests;
@@ -17,6 +21,7 @@ mod tests;
 /// A rejected candidate is recorded only if selection has no usable alternative.
 #[derive(Debug)]
 pub(crate) struct CandidateDenial {
+	policy_id: Option<String>,
 	action: ActionRequest,
 	error: ProxyError,
 }
@@ -277,11 +282,14 @@ impl Guards {
 			return Ok(response);
 		}
 		for guard in &guards.0 {
-			guard.current_async().await?;
+			guard
+				.check_current(target, CheckStage::Continuation)
+				.await?;
 		}
 		Ok(response.map(|body| {
 			crate::http::Body::new(ResponseBody {
 				body: Some(body),
+				revocation: guards.revocation(),
 				guards,
 				target: target.clone(),
 				reauthorize: tokio::time::sleep(REAUTHORIZE_INTERVAL),
@@ -291,6 +299,30 @@ impl Guards {
 				reauthorizing: false,
 				authorize_idle,
 			})
+		}))
+	}
+
+	// Keep the watch futures inside the response. No reader task survives consumer drop.
+	fn revocation(&self) -> Option<futures_util::future::BoxFuture<'static, ()>> {
+		let leases: Vec<_> = self
+			.0
+			.iter()
+			.filter_map(|guard| guard.revision.clone())
+			.collect();
+		if leases.is_empty() {
+			return None;
+		}
+		Some(Box::pin(async move {
+			let mut changes = futures_util::stream::FuturesUnordered::new();
+			for mut lease in leases {
+				changes.push(async move {
+					while lease.is_current() {
+						lease.changed().await;
+					}
+				});
+			}
+			use futures_util::StreamExt;
+			changes.next().await;
 		}))
 	}
 
@@ -330,6 +362,7 @@ impl Guards {
 pub(crate) struct InheritedConfigs(pub Vec<Arc<SecurityConfig>>);
 
 pub(crate) struct Guard {
+	operation: Option<crate::execution_budget::Operation>,
 	config: Arc<SecurityConfig>,
 	flow: Option<crate::security_flow::FlowAccess>,
 	identity: security_pipeline::GatewayIdentity,
@@ -342,8 +375,8 @@ pub(crate) struct Guard {
 	attempt: usize,
 }
 impl Guard {
-	#[cfg(feature = "security-pii")]
-	pub(crate) fn pii_config(&self) -> &Arc<SecurityConfig> {
+	#[cfg(feature = "gateway-llm")]
+	pub(crate) fn output_config(&self) -> &Arc<SecurityConfig> {
 		&self.config
 	}
 	pub async fn new(
@@ -361,6 +394,10 @@ impl Guard {
 		}
 		let mut extensions = request.extensions().clone();
 		Ok(Some(Arc::new(Self {
+			operation: request
+				.extensions()
+				.get::<crate::execution_budget::ExecutionScope>()
+				.map(|scope| scope.operation),
 			config: config.clone(),
 			flow: crate::security_flow::prepare_async(config, request.headers(), request.extensions())
 				.await?,
@@ -413,6 +450,7 @@ impl Guard {
 	}
 	fn candidate_error(&self, target: Option<&Target>, error: ProxyError) -> CandidateDenial {
 		CandidateDenial {
+			policy_id: None,
 			action: self.route_action(
 				&target
 					.map(ToString::to_string)
@@ -429,6 +467,7 @@ impl Guard {
 		let destination = target
 			.map(ToString::to_string)
 			.unwrap_or_else(|| "unresolved-endpoint".into());
+		let mut policy_id = None;
 		let mut evaluated = self.route_action(&destination);
 		let result = (|| {
 			self.runtime_current()?;
@@ -438,11 +477,12 @@ impl Guard {
 				.flatten()
 			{
 				evaluated = action;
-				if authorize
-					&& self.config.mode == security_integration_runtime::SecurityMode::Enforce
-					&& self.config.pipeline.prefilter(&evaluated).effect == DecisionEffect::Deny
-				{
-					return Err(ProxyError::AuthorizationFailed);
+				if authorize && self.config.mode == security_integration_runtime::SecurityMode::Enforce {
+					let decision = self.config.pipeline.prefilter(&evaluated);
+					if decision.effect == DecisionEffect::Deny {
+						policy_id = decision.policy_id;
+						return Err(ProxyError::AuthorizationFailed);
+					}
 				}
 				if target.is_some() {
 					if self
@@ -467,6 +507,7 @@ impl Guard {
 			self.runtime_current()
 		})();
 		result.map_err(|error| CandidateDenial {
+			policy_id,
 			action: evaluated,
 			error,
 		})
@@ -485,22 +526,36 @@ impl Guard {
 	}
 
 	pub fn reject_candidate(&self, denial: CandidateDenial) -> ProxyError {
-		self.record_check(&denial.action, CheckStage::Candidate, false);
+		self.record_check(
+			&denial.action,
+			CheckStage::Candidate,
+			false,
+			None,
+			denial.policy_id,
+		);
 		denial.error
 	}
 
 	pub async fn dispatch(&self, target: &Target) -> Result<(), ProxyError> {
 		self.check_async(target, CheckStage::Dispatch).await
 	}
-	pub(super) async fn check_response_current(&self, target: &Target) -> Result<(), ProxyError> {
-		self.current_async().await.inspect_err(|_| {
-			let action = security_pipeline::inference_route_for_identity(
-				&self.request_id,
-				self.identity.clone(),
-				target.to_string(),
-			);
-			self.record_check(&action, CheckStage::Continuation, false);
-		})
+	fn record_stale(&self, target: &Target, stage: CheckStage) {
+		let destination = target.to_string();
+		let action = self
+			.actions(&destination, true)
+			.into_iter()
+			.flatten()
+			.next()
+			.map(|(action, _)| action)
+			.unwrap_or_else(|| self.route_action(&destination));
+		self.record_check(&action, stage, false, Some(&destination), None);
+	}
+
+	async fn check_current(&self, target: &Target, stage: CheckStage) -> Result<(), ProxyError> {
+		self
+			.current_async()
+			.await
+			.inspect_err(|_| self.record_stale(target, stage))
 	}
 
 	async fn current_async(&self) -> Result<(), ProxyError> {
@@ -581,11 +636,17 @@ impl Guard {
 			self.current_async().await
 		}
 		.await;
-		self.record_check(&evaluated, stage, result.is_ok());
+		self.record_check(&evaluated, stage, result.is_ok(), Some(&destination), None);
 		result
 	}
-	fn record_check(&self, route: &ActionRequest, stage: CheckStage, allowed: bool) {
-		use security_audit::AuditSink;
+	fn record_check(
+		&self,
+		route: &ActionRequest,
+		stage: CheckStage,
+		allowed: bool,
+		destination: Option<&str>,
+		policy_id: Option<String>,
+	) {
 		let phase = stage.as_str();
 		let decision = Decision {
 			approval: None,
@@ -595,15 +656,25 @@ impl Guard {
 			} else {
 				DecisionEffect::Deny
 			},
-			policy_id: Some(format!("routing:{phase}:attempt:{}", self.attempt)),
+			policy_id: Some(
+				policy_id.unwrap_or_else(|| format!("routing:{phase}:attempt:{}", self.attempt)),
+			),
 			policy_version: None,
 			expires_at: None,
 		};
-		crate::security_events::UiSecurityAuditSink.record(security_audit::event_from_decision(
-			uuid::Uuid::new_v4().to_string(),
-			route,
-			&decision,
-		));
+		crate::security_events::UiSecurityAuditSink::record_with_operation(
+			security_audit::event_from_decision(uuid::Uuid::new_v4().to_string(), route, &decision),
+			self.operation,
+			Some(serde_json::json!({
+					"stage":phase,
+					"policySha256":self.config.policy_version(),
+					"attempt":self.attempt,
+					"configGeneration":self.revision.as_ref().map(|r|r.generation()),
+					"generationCurrent":self.revision.as_ref().map(|r|r.is_current()),
+					"contextDigest":self.flow.as_ref().map(|flow|flow.audit_digest()),
+					"targetDigest":destination.map(crate::security::digest)
+			})),
+		);
 	}
 }
 
@@ -718,6 +789,7 @@ const REAUTHORIZE_INTERVAL: std::time::Duration = std::time::Duration::from_secs
 
 pin_project_lite::pin_project! {
 	struct ResponseBody {
+		revocation: Option<futures_util::future::BoxFuture<'static, ()>>,
 		#[pin] body: Option<crate::http::Body>,
 		guards: Guards,
 		target: Target,
@@ -741,6 +813,10 @@ impl http_body::Body for ResponseBody {
 		if this.body.is_none() {
 			return Poll::Ready(None);
 		}
+		// Register before checking validity so replacement cannot race a pending read.
+		if let Some(watch) = this.revocation.as_mut() {
+			let _ = watch.as_mut().poll(cx);
+		}
 		loop {
 			// No storage access here: cancellation/config/JWT invalidation must discard an
 			// outstanding SQL wait and any buffered frame immediately when polled.
@@ -750,11 +826,7 @@ impl http_body::Body for ResponseBody {
 				.iter()
 				.find_map(|guard| guard.runtime_current().err().map(|error| (guard, error)))
 			{
-				guard.record_check(
-					&guard.route_action(&this.target.to_string()),
-					CheckStage::Continuation,
-					false,
-				);
+				guard.record_stale(this.target, CheckStage::Continuation);
 				this.body.set(None);
 				*this.pending = None;
 				*this.frame = None;
@@ -771,7 +843,9 @@ impl http_body::Body for ResponseBody {
 							if reauthorize {
 								guard.check_async(&target, CheckStage::Continuation).await?;
 							} else {
-								guard.check_response_current(&target).await?;
+								guard
+									.check_current(&target, CheckStage::Continuation)
+									.await?;
 							}
 						}
 						Ok(())

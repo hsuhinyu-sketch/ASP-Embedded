@@ -437,6 +437,9 @@ impl Provider {
 }
 
 impl Jwt {
+	pub(crate) fn is_strict(&self) -> bool {
+		matches!(self.mode, Mode::Strict)
+	}
 	pub fn from_providers(
 		providers: Vec<Provider>,
 		mode: Mode,

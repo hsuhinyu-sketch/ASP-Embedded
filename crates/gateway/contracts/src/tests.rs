@@ -125,3 +125,17 @@ async fn unrelated_revisions_do_not_share_notifications_or_authority() {
 	timeout(DEADLINE, lease.changed()).await.unwrap();
 	assert!(!lease.is_current());
 }
+
+#[test]
+fn diagnostics_track_the_issued_generation_without_changing_lease_authority() {
+	let owner = ConfigRevision::default();
+	let lease = owner.lease();
+	let issued = lease.generation();
+	assert_eq!(issued, lease.clone().generation());
+	assert_eq!(issued, owner.lease().generation());
+	assert_ne!(issued, ConfigRevision::default().lease().generation());
+	owner.invalidate();
+	assert_eq!(issued, lease.generation());
+	assert_ne!(issued, owner.lease().generation());
+	assert!(!lease.is_current());
+}

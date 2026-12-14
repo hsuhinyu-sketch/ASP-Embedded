@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """RAG -> MCP Tool -> model -> A2A Task/Artifact through the existing Gateway APIs."""
 import argparse
+import base64
+import hashlib
 import collections
 import concurrent.futures
 import copy
@@ -175,6 +177,9 @@ class Workflow(WorkflowFixture):
     evidence = {}
 
     def test_retrieval_tool_model_agent_artifact_business_chain(self):
+        audit = self.directory / 'audit'
+        audit.mkdir(mode=0o700)
+        self.config['config']['securityAudit'] = {'directory': str(audit)}
         context, retrieved = self.begin()
         session = self.initialize(context)
         status, _, values = self.mcp('tools/list', {}, context, session)
@@ -200,6 +205,31 @@ class Workflow(WorkflowFixture):
         status, _, wire = self.agent_rpc('tasks/get', {'id': task['id']}, context)
         self.assertEqual(status, 200, wire)
         self.assertIn(answer, json.loads(wire)['result']['artifacts'][0]['parts'][0]['text'])
+        self.assertEqual(self.revoke(context)[0], 200)
+        digest = base64.urlsafe_b64encode(hashlib.sha256(context.encode()).digest()).decode().rstrip('=')
+        events = [json.loads(line)['event'] for path in sorted(audit.glob('segment-*.jsonl'))
+                  for line in path.read_text().splitlines()]
+        linked = [e for e in events if e.get('details', {}).get('context', {}).get('digest') == digest]
+        self.assertTrue(linked)
+        self.assertEqual(linked[0]['details']['context']['phase'], 'issue')
+        self.assertEqual(linked[-1]['details']['context']['phase'], 'revoke')
+        source = linked[0]['details']['context']['retrieval']
+        self.assertEqual(source['operation'], 'create')
+        self.assertEqual(source['inputClassification'], retrieved['classification'])
+        self.assertEqual(source['documentVersions'], 1)
+        self.assertRegex(source['documentSetDigest'], r'^[A-Za-z0-9_-]{43}$')
+        for event in linked:
+            item = event['details']['context']
+            if item['phase'] == 'destination':
+                self.assertEqual(item['contextClassification'], retrieved['classification'])
+                self.assertEqual(item['egressClassification'], retrieved['classification'])
+                self.assertEqual(item['levelsChecked'], 3 if event['decision'] == 'allow' else 1)
+        actions = {e['action'].split(':')[0] for e in linked
+                   if e['decision'] == 'allow' and e['details']['context']['phase'] == 'destination'}
+        self.assertTrue({'ToolInvoke', 'ModelInvoke', 'AgentInvoke'}.issubset(actions), actions)
+        routes = [e for e in events if e.get('details', {}).get('routing', {}).get('contextDigest') == digest]
+        self.assertTrue(routes)
+        self.assertNotIn(context, json.dumps(linked + routes))
         self.evidence[self.id()] = {'toolEffects': dict(self.tool.effects), 'modelCalls': len(self.model.requests),
             'agentCalls': dict(self.agent.calls), 'allProtocolListenersUsed': True, 'visibleArtifactOnly': True}
 
@@ -418,16 +448,134 @@ class RestrictedTools(WorkflowFixture):
         self.assertEqual(len(tool.consumed), 2)
 
 
+class OutputControl(WorkflowFixture):
+    evidence = {}
+
+    def setUp(self):
+        super().setUp()
+        self.audit = self.directory / 'audit'
+        self.audit.mkdir(mode=0o700)
+        self.config['config']['securityAudit'] = {'directory': str(self.audit)}
+        self.system['security']['outputControl'] = {
+            scope: {'defaultClassification': 'public', 'maxClassification': 'internal', 'rules': [
+                {'pattern': 'visible knowledge', 'classification': 'internal'},
+                {'pattern': 'PRIVATE_RECORD|FRAME_0FRAME_1', 'classification': 'restricted'}]}
+            for scope in ('toolResult', 'agentArtifact', 'modelResponse')}
+
+    def decisions(self, scope):
+        events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
+                  for line in path.read_text().splitlines()]
+        selected = [e for e in events if e['kind'] == 'outputInspection' and e['details']['scope'] == scope]
+        self.assertTrue(selected)
+        self.assertNotIn('PRIVATE_RECORD', json.dumps(selected))
+        self.assertTrue(all(e['requestId'] for e in selected))
+        return [(e['decision'], e['details']['classification']) for e in selected]
+
+    def test_tool_result_filtered_after_single_execution(self):
+        context, _ = self.begin()
+        session = self.initialize(context)
+        def invoke(text):
+            return self.mcp('tools/call', {'name':'echo','arguments':{'evidence':text}}, context, session)[2]
+        self.assertIn('visible knowledge', json.dumps(invoke('visible knowledge')))
+        denied = invoke('PRIVATE_RECORD')
+        self.assertTrue(any('error' in e for e in denied), denied)
+        self.assertNotIn('PRIVATE_RECORD', json.dumps(denied))
+        self.assertEqual(self.tool.effects, {'echo': 2})
+        self.assertEqual(self.decisions('toolResult'), [('allow','internal'), ('deny','restricted')])
+
+    def test_agent_artifact_hidden_on_create_and_read(self):
+        context, _ = self.begin()
+        task = self.create(context, 'PRIVATE_RECORD')
+        self.assertEqual(task['status']['state'], 'completed')
+        self.assertFalse(task.get('artifacts'))
+        status, _, body = self.agent_rpc('tasks/get', {'id': task['id']}, context)
+        self.assertEqual(status, 200)
+        self.assertNotIn(b'PRIVATE_RECORD', body)
+        self.assertFalse(json.loads(body)['result'].get('artifacts'))
+        self.assertEqual(self.decisions('agentArtifact'), [('deny','restricted')]*2)
+
+    def test_agent_permitted_artifact_preserves_visibility(self):
+        context, _ = self.begin()
+        task = self.create(context, 'visible knowledge')
+        self.assertEqual([a['artifactId'] for a in task['artifacts']], ['visible'])
+        self.assertEqual(self.decisions('agentArtifact'), [('allow','internal')])
+
+    def test_agent_stream_filters_snapshot_and_incomplete_artifact(self):
+        context, _ = self.begin()
+        self.agent.mode = 'hold'
+        self.agent.stream_started = threading.Event()
+        self.agent.release = threading.Event()
+        self.agent.release.set()
+        message = {'kind': 'message', 'role': 'user', 'messageId': 'business',
+                   'parts': [{'kind': 'text', 'text': 'PRIVATE_RECORD'}]}
+        request = {'jsonrpc': '2.0', 'id': 1, 'method': 'message/stream', 'params': {'message': message}}
+        conn, response = self.call(self.agent_port, '/agent', request, context,
+                                   extra={'Accept': 'text/event-stream'}, stream=True)
+        try:
+            data = response.read()
+        finally:
+            conn.close()
+        self.assertIn(b'completed', data)
+        self.assertNotIn(b'PRIVATE_RECORD', data)
+        self.assertNotIn(b'AFTER-REVOKE-MARKER', data)
+        self.assertEqual(self.decisions('agentArtifact'), [('deny', 'restricted'), ('deny', None)])
+
+    def test_required_output_audit_failure_after_model_execution(self):
+        self.system['security']['requiredAudit'] = {'actionTypes': ['modelInvoke']}
+        context, result = self.begin()
+        def unavailable():
+            self.audit.rename(self.audit.with_suffix('.unavailable'))
+        self.model.before_reply = unavailable
+        status, _, body = self.generate(context, result)
+        self.assertEqual(len(self.model.requests), 1)
+        self.assertEqual(status, 403, body)
+        self.assertNotIn(b'visible knowledge', body)
+
+    def test_model_buffered_delivery(self):
+        context, result = self.begin()
+        self.assertEqual(self.generate(context, result)[0], 200)
+        self.model.completion_message = {'role':'assistant','content':'PRIVATE_RECORD'}
+        status, _, body = self.generate(context, result)
+        self.assertEqual(status, 403, body)
+        self.assertNotIn(b'PRIVATE_RECORD', body)
+        self.assertEqual(self.decisions('modelResponse'), [('allow','internal'), ('deny','restricted')])
+
+    def test_stream_window_classifies_across_frames(self):
+        context, result = self.begin()
+        self.model.stream_frames = 2
+        conn, response = self.generate(context, result, stream=True)
+        try:
+            data = response.read()
+        finally:
+            conn.close()
+        self.assertIn(b'guardrail_blocked', data)
+        self.assertNotIn(b'FRAME_', data)
+        self.assertIn(('deny','restricted'), self.decisions('modelResponse'))
+
+    def test_stream_safe_delivery(self):
+        context, result = self.begin()
+        self.model.stream_frames = 1
+        conn, response = self.generate(context, result, stream=True)
+        try:
+            data = response.read()
+        finally:
+            conn.close()
+        self.assertIn(b'FRAME_0', data)
+        self.assertNotIn(b'guardrail_blocked', data)
+        self.assertIn(('allow','public'), self.decisions('modelResponse'))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=lambda p: str(Path(p).resolve()))
     parser.add_argument('--report', type=Path)
     parser.add_argument('--restricted-tools', action='store_true')
+    parser.add_argument('--output-control', action='store_true')
     args = parser.parse_args()
     rag_profile.BINARY = args.binary
     if args.report:
         gateway_faults.ARTIFACTS = args.report.with_suffix('.gateway')
-    test_class = RestrictedTools if args.restricted_tools else Workflow
+    test_class = OutputControl if args.output_control else RestrictedTools if args.restricted_tools else Workflow
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(test_class))
     if args.report:
         args.report.write_text(json.dumps({'successful': result.wasSuccessful(), 'testsRun': result.testsRun,

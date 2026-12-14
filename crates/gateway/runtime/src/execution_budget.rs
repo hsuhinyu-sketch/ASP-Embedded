@@ -40,8 +40,27 @@ fn store(config: &ExecutionBudgetConfig) -> Result<Arc<dyn ExecutionBudgetStore>
 	Ok(MEMORY.get_or_init(Default::default).clone())
 }
 
+/// Gateway-local correlation only. Never used for accounting or authorization.
+#[derive(Clone, Copy)]
+pub(crate) struct Operation {
+	id: uuid::Uuid,
+	parent: Option<uuid::Uuid>,
+}
+impl Operation {
+	fn new(parent: Option<uuid::Uuid>) -> Self {
+		Self {
+			id: uuid::Uuid::new_v4(),
+			parent,
+		}
+	}
+	pub(crate) fn details(self) -> serde_json::Value {
+		serde_json::json!({"operationId":self.id.to_string(), "parentOperationId":self.parent.map(|id|id.to_string())})
+	}
+}
+
 #[derive(Clone)]
 pub(crate) struct ExecutionScope {
+	pub(crate) operation: Operation,
 	handle: ExecutionHandle,
 	fingerprint: String,
 	logical: Arc<LogicalCharge>,
@@ -83,8 +102,17 @@ fn operation(request: &Request, name: &str, resource: &str) -> ActionRequest {
 	action
 }
 fn audit(action: &ActionRequest, result: Result<(), BudgetError>, id: Option<&str>) {
+	audit_budget(action, result, id, None)
+}
+fn audit_budget(
+	action: &ActionRequest,
+	result: Result<(), BudgetError>,
+	id: Option<&str>,
+	operation: Option<Operation>,
+) {
+	use security_audit::AuditSink;
 	let rule = result.err().map_or("allow", BudgetError::rule);
-	audit_policy(
+	let event = policy_event(
 		action,
 		result,
 		format!(
@@ -92,6 +120,15 @@ fn audit(action: &ActionRequest, result: Result<(), BudgetError>, id: Option<&st
 			id.map(crate::security::digest).unwrap_or_default()
 		),
 	);
+	if let Some(operation) = operation {
+		crate::security_events::UiSecurityAuditSink::record_with_operation(
+			event,
+			Some(operation),
+			None,
+		);
+	} else {
+		crate::security_events::UiSecurityAuditSink.record(event);
+	}
 }
 fn audit_invocation(
 	action: &ActionRequest,
@@ -113,6 +150,13 @@ fn audit_invocation(
 }
 fn audit_policy(action: &ActionRequest, result: Result<(), BudgetError>, policy_id: String) {
 	use security_audit::AuditSink;
+	crate::security_events::UiSecurityAuditSink.record(policy_event(action, result, policy_id));
+}
+fn policy_event(
+	action: &ActionRequest,
+	result: Result<(), BudgetError>,
+	policy_id: String,
+) -> security_types::SecurityEvent {
 	let decision = security_types::Decision {
 		approval: None,
 		request_id: action.request_id.clone(),
@@ -125,11 +169,7 @@ fn audit_policy(action: &ActionRequest, result: Result<(), BudgetError>, policy_
 		policy_version: None,
 		expires_at: None,
 	};
-	crate::security_events::UiSecurityAuditSink.record(security_audit::event_from_decision(
-		uuid::Uuid::new_v4().to_string(),
-		action,
-		&decision,
-	));
+	security_audit::event_from_decision(uuid::Uuid::new_v4().to_string(), action, &decision)
 }
 
 /// No implicit creation on missing/unknown IDs. Repeated preparation preserves request accounting.
@@ -172,6 +212,10 @@ pub(crate) fn prepare(config: &SecurityConfig, request: &mut Request) -> Result<
 		Ok(ExecutionScope {
 			handle,
 			fingerprint,
+			operation: previous
+				.as_ref()
+				.map(|p| p.operation)
+				.unwrap_or_else(|| Operation::new(None)),
 			logical: previous.map(|p| p.logical).unwrap_or_default(),
 			action: Arc::new(operation(request, "execution/use", &budget.namespace)),
 		})
@@ -246,6 +290,7 @@ impl ExecutionScope {
 	/// Same ledger/owner/config/deadline; a distinct nested logical model invocation.
 	pub(crate) fn fork_call(&self) -> Self {
 		Self {
+			operation: Operation::new(Some(self.operation.id)),
 			logical: Arc::new(LogicalCharge::default()),
 			..self.clone()
 		}
@@ -261,10 +306,11 @@ impl ExecutionScope {
 			.map(|error| self.denial(&self.action, error))
 	}
 	fn denial(&self, action: &ActionRequest, error: BudgetError) -> ProxyError {
-		audit(
+		audit_budget(
 			&self.correlated_action(action),
 			Err(error),
 			Some(self.handle.id()),
+			Some(self.operation),
 		);
 		ProxyError::ExecutionBudget(error)
 	}
@@ -320,10 +366,11 @@ impl ExecutionScope {
 		action: &ActionRequest,
 	) -> Result<Box<dyn ExecutionLease>, ProxyError> {
 		let result = self.handle.reserve(kind, &self.logical);
-		audit(
+		audit_budget(
 			&self.correlated_action(action),
 			result.as_ref().map(|_| ()).map_err(|e| *e),
 			Some(self.handle.id()),
+			Some(self.operation),
 		);
 		result.map_err(ProxyError::ExecutionBudget)
 	}
@@ -836,10 +883,11 @@ pub(crate) async fn verify_mcp_dispatch(
 	}
 	.await;
 	if result.is_err() {
-		audit(
+		audit_budget(
 			&scope.correlated_action(&mcp.action),
 			result,
 			Some(scope.handle.id()),
+			Some(scope.operation),
 		);
 	}
 	result.map_err(ProxyError::ExecutionBudget)?;
@@ -865,6 +913,7 @@ pub(crate) async fn verify_mcp_dispatch(
 
 pin_project_lite::pin_project! {
 	struct BudgetBody {
+		operation: Operation,
 		handle: ExecutionHandle,
 		#[pin] body: Option<http::Body>,
 		#[pin] deadline: tokio::time::Sleep,
@@ -883,13 +932,23 @@ impl BudgetBody {
 		use std::future::Future;
 		let mut this = self.project();
 		if let Err(error) = this.handle.check_active() {
-			audit(this.action, Err(error), Some(this.id));
+			audit_budget(
+				this.action,
+				Err(error),
+				Some(this.id),
+				Some(*this.operation),
+			);
 			this.body.set(None);
 			this.lease.take();
 			return Err(std::io::Error::other("execution no longer available").into());
 		}
 		if this.cancellation.as_mut().poll(cx).is_ready() {
-			audit(this.action, Err(BudgetError::Cancelled), Some(this.id));
+			audit_budget(
+				this.action,
+				Err(BudgetError::Cancelled),
+				Some(this.id),
+				Some(*this.operation),
+			);
 			this.body.set(None);
 			this.lease.take();
 			return Err(
@@ -901,7 +960,12 @@ impl BudgetBody {
 			);
 		}
 		if this.deadline.as_mut().poll(cx).is_ready() {
-			audit(this.action, Err(BudgetError::Deadline), Some(this.id));
+			audit_budget(
+				this.action,
+				Err(BudgetError::Deadline),
+				Some(this.id),
+				Some(*this.operation),
+			);
 			this.body.set(None);
 			this.lease.take();
 			return Err(
@@ -989,6 +1053,7 @@ fn protect_body(
 			return body;
 		}
 		http::Body::new(BudgetBody {
+			operation: scope.operation,
 			handle: scope.handle.clone(),
 			body: Some(body),
 			deadline: tokio::time::sleep_until(scope.deadline().into()),

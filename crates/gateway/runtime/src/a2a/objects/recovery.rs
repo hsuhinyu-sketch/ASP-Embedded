@@ -198,8 +198,40 @@ impl AuthorizedCall {
 				.is_none_or(|g| g.artifact_visible(&self.config, &action))
 	}
 	pub(super) fn project_event(&self, result: Option<&mut Value>) -> Result<bool, ProxyError> {
-		gateway_a2a::recovery::project_event(result, |id| self.artifact_visible(id))
-			.map_err(|e| deny(&self.action, object_error(e)))
+		let Some(result) = result else {
+			return Ok(true);
+		};
+		let visible =
+			gateway_a2a::recovery::project_event(Some(result), |id| self.artifact_visible(id))
+				.map_err(|e| deny(&self.action, object_error(e)))?;
+		Ok(visible && self.filter_artifacts(result))
+	}
+
+	pub(super) fn filter_artifacts(&self, result: &mut Value) -> bool {
+		use crate::output_control::{Inspection, Scope};
+		let Some(control) = Inspection::bind(Scope::Artifact, &self.config, &self.action.request_id)
+		else {
+			return true;
+		};
+		// Opaque binaries and partial chunks cannot be certified as complete text.
+		let inspect = |artifact: &Value| {
+			let readable = artifact["parts"].as_array().is_some_and(|parts| {
+				parts
+					.iter()
+					.all(|p| matches!(p["kind"].as_str(), Some("text" | "data")))
+			});
+			control.json(readable.then_some(artifact))
+		};
+		if result["kind"] == "artifact-update" {
+			if result["append"] == true || result["lastChunk"] != true {
+				return control.json(None);
+			}
+			return inspect(&result["artifact"]);
+		}
+		if let Some(items) = result.get_mut("artifacts").and_then(Value::as_array_mut) {
+			items.retain(inspect);
+		}
+		true
 	}
 
 	/// A bounded local JSON batch. Does NOT finish old snapshots or reopen terminal Tasks.
@@ -251,7 +283,7 @@ impl AuthorizedCall {
 					.map_err(|e| deny(&recovery, e))
 			})
 			.await?;
-		let events = gateway_a2a::recovery::project_batch(
+		let mut events = gateway_a2a::recovery::project_batch(
 			batch
 				.events
 				.iter()
@@ -259,6 +291,7 @@ impl AuthorizedCall {
 			|id| self.artifact_visible(id),
 		)
 		.map_err(|e| deny(&self.action, object_error(e)))?;
+		events.retain_mut(|e| self.filter_artifacts(&mut e["result"]));
 		self.check_continuation().await?;
 		self
 			.config

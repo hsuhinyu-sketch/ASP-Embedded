@@ -25,6 +25,11 @@ class Model(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers['Content-Length']))
         self.server.calls += 1
+        if getattr(self.server, "retry_first", False) and self.server.calls == 1:
+            self.send_response(503)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         body = json.dumps({'id': 'audit-fixture', 'object': 'chat.completion', 'created': 1,
             'model': 'local', 'choices': [{'index': 0, 'finish_reason': 'stop',
             'message': {'role': 'assistant', 'content': 'OK'}}]}).encode()
@@ -164,7 +169,69 @@ class Audit(unittest.TestCase):
         self.assertEqual(self.model.calls, before)
         self.assertEqual(json.loads(self.status()[1])['capacity']['state'], 'failed')
 
+    def route_policy_snapshot_follows_only_published_updates(self):
+        def reported(config):
+            result = subprocess.run([BINARY, '--config', json.dumps(config), '--validate-only',
+                                     '--security-report'], capture_output=True, timeout=20, check=True)
+            digest = json.loads(result.stdout)['systems'][0]['controls']['policySnapshot']['sha256']
+            self.assertRegex(digest, r'^[a-f0-9]{64}$')
+            return digest
+
+        def publish(config, success=True):
+            log = self.directory / 'gateway.log'
+            offset = log.stat().st_size
+            candidate = self.gateway.config.with_suffix('.next')
+            candidate.write_text(json.dumps(config))
+            candidate.replace(self.gateway.config)
+            marker = b'Config reloaded successfully' if success else b'Failed to reload config:'
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                if marker in log.read_bytes()[offset:]:
+                    return
+                self.assertIsNone(self.gateway.process.poll())
+                time.sleep(.025)
+            self.fail('no reload result')
+
+        def observe(expected):
+            before = self.model.calls
+            self.assertEqual(self.generate()[0], 200)
+            self.assertEqual(self.model.calls, before + 1)
+            events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
+                      for line in path.read_text().splitlines()]
+            routes = [e for e in events if (e.get('policyId') or '').startswith('routing:dispatch:')]
+            self.assertEqual(len(routes), self.model.calls)
+            item = routes[-1]['details']['routing']
+            self.assertEqual(item['policySha256'], expected)
+            self.assertIs(item['generationCurrent'], True)
+            return item['configGeneration']
+
+        changed = json.loads(json.dumps(self.config))
+        changed['aiSystems'][0]['security']['policies'][0]['priority'] = 7
+        original, updated = reported(self.config), reported(changed)
+        self.assertNotEqual(original, updated)
+        self.start()
+        first = observe(original)
+        publish(changed)
+        second = observe(updated)
+        self.assertNotEqual(first, second)
+        rejected = json.loads(json.dumps(self.config))
+        rejected['config']['mcp'] = {'sessionTtl': '1s'}
+        publish(rejected, success=False)
+        self.assertEqual(observe(updated), second)
+        publish(self.config)
+        restored = observe(original)
+        self.assertNotIn(restored, [first, second])
+        self.evidence[self.id()] = {'publishedGenerations': 3, 'rejectedUpdatePreserved': True,
+                                    'rollbackMatchedOriginal': True}
+
     def test_offline_cli_export_is_exclusive_byte_preserving_and_does_not_release_source_capacity(self):
+        # Keep distinct dispatch attempts in the exported journal for a single logical request.
+        self.model.retry_first = True
+        system = self.config["aiSystems"][0]
+        self.config["policies"] = [{
+            "name": {"name": "audit-retry", "namespace": "internal"},
+            "target": {"route": {"name": f"ai-system:{system['name']}:llm:request", "namespace": "internal"}},
+            "policy": {"retry": {"attempts": 1, "codes": [503]}}}]
         self.start()
         self.assertEqual(self.generate()[0], 200)
         output = self.directory / 'archive'
@@ -175,6 +242,29 @@ class Audit(unittest.TestCase):
         self.assertEqual(self.generate()[0], 200)
         self.gateway.stop()
         before = self.stored()
+        # Dispatch authorization and admission must correlate without exposing a new raw target.
+        events = [json.loads(line)["event"] for name, data in before.items()
+                  if name.startswith("segment-") and name.endswith(".jsonl") for line in data.splitlines()]
+        routes = [event for event in events if (event.get("policyId") or "").startswith("routing:dispatch:attempt:")]
+        required = {event["requestId"] for event in events
+                    if (event.get("policyId") or "").startswith("audit:required:")}
+        requests = {event["requestId"] for event in routes}
+        self.assertEqual(len(requests), 2)
+        self.assertTrue(requests <= required)
+        self.assertEqual(self.model.calls, 3)
+        attempts = sorted([[e["details"]["routing"]["attempt"] for e in routes if e["requestId"] == rid]
+                           for rid in requests])
+        self.assertEqual(attempts, [[0], [0, 1]])
+        details = [event["details"]["routing"] for event in routes]
+        for event, item in zip(routes, details):
+            self.assertEqual(item["stage"], "dispatch")
+            self.assertEqual(event["policyId"], f"routing:dispatch:attempt:{item['attempt']}")
+            self.assertIs(item["generationCurrent"], True)
+            self.assertIsInstance(item["configGeneration"], int)
+            self.assertRegex(item["targetDigest"], r"^[A-Za-z0-9_-]{43}$")
+        self.assertEqual(len({item["configGeneration"] for item in details}), 1)
+        self.assertEqual(len({item["targetDigest"] for item in details}), 1)
+        self.evidence[self.id()] = {"correlatedDispatchRequests": len(requests), "attempts": attempts}
         # Offline tooling must share the Gateway's environment expansion semantics.
         self.config['config']['securityAudit']['directory'] = '${AISP_AUDIT_EXPORT_SOURCE}'
         self.gateway.config.write_text(json.dumps(self.config))
@@ -205,11 +295,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=lambda p: str(Path(p).resolve()))
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--policy-reload', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
     BINARY = args.binary
     gateway_faults.ARTIFACTS = args.report.with_suffix('.gateway')
-    result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Audit))
+    suite = (Audit('route_policy_snapshot_follows_only_published_updates') if args.policy_reload
+             else unittest.defaultTestLoader.loadTestsFromTestCase(Audit))
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
     args.report.write_text(json.dumps({'successful': result.wasSuccessful(), 'testsRun': result.testsRun,
         'errors': [str(t) for t, _ in result.errors], 'failures': [str(t) for t, _ in result.failures],
         'skipped': [str(t) for t, _ in result.skipped], 'evidence': Audit.evidence}, indent=2) + '\n')

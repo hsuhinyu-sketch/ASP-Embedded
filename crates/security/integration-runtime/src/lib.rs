@@ -8,6 +8,7 @@ use security_pipeline::{
 use security_types::{ActionRequest, Decision, DecisionEffect, SecurityEvent};
 
 pub mod a2a_objects;
+pub mod assurance;
 mod blocking_client_cache;
 mod config_identity;
 mod config_input;
@@ -18,6 +19,7 @@ pub mod dependency_egress;
 pub mod execution_budget;
 pub mod identity_binding;
 pub mod mcp_sessions;
+pub mod output;
 pub mod pii;
 mod prepared;
 #[cfg(feature = "rag-sqlite")]
@@ -68,6 +70,8 @@ pub struct SecurityConfig {
 	#[serde(skip)]
 	identity: std::sync::OnceLock<Arc<config_identity::ConfigurationIdentity>>,
 	#[serde(skip)]
+	policy_version: std::sync::OnceLock<Option<String>>,
+	#[serde(skip)]
 	prepared: std::sync::OnceLock<Arc<prepared::PreparedSecurity>>,
 }
 
@@ -75,6 +79,8 @@ pub struct SecurityConfig {
 #[derive(Debug, Clone, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SecurityConfigData {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub output_control: Option<output::OutputControl>,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub pii: Option<pii::PiiConfiguration>,
 	#[cfg(feature = "pii")]
@@ -219,6 +225,15 @@ impl SecurityConfig {
 	pub fn validate_composition(&self) -> Result<(), String> {
 		if self.validated.get().is_some() {
 			return Ok(());
+		}
+		if let Some(output) = &self.output_control {
+			if self.mode != SecurityMode::Enforce {
+				return Err("outputControl requires enforce mode".into());
+			}
+			if output.agent_artifact.is_some() && self.a2a_objects.is_none() {
+				return Err("agentArtifact requires a2aObjects".into());
+			}
+			output.validate()?;
 		}
 		#[cfg(feature = "pii")]
 		self.pii_runtime.validate(self.pii.as_ref())?;
@@ -625,14 +640,17 @@ async fn evaluate_decision_async(
 	let mode = config.mode;
 	let owned_action = action.clone();
 	let owned_audit = audit.clone();
-	let result = remote_worker::evaluate(move || {
-		evaluate_with_audit_inner(
-			&config,
-			&owned_action,
-			arguments.as_ref(),
-			owned_audit.as_ref(),
-		)
-	})
+	let result = remote_worker::evaluate_with_admission(
+		config.required_audit.is_some() && !has_remote_evaluation(&config),
+		move || {
+			evaluate_with_audit_inner(
+				&config,
+				&owned_action,
+				arguments.as_ref(),
+				owned_audit.as_ref(),
+			)
+		},
+	)
 	.await
 	.unwrap_or_else(|reason| Err(configuration_denial(&action, reason.into(), audit.as_ref())));
 	if mode == SecurityMode::Enforce {

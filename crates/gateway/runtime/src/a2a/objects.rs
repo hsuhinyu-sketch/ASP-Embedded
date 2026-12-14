@@ -301,6 +301,10 @@ impl AuthorizedCall {
 			)
 			.map_err(|error| deny(&self.action, error))?;
 		self.process_rpc(&mut rpc, response.status().is_success())?;
+		// Remove non-deliverable files before the download stage can perform any I/O.
+		if let Some(result) = rpc.get_mut("result") {
+			self.filter_artifacts(result);
+		}
 		Box::pin(self.hydrate_artifacts(&mut rpc)).await?;
 		response.headers_mut().remove(header::CONTENT_LENGTH);
 		// The body is reserialized/filtered; upstream validators no longer describe it.

@@ -13,6 +13,7 @@ a2a-sqlite = ["dep:sqlx"]
 rag-sqlite = ["dep:sqlx", "dep:security-rag", "dep:async-trait", "dep:base64"]
 
 [dependencies]
+regex.workspace = true
 base64 = { workspace = true, optional = true }
 async-trait = { workspace = true, optional = true }
 security-pii = { path = "../pii", optional = true }

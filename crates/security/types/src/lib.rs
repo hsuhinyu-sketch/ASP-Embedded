@@ -1,7 +1,11 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 pub mod a2a;
+mod attributes;
+pub use attributes::{AttributeSelector, ValidityWindow};
 mod documents;
+mod operation;
+pub use operation::{CoreOperation, OperationName, OperationSelector, ScopeMismatch};
 mod protocol;
 pub use documents::{DocumentKey, DocumentVersion, DocumentVersionValidator};
 pub use protocol::{CheckStage, RequestContext, SecurityFailureKind};
@@ -30,7 +34,7 @@ pub struct Subject {
 	pub delegation_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum ActionType {
 	DependencyInvoke,
@@ -75,7 +79,7 @@ pub struct Action {
 	pub name: String,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum ResourceType {
 	DependencyEndpoint,

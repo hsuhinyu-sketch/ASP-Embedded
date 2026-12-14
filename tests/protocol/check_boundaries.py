@@ -242,10 +242,17 @@ for consumer in ("llm/policy/webhook.rs", "http/auth/oauth/transport.rs"):
     assert ".upstream" not in source and ".simple_call(" not in source, consumer
 compact_proxy = "".join(proxy_source.split())
 assert "crate::mcp::dispatch::verify(&mutreq," in compact_proxy
-assert compact_proxy.index("scope.reserve(*kind,action)?") < compact_proxy.index("crate::mcp::dispatch::before_send(&call.req)?") < compact_proxy.index("upstream.call(call),")
 send = compact_proxy.index("crate::mcp::dispatch::before_send(&call.req)?")
-assert compact_proxy.index("guard.check_response_current(&response_target).await?") < compact_proxy.index("crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?") < send
-assert ".await" not in compact_proxy[send:compact_proxy.index("upstream.call(call),")], "final MCP checks must follow awaited Context checks"
+transport = compact_proxy.index("route_dispatch.send(&upstream,call)")
+assert compact_proxy.index("scope.reserve(*kind,action)?") < compact_proxy.index("Box::pin(route_dispatch.ready()).await?") < compact_proxy.index("crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?") < send < transport
+assert ".await" not in compact_proxy[send:transport], "final MCP checks must follow awaited Context checks"
+dispatch = Path("crates/gateway/runtime/src/proxy/route_dispatch.rs").read_text().split("#[cfg(test)]", 1)[0]
+assert "Box::pin(guard.dispatch(target)).await?" in dispatch
+assert "self.recheck().await?" in dispatch.split("async fn ready(", 1)[1].split("Ok(ReadyRoute(self))", 1)[0]
+assert "self.execute(call, |call| upstream.call(call)).await" in dispatch
+guarded_send = dispatch.split("return send(call).await;", 1)[1].split("send(call).await", 1)[0]
+assert "route.target != &call.target" in guarded_send and "guard" in guarded_send and ".runtime_current()" in guarded_send
+assert ".await" not in guarded_send, "final route checks must be synchronous"
 assert "ProxyInputs" not in Path("crates/gateway/runtime/src/app.rs").read_text()
 assert "inputs.model_catalog" not in Path("crates/gateway/runtime/src/proxy/tcpproxy.rs").read_text()
 print("RuntimeContext: no owned protocol state; policy client capabilities and shared execution contract remain narrow")
@@ -370,7 +377,7 @@ assert "translated.map(policy::streaming_limits::terminal)" in stream_host
 assert stream_host.index("decompress_body(") < stream_host.index("policy::streaming_limits::limited")
 assert "None::<AmendOnDrop>" in stream_host, "outer output guard must not own a second accounting logger"
 final_attempt = proxy_source.split("// This runs per outbound attempt, after dynamic target rewriting and provider setup.",1)[1]
-ordered = [final_attempt.index(token) for token in ("Box::pin(guard.dispatch(&backend_call.target)).await?", "scope.reserve(*kind, action)?", "upstream.call(call)")]
+ordered = [final_attempt.index(token) for token in ("let response_target = backend_call.target.clone()", "AuthorizedRoute::authorize(", "&response_target,", "scope.reserve(*kind, action)?", "route_dispatch.ready()", "route_dispatch.send(&upstream, call)")]
 assert ordered == sorted(ordered), "per-attempt authorization/reservation/send order changed"
 assert "pub trait StreamingEvaluator" in Path("crates/gateway/llm/src/lib.rs").read_text()
 assert "PolicyClient" in Path("crates/gateway/runtime/src/llm/policy/streaming_guardrails.rs").read_text()
@@ -469,8 +476,7 @@ routes = Path("crates/gateway/runtime/src/types/routing.rs").read_text()
 assert "pub struct Route {" in routes and "llm_router:" not in routes
 assert "backend.resource_name()" in local_config
 assert "!backend.is_llm()" in proxy_source, "MCP bound model calls must retain the final backend-kind check"
-for required in ("scope.reserve(*kind, action)?", "Box::pin(guard.dispatch(&backend_call.target)).await?", "upstream.call(call)"):
-    assert required in proxy_source
+assert "upstream.call(call)" not in final_attempt, "direct call bypasses the route execution contract"
 print("Public config: LLM definitions/assembly selected by feature; obsolete Route slot removed; final execution checks retained")
 
 # Data sharing must not select the LLM protocol implementation or OpenAI SDK types.

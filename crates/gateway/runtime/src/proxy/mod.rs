@@ -12,7 +12,7 @@ mod routing_security;
 #[cfg(any(
 	feature = "gateway-mcp",
 	feature = "gateway-a2a",
-	feature = "security-pii"
+	feature = "gateway-llm"
 ))]
 pub(crate) use routing_security::Guards as RoutingGuards;
 #[cfg(feature = "gateway-mcp")]

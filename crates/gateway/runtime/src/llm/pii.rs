@@ -17,15 +17,20 @@ struct Bindings {
 	model: String,
 }
 
+/// Correlation only. Populated from a resolved flow, never from a wire header.
+#[derive(Clone)]
+struct ContextDigest(String);
+
 pub(crate) fn install(
 	req: &mut Request,
 	policies: &BackendPolicies,
 	route: RouteType,
+	flow: Option<&crate::security_flow::FlowAccess>,
 ) -> Result<(), ProxyError> {
 	let mut configs = Vec::new();
 	if let Some(guards) = req.extensions().get::<crate::proxy::RoutingGuards>() {
 		for guard in &guards.0 {
-			let config = guard.pii_config();
+			let config = guard.output_config();
 			if security_integration_runtime::pii::active(config.pii.as_ref())
 				&& !configs.iter().any(|c| Arc::ptr_eq(c, config))
 			{
@@ -41,6 +46,11 @@ pub(crate) fn install(
 	}
 	if configs.is_empty() {
 		return Ok(());
+	}
+	if let Some(flow) = flow {
+		req
+			.extensions_mut()
+			.insert(ContextDigest(flow.audit_digest().to_owned()));
 	}
 	let model = policies
 		.model_name()
@@ -196,6 +206,11 @@ fn record(
 		}),
 		details: BTreeMap::from([
 			("mode".into(), json!(pii.mode)),
+			("backend".into(), json!(pii.backend)),
+			(
+				"contextDigest".into(),
+				json!(extensions.get::<ContextDigest>().map(|d| &d.0)),
+			),
 			("entities".into(), json!(entities)),
 			("modified".into(), Value::Bool(modified)),
 			("failure".into(), json!(failure)),

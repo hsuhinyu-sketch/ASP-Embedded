@@ -77,12 +77,22 @@ async fn stop(tasks: ListenerTasks) {
 		.unwrap();
 }
 
+// Isolate the close-to-rebind window from parallel localhost fixtures.
+// Linux routes the entire 127/8 block to loopback.
+fn lifecycle_address(id: u8) -> SocketAddr {
+	if cfg!(target_os = "linux") {
+		([127, 0, 23, id], 0).into()
+	} else {
+		([127, 0, 0, 1], 0).into()
+	}
+}
+
 #[tokio::test]
 async fn single_listener_removal_releases_port() {
 	let pi = context();
 	let services = services(&pi);
 	let (_trigger, drain) = drain::new();
-	let listener = socket("127.0.0.1:0".parse().unwrap(), false);
+	let listener = socket(lifecycle_address(1), false);
 	let addr = listener.local_addr().unwrap();
 	let ready = Ready::new();
 	let tasks = ListenerTasks::start(
@@ -107,7 +117,7 @@ async fn per_core_removal_joins_all_threads_and_releases_port() {
 	let cores = core_affinity::get_core_ids().unwrap();
 	assert!(!cores.is_empty());
 	let mut listeners = HashMap::new();
-	let first = socket("127.0.0.1:0".parse().unwrap(), true);
+	let first = socket(lifecycle_address(2), true);
 	let addr = first.local_addr().unwrap();
 	listeners.insert(cores[0], first);
 	for core in cores.into_iter().skip(1).take(1) {
@@ -138,7 +148,7 @@ async fn affinity_failure_blocks_readiness_until_bind_removal() {
 	let pi = context();
 	let services = services(&pi);
 	let (_trigger, drain) = drain::new();
-	let listener = socket("127.0.0.1:0".parse().unwrap(), true);
+	let listener = socket(lifecycle_address(3), true);
 	let addr = listener.local_addr().unwrap();
 	let ready = Ready::new();
 	let tasks = ListenerTasks::start(

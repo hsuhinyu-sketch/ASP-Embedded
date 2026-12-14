@@ -1,0 +1,295 @@
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_app-5f3d948d189a5bbf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/ai_security_platform-90abd93643abe529)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-agent-gateway.rs (target/debug/deps/ai_security_platform_agent-b420abe1fb4ca408)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-full-gateway.rs (target/debug/deps/ai_security_platform_full-ba92fb88e27a9dc3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-llm-gateway.rs (target/debug/deps/ai_security_platform_llm-52f09a498d0d3bc4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-mcp-gateway.rs (target/debug/deps/ai_security_platform_mcp-b34c0b9b10789cc9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-llm-routing-gateway.rs (target/debug/deps/ai_security_platform_routing-c964128be92ffeaf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-10e2b8c32f2be3a2)
+
+running 242 tests
+test a2a::tests::legacy_and_component_task_types_have_one_canonical_identity ... ok
+test config::tests::local_bind_address_rejects_invalid_or_disabled_address_families ... ok
+test a2a::tests::invalid_operation_cannot_be_allowed_by_broad_policy ... ok
+test a2a::tests::unsupported_binding_method_and_media_type_are_not_calls ... ok
+test a2a::tests::classification_preserves_valid_body_and_rejects_invalid_envelopes ... ok
+test execution_budget::streaming_tests::execution_identity_matches_clones_but_does_not_replace_liveness_checks ... ok
+test execution_budget::streaming_tests::cancelling_parent_stops_pending_child_and_releases_stream_lease ... ok
+test execution_budget::streaming_tests::cancelled_execution_discards_pending_mcp_authorization ... ok
+test config::tests::startup_snapshot_does_not_expose_values_in_debug_or_config_dump ... ok
+test config::tests::startup_changes_are_rejected_before_local_deserialization ... ok
+test execution_budget::streaming_tests::s6_budget_cancel_blocks_buffered_output_and_wakes_pending_source ... ok
+test execution_budget::streaming_tests::pending_cancellation_notifies_registered_waker_without_repolling_source ... ok
+test config::tests::startup_and_local_validation_use_the_same_environment_expansion ... ok
+test execution_budget::streaming_tests::child_retries_share_one_charge_and_siblings_share_limits ... ok
+test execution_budget::streaming_tests::normal_frames_and_trailers_preserve_order_and_source_error_is_not_masked ... ok
+test execution_budget::streaming_tests::s6_budget_cancellation_during_source_poll_must_not_disclose ... ok
+test http::localratelimit::ratelimit::tests::refill_caps_tokens_and_preserves_denial_after_consumption ... ok
+test execution_budget::streaming_tests::cancellation_before_poll_and_during_pending_never_read_again ... ok
+test config::tests::equivalent_startup_section_allows_local_changes ... ok
+test execution_budget::streaming_tests::s6_budget_deadline_releases_idle_source_and_lease ... ok
+test infrastructure_tests::infrastructure_frontend_configuration_matches_the_compiled_outputs ... ok
+test infrastructure_tests::infrastructure_typed_policies_cannot_bypass_build_capability_checks ... ok
+test config::tests::absent_null_and_empty_startup_sections_are_equivalent ... ok
+test config::tests::local_bind_address_controls_protocol_listeners_and_requires_restart ... ok
+test llm::conversion_contract_tests::responses_request_reexport_keeps_type_identity ... ok
+test execution_budget::streaming_tests::transport_fanout_and_agent_fallback_share_attempts_without_double_charging ... ok
+test llm::conversion::bedrock::from_messages::bedrock_usage_matches_original_golden ... ok
+test execution_budget::streaming_tests::s6_budget_eof_error_and_consumer_drop_release_only_concurrency ... ok
+test execution_budget::streaming_tests::cancellation_during_poll_discards_data_trailers_and_eof_once ... ok
+test http::localratelimit::ratelimit::tests::concurrent_admission_cannot_exceed_available_tokens ... ok
+test llm::cost::service::tests::decimal_breakdown_retains_json_and_lazy_cel_fields ... ok
+test a2a::objects::binding_tests::task_metadata_rejects_replaced_or_removed_context_even_with_the_same_owner ... ok
+test llm::cost::service::tests::provider_model_precedes_request_model_and_only_missing_entries_fall_back ... ok
+test llm::cost::service::tests::readers_share_updates_and_preserve_cost_projection ... ok
+test llm::cost::value_tests::shared_cost_values_preserve_json_and_lazy_cel ... ok
+test llm::cost::value_tests::host_cost_schema_keeps_existing_names_and_numeric_fields ... ok
+test llm::cost::service::tests::invalid_or_unreadable_sources_do_not_produce_a_replacement_snapshot ... ok
+test llm::model_router::tests::concrete_order_visibility_headers_and_policy_binding_remain_host_owned ... ok
+test llm::model_router::tests::path_rewrite_preserves_query_and_bounded_body_errors_remain_explicit ... ok
+test infrastructure_tests::infrastructure_null_outputs_preserve_plain_logging_and_trace_context ... ok
+test llm::model_router::tests::virtual_errors_and_failover_keep_existing_execution_handoff ... ok
+test llm::cost::service::tests::shutdown_serializes_with_concurrent_publication_and_preserves_old_readers ... ok
+test llm::policy::streaming_limits::tests::memory_limits_configuration_is_finite_and_policy_layers_cannot_relax_it ... ok
+test llm::policy::streaming_limits::tests::memory_limits_are_per_response_under_concurrent_consumption ... ok
+test http::auth::oauth::transport::execution_tests::token_exchange_consumer_preserves_success_and_denied_destination ... ok
+test llm::policy::streaming_limits::tests::memory_limits_cover_terminal_response_snapshots_and_content_indices ... ok
+test llm::model_router::tests::conditional_and_weighted_aliases_rewrite_bodies_and_preserve_original_model ... ok
+test llm::policy::streaming_limits::tests::memory_limits_forward_pending_wakers_and_release_on_error_or_drop ... ok
+test llm::policy::streaming_limits::tests::memory_limits_keep_lifetime_slots_and_do_not_double_charge_response_snapshots ... ok
+test llm::model_router::tests::list_visibility_authorization_aliases_and_serialization_are_compatible ... ok
+test llm::policy::streaming_limits::tests::memory_tiny_valid_byte_limit_rejects_without_codec_constructor_panic ... ok
+test llm::conversion::bedrock::bedrock_contract_tests::bedrock_mapping_and_aggregation_match_original_golden ... ok
+test llm::provider_contract_tests::host_auth_header_priority_and_connector_merge ... ok
+test llm::policy::streaming_limits::tests::memory_limits_stop_all_wire_families_at_argument_and_block_boundaries ... ok
+test llm::policy::streaming_limits::tests::memory_config_normalization_preserves_ai_system_shape_and_intersects_limits ... ok
+test llm::provider_contract_tests::host_bedrock_setup_then_real_sigv4_without_network ... ok
+test llm::provider_contract_tests::shared_provider_types_have_one_identity ... ok
+test llm::cost::value_tests::observation_values_keep_provider_identity_response_usage_and_lazy_prompt ... ok
+test llm::streaming_lifecycle_tests::bedrock_partial_stream_failure_and_early_drop_release_source ... ok
+test infrastructure_tests::infrastructure_root_configuration_matches_the_compiled_outputs ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_chat ... ok
+test llm::conversion::bedrock::provider_parameter_tests::original_cache_and_metadata_contracts ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_messages ... ok
+test llm::streaming_lifecycle_tests::bedrock_usage_observed_before_failure_is_settled_once ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_responses ... ok
+test llm::streaming_lifecycle_tests::bedrock_normal_stream_accepts_unknown_extensions_and_preserves_usage ... ok
+test llm::streaming_lifecycle_tests::memory_counts_expanded_gzip_bytes_in_the_real_host_path ... ok
+test llm::provider_contract_tests::original_provider_composition_contracts ... ok
+test llm::streaming_lifecycle_tests::s6_explicit_accounting_then_drop_commits_exactly_once ... ok
+test llm::streaming_lifecycle_tests::s6_stream_clock_usage_and_accounting_follow_real_eof_error_and_drop ... ok
+test llm::provider_contract_tests::original_provider_a_contracts ... ok
+test llm::provider_contract_tests::host_azure_connector_merge ... ok
+test llm::policy::streaming_limits::tests::memory_limits_preserve_chunk_bytes_trailers_and_exact_total_boundary ... ok
+test llm::type_contract_tests::compatibility_reexports_have_one_type_identity ... ok
+test llm::type_contract_tests::count_response_host_parser_preserves_alias_bytes_and_error_class ... ok
+test llm::streaming_lifecycle_tests::memory_usage_survives_limits_and_drop_in_all_chat_conversions ... ok
+test llm::provider_contract_tests::original_provider_b_contracts ... ok
+test llm::transport_boundary_tests::s5_transport_bridges_are_lazy_backpressured_and_drop_the_source ... ok
+test mcp::router::tests::raw_metadata_passthrough_requires_read_only_discovery_without_mcp_controls ... ok
+test mcp::security::tests::credential_expiry_discards_pending_authorization ... ok
+test llm::streaming_lifecycle_tests::memory_default_blocks_are_bounded ... ok
+test mcp::security::tests::each_declarations_arguments_and_approval_constraints_are_preserved ... ok
+test mcp::security::tests::expired_capability_cannot_reach_final_transport ... ok
+test mcp::security::tests::normalized_legacy_declaration_retains_wire_shape_and_shared_owner ... ok
+test mcp::security::tests::legacy_and_common_authorizers_enforce_list_permissions ... ok
+test mcp::security::tests::pending_authorization_is_discarded_on_configuration_invalidation ... ok
+test llm::conversion_contract_tests::frozen_conversion_golden_matches_runtime_paths ... ok
+test llm::type_contract_tests::pure_bridge_error_maps_to_original_host_variant ... ok
+test mcp::security::tests::security_error_response_preserves_wire_id_and_redacts_policy_details ... ok
+test mcp::security::tests::wire_ids_are_preserved_but_never_used_for_authorization_or_egress ... ok
+test mcp::security::tests::declarations_remain_an_intersection_with_independent_modes_and_default_deny ... ok
+test mcp::security::tests::unsupported_method_cannot_be_granted_by_a_broad_allow_policy ... ok
+test llm::type_contract_tests::host_response_adapters_preserve_usage_cache_and_completion_fields ... ok
+test mcp::service::tests::handles_share_one_app_without_owning_it ... ok
+test mcp::service::tests::new_host_does_not_restore_old_service_handles ... ok
+test mcp::service::tests::owner_shutdown_revokes_handles_even_with_an_active_call_reference ... ok
+test llm::bedrock_stream_contract_tests::bedrock_streams_preserve_golden_except_explicit_error_contract_changes ... ok
+test mcp::session_security::reverse::tests::legacy_parent_constraint_is_rechecked_before_reverse_response ... ok
+test mcp::session_security::reverse::tests::reverse_response_from_other_session_or_after_deadline_is_denied ... ok
+test mcp::session_security::reverse::tests::sampling_negotiation_matches_compiled_model_execution ... ok
+test mcp::session_security::reverse::tests::reverse_response_is_single_use_and_bound_to_live_parent ... ok
+test mcp::session_security::subscriptions::tests::legacy_constraint_is_rechecked_before_subscription_commit_and_update ... ok
+test mcp::session_security::subscriptions::tests::cancelled_pending_ack_cannot_activate_replacement_or_foreign_session ... ok
+test llm::type_contract_tests::old_paths_preserve_pre_migration_wire_contracts ... ok
+test mcp::session_security::subscriptions::tests::failed_or_abandoned_subscribe_releases_capacity ... ok
+test mcp::session_security::subscriptions::tests::only_active_subscription_can_disclose_updates ... ok
+test mcp::session_security::tasks::tests::admission_with_free_global_capacity_does_not_wait_for_another_session_lock ... ok
+test mcp::session_security::tasks::tests::cancel_dispatch_is_single_use_even_without_execution_budget ... ok
+test mcp::session_security::tasks::tests::accepted_admission_retains_task_and_capacity ... ok
+test llm::transport_boundary_tests::s5_transport_matches_original_golden ... ok
+test mcp::session_security::tasks::tests::expired_task_releases_its_slot_and_weak_owner_entry ... ok
+test mcp::session_security::tasks::tests::concurrent_duplicate_admissions_reserve_only_one_record ... ok
+test mcp::session_security::tasks::tests::dropping_pending_dispatch_or_unconfirmed_response_releases_record ... ok
+test mcp::session_security::tasks::tests::concurrent_admissions_release_only_unconfirmed_records ... ok
+test mcp::session_security::tasks::tests::legacy_constraint_is_rechecked_for_the_original_task_business_and_arguments ... ok
+test mcp::session_security::tasks::tests::legacy_denials_apply_to_task_operations_and_transport_before_business ... ok
+test mcp::session_security::tasks::tests::task_dispatch_rejects_changed_arguments_or_tool_name ... ok
+test mcp::session_security::tasks::tests::duplicate_rpc_ids_are_rejected_and_reusable_after_failed_admission ... ok
+test mcp::session_security::tests::activity_cannot_revive_idle_old_foreign_revoked_or_denied_sessions ... ok
+test mcp::session_security::tasks::tests::unconfirmed_admission_releases_capacity_and_invalidates_outstanding_tickets ... ok
+test mcp::session_security::tasks::tests::task_terminal_snapshot_cannot_regress_or_cross_session ... ok
+test mcp::session_security::tests::checks_and_binding_do_not_count_as_activity_but_accepted_requests_do ... ok
+test mcp::session_security::tasks::tests::legacy_task_interaction_constraint_is_rechecked_for_the_specific_phase ... ok
+test mcp::session_security::tests::configuration_invalidation_drops_pending_upstream_future ... ok
+test mcp::session_security::tests::idle_response_terminates_and_drops_upstream_on_timeout ... ok
+test mcp::session_security::tests::ignored_notifications_do_not_extend_idle_deadline ... ok
+test mcp::session_security::tests::session_rejects_foreign_owner_scope_expiry_and_closed_binding ... ok
+test mcp::session_security::tests::session_checks_intersect_common_and_legacy_declarations ... ok
+test mcp::session_security::tests::notifications_do_not_lose_terminal_result_or_disclose_unrelated_progress ... ok
+test mcp::upstream::stdio::tests::cancelled_waiters_keep_id_reserved_until_response_deadline_closes_connection ... ok
+test mcp::session_security::tests::only_authorized_correlated_messages_refresh_the_binding ... ok
+test mcp::upstream::stdio::tests::duplicate_id_does_not_send_or_replace_the_original_waiter ... ok
+test llm::policy::pii::tests::builtin_rules_leave_clean_text_unchanged ... ok
+test mcp::upstream::stdio::tests::expiry_wakes_live_waiters_even_when_transport_send_is_backpressured ... ok
+test mcp::upstream::stdio::tests::queued_invalidated_request_is_not_written_to_peer ... ok
+test mcp::upstream::stdio::tests::peer_error_completes_the_original_call_and_does_not_become_an_event ... ok
+test mcp::wire::tests::host_preserves_wire_error_ids_status_and_version_information ... ok
+test mcp::upstream::stdio::tests::shutdown_wakes_pending_call_with_failure ... ok
+test mcp::wire::tests::independent_header_codec_matches_the_pinned_sdk ... ok
+test proxy::gateway::tests::empty_per_core_set_is_not_ready ... ok
+test llm::streaming_contract_tests::runtime_streaming_matches_frozen_golden ... ok
+test mcp::upstream::stdio::tests::concurrent_shutdown_does_not_admit_waiters_after_final_clear ... ok
+test mcp::session_security::reverse::tests::denied_and_invalid_requests_do_not_claim_task_ids ... ok
+test proxy::gateway::tests::affinity_failure_blocks_readiness_until_bind_removal ... ok
+test proxy::gateway::tests::fatal_accept_blocks_single_listener_readiness ... ok
+test proxy::gateway::tests::single_listener_removal_releases_port ... ok
+test proxy::gateway::tests::fatal_accept_blocks_per_core_listener_readiness ... ok
+test proxy::gateway::tests::per_core_removal_joins_all_threads_and_releases_port ... ok
+test proxy::gateway::tests::socket_creation_failure_blocks_host_startup_until_removed ... ok
+test proxy::httpproxy::egress_mapping_tests::tunnel_debug_redacts_proxy_credentials ... ok
+test proxy::gateway::tests::per_core_graceful_shutdown_finishes_with_open_connection ... ok
+test mcp::session_security::reverse::tests::concurrent_reverse_admission_reserves_only_available_pending_slots ... ok
+test proxy::gateway::tests::host_registers_initial_listeners_before_readiness_and_removes_them ... ok
+test mcp::upstream::stdio::tests::response_capacity_counts_cancelled_requests_and_never_dispatches_overflow ... ok
+test proxy::httpproxy::execution_tests::network_selection_cannot_represent_protocol_or_admin_execution ... ok
+test proxy::llm_request::tests::route_controls_enforce_the_same_contract_in_all_common_modes ... ok
+test proxy::httpproxy::execution_tests::bound_port_and_previous_host_path_agree_on_allowed_and_foreign_targets ... ok
+test proxy::llm_request::tests::vehicle_and_legacy_controls_cannot_silently_tunnel_uninspectable_requests ... ok
+test proxy::model_execution::tests::final_request_validation_rejects_model_token_tool_and_stream_mutation ... ok
+test proxy::model_execution::tests::model_response_is_single_bounded_text_choice_without_tool_execution ... ok
+test proxy::httpproxy::execution_tests::dropping_bound_execution_does_not_replay_an_uncertain_request ... ok
+test proxy::routing_security::dispatch::tests::abandoned_attempt_drops_transport_and_never_replays ... ok
+test proxy::routing_security::dispatch::tests::dispatch_consumes_only_its_bound_target ... ok
+test proxy::httpproxy::execution_tests::webhook_consumer_uses_bound_port_for_success_and_egress_denial ... ok
+test proxy::routing_security::dispatch::tests::recheck_retains_the_original_generation_and_attempt ... ok
+test proxy::routing_security::dispatch::tests::final_poll_checks_every_inherited_lease ... ok
+test proxy::routing_security::tests::adapted_buffer_cannot_disclose_after_configuration_invalidation ... ok
+test proxy::routing_security::tests::denied_or_dropped_pending_reauthorization_releases_upstream_without_polling ... ok
+test proxy::routing_security::tests::idle_model_stream_rechecks_and_drops_upstream_on_invalidation ... ok
+test proxy::routing_security::tests::bound_dependency_candidate_allow_cannot_bypass_required_audit_failure ... ok
+test proxy::routing_security::tests::inherited_revocation_wakes_idle_raw_and_adapted_streams ... ok
+test proxy::routing_security::tests::invalidation_while_polling_source_cannot_disclose_the_returned_frame ... ok
+test proxy::routing_security::tests::pending_reauthorization_withholds_frames_and_rechecks_revocation_before_release ... ok
+test proxy::routing_security::tests::bound_dependency_rechecks_final_target_and_preserves_revocation_context ... ok
+test proxy::routing_security::tests::candidate_filtering_is_silent_and_final_denial_names_the_evaluated_action ... FAILED
+test proxy::routing_security::tests::response_guard_preserves_trailers_and_consumer_drop_releases_source ... ok
+test proxy::routing_security::tests::s6_config_revocation_blocks_already_approved_guard_flush_queue ... ok
+test rag::service::tests::buffered_response_is_revoked_before_first_poll_and_stays_terminal ... ok
+test proxy::routing_security::tests::s6_config_revocation_discards_guard_window_and_cancels_pending_evaluation ... ok
+test rag::service::tests::credential_expiry_wakes_idle_body_and_blocks_buffered_output ... ok
+test proxy::routing_security::tests::revoked_rag_context_blocks_already_buffered_model_output ... ok
+test rag::service::tests::idle_source_wakes_on_revocation_and_normal_frames_are_unchanged ... ok
+test rag::service::tests::revocation_inside_source_poll_cannot_release_the_returned_frame ... ok
+test rag::service::tests::publication_replaces_all_routes_and_invalidates_only_the_previous_generation ... ok
+test proxy::routing_security::tests::post_frame_async_commit_withholds_data_and_handles_denial_invalidation_and_drop ... ok
+test proxy::httpproxy::egress_mapping_tests::debug_logging_omits_credentials_without_changing_forwarded_request ... ok
+test resource_manager::tests::http_resource_diagnostics_exclude_credentials_but_identity_keeps_query ... ok
+test resource_manager::tests::http_refresh_finishing_after_retirement_does_not_restore_cache ... ok
+test llm::streaming_lifecycle_tests::memory_default_tool_arguments_are_bounded ... ok
+test resource_manager::tests::last_owner_drop_releases_scheduler_and_idle_file_watch ... ok
+test resource_manager::tests::http_scheduler_refreshes_while_manager_is_owned ... ok
+test proxy::httpproxy::egress_mapping_tests::security_blocked_connect_returns_generic_forbidden_before_dial ... ok
+test proxy::httpproxy::egress_mapping_tests::security_blocked_mirror_returns_generic_forbidden_before_dial ... ok
+test proxy::httpproxy::egress_mapping_tests::unsupported_egress_adapter_returns_generic_forbidden_before_dial ... ok
+test runtime::services::tests::host_drop_stops_management_while_request_readers_survive ... ok
+test runtime::services::tests::embedding_gateway_preserves_constructor_and_separates_owners ... ok
+test security::tests::binding_digest_remains_compatible_and_changes_with_mutated_configuration ... ok
+test security::tests::invalid_composition_cannot_produce_a_binding_fingerprint ... ok
+test runtime::services::tests::shared_context_and_policy_client_do_not_retain_the_legacy_assembly ... ok
+test mcp::session_security::reverse::tests::rejected_capacity_and_negotiation_do_not_consume_task_interaction_ids ... ok
+test security_events::tests::legacy_recovery_still_rejects_non_monotonic_event_sequences ... ok
+test security_events::tests::managed_audit_keeps_bounded_test_projection_and_subscription ... ok
+test security_events::tests::oversized_events_are_rejected_before_sequence_or_persistence_changes ... ok
+test security_events::tests::drain_persists_outstanding_records_and_closes_admission ... ok
+test security_events::tests::required_failure_stays_closed_and_does_not_publish_a_success ... ok
+test security_flow::retrieval_tests::version_summary_is_order_independent_and_distinguishes_missing_provenance ... ok
+test security_events::tests::required_events_survive_concurrent_writes_and_reopen_beyond_projection_capacity ... ok
+test mcp::session_security::reverse::tests::duplicates_remain_single_use_and_the_task_lifetime_limit_is_preserved ... ok
+test resource_manager::tests::retired_task_cannot_remove_a_new_watch_for_the_same_path ... ok
+test state_manager::tests::initial_watch_registration_failure_is_counted_and_returned ... ok
+test state_manager::tests::invalid_initial_configuration_fails_without_publishing_a_watcher ... ok
+test state_manager::tests::static_configuration_counts_startup_without_a_file_watch ... ok
+test llm::streaming_lifecycle_tests::memory_default_decompressed_stream_bytes_are_bounded ... ok
+test store::discovery::tests::rejected_candidate_preserves_workloads_endpoints_and_notifications ... ok
+test telemetry::log_store::database::tests::infrastructure_sqlite_records_and_payload_survive_reopen ... ok
+test resource_manager::tests::concurrent_fetches_keep_one_registered_watch ... ok
+test types::local::profile_tests::infrastructure_hot_configuration_rejects_uncompiled_outputs ... ok
+test types::local::profile_tests::legacy_named_and_grouped_providers_keep_backend_keys_and_security_model_identity ... ok
+test types::local::profile_tests::ai_system_protocol_routes_are_attached_to_the_actual_listener_keys ... ok
+test types::local::profile_tests::provider_auth_and_guardrails_have_matching_compile_time_availability ... ok
+test types::local::profile_tests::null_protocol_settings_preserve_ordinary_llm_configuration ... ok
+test types::local::security_config::tests::fallback_providers_and_model_router_policies_cannot_escape_validation ... ok
+test types::local::security_config::tests::inheritance_keeps_parent_tls_and_destination_requirements ... ok
+test types::local::security_config::tests::legacy_constraints_use_the_same_prepublication_configuration_owner ... ok
+test types::local::security_config::tests::security_like_keys_in_business_json_are_not_policy_declarations ... ok
+test types::local::security_config::tests::shared_declarations_are_visited_once_without_merging_distinct_runtime_owners ... ok
+test util::watch_tests::dropping_idle_watch_stops_forwarder_without_another_file_event ... ok
+test llm::policy::pii::tests::multiple_builtin_rules_apply_to_the_previously_masked_text ... ok
+test llm::policy::pii::tests::builtin_rejection_and_masking_preserve_unicode_offsets_and_overlapping_matches ... ok
+test types::local::security_config::tests::every_policy_location_enforces_the_global_dependency_limit ... ok
+test resource_manager::tests::atomic_replacements_preserve_task_and_only_notify_changed_bytes ... ok
+test state_manager::tests::stopping_host_waits_for_reload_task_before_returning ... ok
+test state_manager::tests::atomic_replace_can_be_followed_by_another_in_place_change ... ok
+test llm::cost::service::tests::file_watcher_updates_readers_and_is_aborted_on_host_drop ... ok
+test resource_manager::tests::pruning_retrying_dependency_stops_task_and_prevents_resurrection ... ok
+test state_manager::tests::dropping_host_stops_retry_and_releases_the_watcher_task ... ok
+test state_manager::tests::failed_rewatch_recovers_and_reads_changes_from_the_gap ... ok
+test mcp::session_security::tests::periodic_authorization_keeps_polling_storage_owner_and_withholds_denied_result ... ok
+test security_events::tests::capacity_denial_can_recover_after_retention_without_sequence_gaps ... ok
+test resource_manager::tests::missing_parent_keeps_one_task_and_recovers_gap_contents ... ok

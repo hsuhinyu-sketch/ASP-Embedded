@@ -6186,6 +6186,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "libc",
+ "regex",
  "reqwest",
  "security-audit",
  "security-pii",

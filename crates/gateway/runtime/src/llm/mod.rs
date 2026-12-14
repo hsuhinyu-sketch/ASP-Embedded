@@ -1075,6 +1075,21 @@ impl AIProvider {
 			(llm_resp, Bytes::copy_from_slice(&body))
 		};
 
+		if !rate_limit.output.is_empty() {
+			let payload = serde_json::from_slice(&body).ok();
+			if !rate_limit
+				.output
+				.iter()
+				.all(|control| control.json(payload.as_ref()))
+			{
+				return Ok(
+					::http::Response::builder()
+						.status(403)
+						.body(Body::from("Output policy denied delivery"))
+						.expect("static response"),
+				);
+			}
+		}
 		if let Some(guardrails) = client.guardrails() {
 			let content = String::from_utf8_lossy(&body).to_string();
 			let ctx = ResponseContext {
@@ -1368,6 +1383,9 @@ impl AIProvider {
 			vec![]
 		};
 
+		for control in &response_policies.output {
+			evaluators.push(Box::new(control.clone()));
+		}
 		if let Some(guardrails) = client.guardrails().cloned() {
 			evaluators.push(Box::new(VehicleStreamingResponseEvaluator::new(
 				guardrails,

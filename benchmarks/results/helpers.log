@@ -1,0 +1,3 @@
+7d0ffd0d33ebe4f126c2a81648d36c7c3a5e8910416da950f567269814b2c04c  target/release/micro
+3dcafdb80572030162c5aec87bdcc7c5dc7fd13f0cff2c75dba8d947e5fa262f  benchmarks/target/release/asp-load
+f25f9448fd9408e102b6e1cf62ef3dc83d10a12559010c5a219b579ee3c00e7c  benchmarks/target/release/store

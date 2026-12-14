@@ -39,6 +39,18 @@ impl CrossComponentConfig {
 		}
 	}
 
+	/// Preserve configured evaluation order. Every applicable level must allow the destination.
+	pub fn applicable_destinations(
+		&self,
+		context: DataClassification,
+	) -> impl Iterator<Item = &DataEgressConfig> {
+		let effective = self.egress_classification(context);
+		self
+			.destinations
+			.iter()
+			.filter(move |p| p.classification <= effective)
+	}
+
 	pub fn validate(&self) -> Result<(), String> {
 		if let Some(sqlite) = &self.sqlite {
 			sqlite.validate()?;
@@ -102,6 +114,17 @@ mod tests {
 				"maxDatabaseBytes":1048576,"busyTimeoutMillis":100}
 		})).unwrap()
 	}
+	#[test]
+	fn applicable_levels_follow_class_and_payload_policy() {
+		use DataClassification::{Internal, Public, Restricted};
+		let mut config = sqlite();
+		for (class, count) in [(Public, 1), (Internal, 2), (Restricted, 3)] {
+			assert_eq!(config.applicable_destinations(class).count(), count);
+		}
+		config.restrict_untrusted_payloads = true;
+		assert_eq!(config.applicable_destinations(Public).count(), 3);
+	}
+
 	#[test]
 	fn sqlite_declarations_must_match_context_limits_and_exclude_journals() {
 		let mut config = sqlite();

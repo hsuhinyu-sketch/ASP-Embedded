@@ -45,6 +45,10 @@ jobs:
         run: |
           cargo test --locked -p security-pii -p gateway-llm --all-features
           cargo test --locked -p security-integration-runtime --features pii --lib pii::tests
+      - name: Native PII without Analyzer support
+        run: |
+          cargo build --locked -p ai-security-platform-app --no-default-features --features gateway-full,security-a2a-sqlite,security-pii,tls-aws-lc --bin ai-security-platform
+          python3 tests/protocol/run_full_tcp.py --launcher sudo --profile pii-native --rounds 3 --binary target/debug/ai-security-platform --report target/pii-evidence/pii-native.json
       - name: Build selected gateway
         run: cargo build --locked -p ai-security-platform-app --no-default-features --features gateway-rag,gateway-llm,gateway-mcp,security-s1,security-pii-presidio,tls-aws-lc --bin ai-security-platform
       - name: PII business, failure and lifecycle regressions

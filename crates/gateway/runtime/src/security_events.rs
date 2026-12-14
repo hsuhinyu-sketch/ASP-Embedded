@@ -18,12 +18,14 @@ use serde_json::{Value, json};
 #[cfg(test)]
 use tokio::sync::broadcast;
 
+mod group_commit;
 const DEFAULT_CAPACITY: usize = 10_000;
 
 static STORE: OnceLock<SecurityEventStore> = OnceLock::new();
 
 #[derive(Clone)]
 pub struct SecurityEventStore {
+	writer: Option<Arc<group_commit::Writer>>,
 	inner: Arc<Inner>,
 }
 
@@ -65,6 +67,7 @@ pub enum SecurityEventKind {
 	RagRetrieval,
 	RagContextAssembly,
 	PiiInspection,
+	OutputInspection,
 }
 
 /// A sanitized event suitable for audit persistence.
@@ -95,6 +98,7 @@ pub struct SecurityAuditStatus {
 	pub persistence_enabled: bool,
 	pub persistence_healthy: bool,
 	pub persistence_failures: u64,
+	pub queue_rejections: u64,
 	pub capacity: Option<security_audit::AuditJournalStatus>,
 }
 
@@ -105,6 +109,7 @@ impl SecurityEventStore {
 		#[cfg(test)]
 		let (live, _) = broadcast::channel(capacity.min(1_024));
 		Self {
+			writer: None,
 			inner: Arc::new(Inner {
 				#[cfg(test)]
 				capacity,
@@ -147,17 +152,14 @@ impl SecurityEventStore {
 
 	pub fn record(&self, event: SecurityTimelineEvent) {
 		if let Err(error) = self.record_checked(event, false) {
-			if self.inner.capacity_state.load(Ordering::Relaxed)
-				< security_audit::AuditCapacityState::Exhausted as u8
-			{
-				// Managed commit failures were already counted by record_inner.
-				self
-					.inner
-					.persistence_failures
-					.fetch_add(1, Ordering::Relaxed);
-				tracing::error!(%error,"security audit record unavailable");
-			}
+			tracing::error!(%error,"security audit record unavailable");
 		}
+	}
+	pub fn drain(&self) -> Result<(), String> {
+		if let Some(writer) = &self.writer {
+			writer.drain()?;
+		}
+		Ok(())
 	}
 	pub fn open_managed(
 		capacity: usize,
@@ -178,6 +180,8 @@ impl SecurityEventStore {
 		inner.journal = Mutex::new(Some(EventJournal::Managed(journal)));
 		inner.persistence_enabled = true;
 		store.report_capacity(&status, None);
+		// The writer owns only the journal state. Never retain its own sender.
+		store.writer = Some(Arc::new(group_commit::Writer::start(store.clone())?));
 		Ok(store)
 	}
 	pub fn status(&self) -> Result<SecurityAuditStatus, String> {
@@ -203,6 +207,7 @@ impl SecurityEventStore {
 				persistence_enabled: self.inner.persistence_enabled,
 				persistence_healthy,
 				persistence_failures: self.inner.persistence_failures.load(Ordering::Relaxed),
+				queue_rejections: self.writer.as_ref().map_or(0, |w| w.rejected()),
 				capacity,
 			})
 		})
@@ -247,8 +252,16 @@ impl SecurityEventStore {
 		security_integration_runtime::with_blocking_io(|| self.record_inner(event, required))
 	}
 	fn record_inner(&self, event: SecurityTimelineEvent, required: bool) -> Result<(), String> {
-		security_audit::StateJournal::encoded_len(&event, 16000)
-			.map_err(|_| "audit event exceeds byte budget")?;
+		if security_audit::StateJournal::encoded_len(&event, 16000).is_err() {
+			self
+				.inner
+				.persistence_failures
+				.fetch_add(1, Ordering::Relaxed);
+			return Err("audit event exceeds byte budget".into());
+		}
+		if let Some(writer) = &self.writer {
+			return writer.submit(event, required);
+		}
 		// Serialize assignment, append and publication so concurrent writers cannot reorder IDs.
 		let mut journal = self
 			.inner
@@ -289,6 +302,10 @@ impl SecurityEventStore {
 				.persistence_failures
 				.fetch_add(1, Ordering::Relaxed);
 		}
+		self.publish(&event);
+		Ok(())
+	}
+	fn publish(&self, event: &SecurityTimelineEvent) {
 		self
 			.inner
 			.next_sequence
@@ -307,8 +324,7 @@ impl SecurityEventStore {
 			events.push_back(event.clone());
 		}
 		#[cfg(test)]
-		let _ = self.inner.live.send(event);
-		Ok(())
+		let _ = self.inner.live.send(event.clone());
 	}
 
 	pub fn record_authorization(&self, event: SecurityEvent) {
@@ -317,7 +333,6 @@ impl SecurityEventStore {
 	pub fn record_authorization_required(&self, event: SecurityEvent) -> Result<(), String> {
 		self.record_checked(Self::authorization_event(event), true)
 	}
-	#[cfg(feature = "security-pii")]
 	pub(crate) fn record_content_required(&self, event: SecurityTimelineEvent) -> Result<(), String> {
 		self.record_checked(event, true)
 	}
@@ -451,6 +466,33 @@ pub fn store() -> SecurityEventStore {
 /// bounded projection makes sanitized events available for audit.
 #[derive(Clone, Copy, Default)]
 pub struct UiSecurityAuditSink;
+
+impl UiSecurityAuditSink {
+	/// Attach internal correlation without another journal append or policy ID change.
+	pub(crate) fn record_with_operation(
+		event: SecurityEvent,
+		operation: Option<crate::execution_budget::Operation>,
+		routing: Option<Value>,
+	) {
+		Self::record_enriched(event, |details| {
+			if let Some(operation) = operation {
+				details.insert("execution".into(), operation.details());
+			}
+			if let Some(routing) = routing {
+				details.insert("routing".into(), routing);
+			}
+		});
+	}
+	pub(crate) fn record_enriched(
+		event: SecurityEvent,
+		enrich: impl FnOnce(&mut BTreeMap<String, Value>),
+	) {
+		security_integration_runtime::TracingAuditSink.record(event.clone());
+		let mut timeline = SecurityEventStore::authorization_event(event);
+		enrich(&mut timeline.details);
+		store().record(timeline);
+	}
+}
 
 impl AuditSink for UiSecurityAuditSink {
 	fn is_blocking(&self) -> bool {
@@ -596,7 +638,9 @@ mod tests {
 		assert!(store.record_checked(event("failed".into()), true).is_err());
 		assert_eq!(store.status().unwrap().persistence_failures, 1);
 		store.record(event("ordinary-failed".into()));
-		assert_eq!(store.status().unwrap().persistence_failures, 2);
+		// The next required callback is a FIFO barrier for the ordinary record.
+		assert!(store.record_checked(event("barrier".into()), true).is_err());
+		assert_eq!(store.status().unwrap().persistence_failures, 3);
 		assert!(
 			store
 				.record_checked(event("still-failed".into()), true)
@@ -713,6 +757,29 @@ mod tests {
 		std::fs::remove_dir_all(directory).unwrap();
 	}
 
+	#[test]
+	fn drain_persists_outstanding_records_and_closes_admission() {
+		let directory = directory();
+		let config = config(directory.clone());
+		let store = SecurityEventStore::open_managed(8, config.clone()).unwrap();
+		for i in 0..256 {
+			store.record(event(i.to_string()));
+		}
+		store.drain().unwrap();
+		assert!(store.record_checked(event("late".into()), true).is_err());
+		let rows = persisted(&directory);
+		assert_eq!(rows.len(), 256);
+		for (i, row) in rows.iter().enumerate() {
+			assert_eq!(row["sequence"], i + 1);
+			assert_eq!(row["event"]["sequence"], i + 1);
+			assert_eq!(row["event"]["requestId"], i.to_string());
+		}
+		drop(store);
+		let store = SecurityEventStore::open_managed(8, config).unwrap();
+		assert_eq!(store.status().unwrap().capacity.unwrap().next_sequence, 257);
+		drop(store);
+		std::fs::remove_dir_all(directory).unwrap();
+	}
 	#[test]
 	fn managed_audit_keeps_bounded_test_projection_and_subscription() {
 		let directory = directory();

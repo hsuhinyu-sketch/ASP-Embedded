@@ -61,6 +61,7 @@ type LocalRemoteRateLimitPolicy =
 	LocalExplicitOrConditional<crate::http::remoteratelimit::RemoteRateLimit>;
 type LocalTransformationPolicy = LocalExplicitOrConditional<LocalTransformationConfig>;
 type LocalMcpGuardrails = crate::mcp::guardrails::McpGuardrails;
+pub mod assurance;
 #[path = "local/security.rs"]
 mod security_config;
 #[cfg(feature = "gateway-llm")]
@@ -70,6 +71,12 @@ const DEFAULT_MCP_PORT: u16 = 3000;
 // Windows has different output, for now easier to just not deal with it
 
 impl NormalizedLocalConfig {
+	fn parse_local(config: &crate::Config, s: &str) -> anyhow::Result<LocalConfig> {
+		let document = crate::config::parse_document(s)?;
+		config.startup_config.ensure_unchanged(&document)?;
+		Ok(serde_json::from_value(document)?)
+	}
+
 	pub async fn from(
 		config: &crate::Config,
 		resources: &crate::resource_manager::ResourceFetcher,
@@ -89,9 +96,7 @@ impl NormalizedLocalConfig {
 		gateway_name: ListenerTarget,
 		s: &str,
 	) -> anyhow::Result<NormalizedLocalConfig> {
-		let document = crate::config::parse_document(s)?;
-		config.startup_config.ensure_unchanged(&document)?;
-		let local_config: LocalConfig = serde_json::from_value(document)?;
+		let local_config = Self::parse_local(config, s)?;
 		// Conversion embeds every enabled protocol's preparation state. Keep this large
 		// future out of callers' futures and stacks (startup, reload and validation).
 		Box::pin(convert(resources, gateway_name, config, local_config)).await
@@ -2184,6 +2189,13 @@ fn validate_gateway_capabilities_for_profile(
 			bail!("{prefix}.inference requires the LLM gateway");
 		}
 		if let Some(security) = &system.security {
+			if let Some(o) = &security.output_control
+				&& ((o.model_response.is_some() && system.llm.is_none())
+					|| (o.tool_result.is_some() && system.mcp.is_none())
+					|| (o.agent_artifact.is_some() && system.a2a.is_none()))
+			{
+				bail!("{prefix}.security.outputControl requires each selected gateway");
+			}
 			if security_integration_runtime::pii::active(security.pii.as_ref()) && system.llm.is_none() {
 				bail!("{prefix}.security.pii requires the LLM gateway");
 			}

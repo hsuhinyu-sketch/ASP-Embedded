@@ -223,6 +223,9 @@ impl Bound {
 			.drain_tx
 			.start_drain_and_wait(drain::DrainMode::Graceful)
 			.await;
+		crate::security_events::store()
+			.drain()
+			.map_err(anyhow::Error::msg)?;
 
 		Ok(())
 	}

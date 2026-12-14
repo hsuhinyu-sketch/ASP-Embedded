@@ -22,6 +22,7 @@ impl<'de> serde::Deserialize<'de> for SecurityConfig {
 						)));
 					}
 					match key.as_str() {
+						"outputControl" => config.output_control = map.next_value()?,
 						"pii" => config.pii = map.next_value()?,
 						"requiredAudit" => config.required_audit = map.next_value()?,
 						"dependencyEgress" => config.dependency_egress = map.next_value()?,

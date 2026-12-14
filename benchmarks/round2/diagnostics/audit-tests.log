@@ -1,0 +1,12 @@
+
+running 7 tests
+test security_events::tests::legacy_recovery_still_rejects_non_monotonic_event_sequences ... ok
+test security_events::tests::oversized_events_are_rejected_before_sequence_or_persistence_changes ... ok
+test security_events::tests::managed_audit_keeps_bounded_test_projection_and_subscription ... ok
+test security_events::tests::required_failure_stays_closed_and_does_not_publish_a_success ... ok
+test security_events::tests::drain_persists_outstanding_records_and_closes_admission ... ok
+test security_events::tests::required_events_survive_concurrent_writes_and_reopen_beyond_projection_capacity ... ok
+test security_events::tests::capacity_denial_can_recover_after_retention_without_sequence_gaps ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 235 filtered out; finished in 2.38s
+

@@ -84,12 +84,13 @@ async fn s6_config_revocation_blocks_already_approved_guard_flush_queue() {
 	assert!(body.frame().await.is_none());
 }
 
-fn guarded() -> (Guards, gateway_contracts::ConfigRevision, Target) {
+pub(super) fn guarded() -> (Guards, gateway_contracts::ConfigRevision, Target) {
 	let config = serde_json::from_value(serde_json::json!({"mode":"enforce",
 		"policies":[{"id":"allow","enabled":true,"effect":"allow"}]}))
 	.unwrap();
 	let revision = gateway_contracts::ConfigRevision::default();
 	let guards = Guards(vec![Arc::new(Guard {
+		operation: None,
 		config: Arc::new(config),
 		flow: None,
 		identity: Default::default(),
@@ -119,6 +120,7 @@ async fn pending_reauthorization_withholds_frames_and_rechecks_revocation_before
 		});
 		let (release, wait) = tokio::sync::oneshot::channel();
 		let mut body = Box::pin(ResponseBody {
+			revocation: guards.revocation(),
 			frame: None,
 			checked: false,
 			reauthorizing: true,
@@ -166,6 +168,7 @@ async fn denied_or_dropped_pending_reauthorization_releases_upstream_without_pol
 		});
 		let (release, wait) = tokio::sync::oneshot::channel();
 		let mut body = Box::pin(ResponseBody {
+			revocation: guards.revocation(),
 			frame: None,
 			checked: false,
 			reauthorizing: true,
@@ -449,10 +452,9 @@ async fn candidate_filtering_is_silent_and_final_denial_names_the_evaluated_acti
 	let events = store.events(Some(&guard.request_id), 1000);
 	assert_eq!(events.len(), 1);
 	assert!(events[0].action.starts_with("ModelInvoke:"));
-	assert_eq!(
-		events[0].policy_id.as_deref(),
-		Some("routing:candidate:attempt:2")
-	);
+	assert_eq!(events[0].policy_id.as_deref(), Some("deny-model"));
+	assert_eq!(events[0].details["routing"]["stage"], "candidate");
+	assert_eq!(events[0].details["routing"]["attempt"], 2);
 	assert!(guard.dispatch(&target).await.is_err());
 	let events = store.events(Some(&guard.request_id), 1000);
 	let dispatch = events
@@ -630,5 +632,48 @@ async fn post_frame_async_commit_withholds_data_and_handles_denial_invalidation_
 		}
 		assert!(store.wait_dropped.load(Ordering::SeqCst));
 		assert!(source_dropped.load(Ordering::SeqCst));
+	}
+}
+
+#[tokio::test]
+async fn inherited_revocation_wakes_idle_raw_and_adapted_streams() {
+	use futures_util::StreamExt;
+	for adapted in [false, true] {
+		let (mut guards, _parent, target) = guarded();
+		let (child, revision, _) = guarded();
+		guards.0.extend(child.0);
+		let dropped = Arc::new(AtomicBool::new(false));
+		let lease = OnDrop(dropped.clone());
+		let (ready, waiting) = tokio::sync::oneshot::channel();
+		let mut ready = Some(ready);
+		let source = futures_util::stream::poll_fn(move |_| {
+			if let Some(signal) = ready.take() {
+				signal.send(()).unwrap();
+			}
+			std::task::Poll::Pending::<Option<Result<bytes::Bytes, std::io::Error>>>
+		})
+		.map(move |item| {
+			let _keep = &lease;
+			item
+		});
+		let response = Response::new(Body::from_stream(source));
+		let mut body = if adapted {
+			guards.protect_output(response, &target).await
+		} else {
+			guards.protect_response(response, &target).await
+		}
+		.unwrap()
+		.into_body();
+		let reader = tokio::spawn(async move {
+			assert!(body.frame().await.unwrap().is_err());
+			assert!(body.frame().await.is_none());
+		});
+		waiting.await.unwrap();
+		revision.invalidate();
+		tokio::time::timeout(std::time::Duration::from_secs(1), reader)
+			.await
+			.expect("idle reader must wake without a frame or periodic recheck")
+			.unwrap();
+		assert!(dropped.load(Ordering::Acquire));
 	}
 }

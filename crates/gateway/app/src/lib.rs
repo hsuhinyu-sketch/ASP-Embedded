@@ -65,6 +65,14 @@ pub(crate) struct RunArgs {
 	#[arg(long, value_name = "validate-only")]
 	pub(crate) validate_only: bool,
 
+	/// Print a JSON deployment report without starting the gateway.
+	#[arg(long, requires="validate_only", conflicts_with_all=["version_short","version_long","copy_self"])]
+	pub(crate) security_report: bool,
+
+	/// Fail validation when mandatory production controls cannot be confirmed.
+	#[arg(long, requires="validate_only", value_parser=["production"], conflicts_with_all=["version_short","version_long","copy_self"])]
+	pub(crate) security_baseline: Option<String>,
+
 	/// Print version (as a simple version string)
 	#[arg(short = 'V', value_name = "version")]
 	pub(crate) version_short: bool,

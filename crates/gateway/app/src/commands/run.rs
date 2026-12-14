@@ -13,6 +13,8 @@ pub(crate) fn execute(args: RunArgs) -> anyhow::Result<()> {
 	let RunArgs {
 		config,
 		validate_only,
+		security_report,
+		security_baseline,
 		version_short,
 		version_long,
 		copy_self,
@@ -34,6 +36,9 @@ pub(crate) fn execute(args: RunArgs) -> anyhow::Result<()> {
 		.build()
 		.unwrap()
 		.block_on(async move {
+			if security_report || security_baseline.is_some() {
+				return report(&config, security_baseline).await;
+			}
 			let (contents, local_config_source) = read_config_contents(&config)?;
 			if validate_only {
 				return validate(contents, local_config_source).await;
@@ -81,6 +86,61 @@ fn copy_binary(copy_self: PathBuf) -> anyhow::Result<()> {
 	Ok(())
 }
 
+fn validation_target() -> ListenerTarget {
+	ListenerTarget {
+		gateway_name: strng::literal!("default"),
+		gateway_namespace: strng::literal!("default"),
+		listener_name: None,
+		port: None,
+	}
+}
+
+async fn report(args: &crate::ConfigArgs, baseline: Option<String>) -> anyhow::Result<()> {
+	use ai_security_platform_runtime::types::local::assurance;
+	use serde_json::json;
+	let result: anyhow::Result<_> = async {
+		let (contents, source) = read_config_contents(args)?;
+		let config = ai_security_platform_runtime::runtime::config::parse_config(contents, source)?;
+		let cfg = config
+			.local_config
+			.as_ref()
+			.ok_or_else(|| anyhow::anyhow!("missing configuration"))?;
+		let text = cfg.read_to_string().await?;
+		let client = client::Client::new(&config.dns, None, BackendConfig::default(), None);
+		let resources = ai_security_platform_runtime::resource_manager::ResourceFetcher::direct(client);
+		assurance::inspect(&config, &resources, validation_target(), text.as_str()).await
+	}
+	.await;
+	// Parser diagnostics may contain config fragments. Emit only stable error codes.
+	let valid = result.is_ok();
+	let (passed, mut output) = result.unwrap_or_else(|_| {
+		(
+			false,
+			json!({
+					"configurationValid":false, "baselineSatisfied":false, "systems":[],
+					"checks":[{"id":"B01","required":true,"status":"unknown"}],
+					"error":"configuration_unavailable_or_invalid"
+			}),
+		)
+	});
+	let digest = assurance::binary_digest();
+	output["schemaVersion"] = json!(1);
+	output["compiled"] = assurance::capabilities();
+	output["baseline"] = json!(baseline);
+	output["binarySha256"] = json!(digest.as_ref().ok());
+	println!("{output}");
+	anyhow::ensure!(digest.is_ok(), "could not identify executable");
+	anyhow::ensure!(
+		valid,
+		"security report requires a valid local configuration"
+	);
+	anyhow::ensure!(
+		baseline.is_none() || passed,
+		"production security baseline not satisfied"
+	);
+	Ok(())
+}
+
 async fn validate(
 	contents: String,
 	local_config_source: Option<ai_security_platform_runtime::ConfigSource>,
@@ -94,12 +154,7 @@ async fn validate(
 		ai_security_platform_runtime::types::local::NormalizedLocalConfig::from(
 			&config,
 			&resources,
-			ListenerTarget {
-				gateway_name: strng::literal!("default"),
-				gateway_namespace: strng::literal!("default"),
-				listener_name: None,
-				port: None,
-			},
+			validation_target(),
 			cs.as_str(),
 		)
 		.await?;

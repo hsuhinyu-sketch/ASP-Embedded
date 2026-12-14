@@ -305,6 +305,9 @@ class Sampling(unittest.TestCase):
         return self.request(rpc('tasks/result', taskId=task_id), session=session, execution=execution, **extra)
 
     def test_managed_sampling_round_trip_once(self):
+        audit = Path(self.temp.name) / 'audit'
+        audit.mkdir(mode=0o700)
+        self.config['config']['securityAudit'] = {'directory': str(audit)}
         self.start()
         # The administrator enables gateway-managed Sampling; the downstream client
         # does not need to implement inference or advertise its own Sampling handler.
@@ -324,6 +327,22 @@ class Sampling(unittest.TestCase):
             response = client.getresponse()
             self.assertEqual(response.status, 429, response.read())
         self.assertEqual(self.server.calls['chat'], 1)  # The nested call debited this workflow.
+
+        events = [json.loads(line)['event'] for path in sorted(audit.glob('segment-*.jsonl'))
+                  for line in path.read_text().splitlines()]
+        budget = [e for e in events if (e.get('policyId') or '').startswith('execution-budget:allow:')
+                  and 'execution' in e.get('details', {})]
+        operations = {e['details']['execution']['operationId']: e['details']['execution']['parentOperationId']
+                      for e in budget}
+        children = [(key, parent) for key, parent in operations.items() if parent is not None]
+        self.assertEqual(len(children), 1)
+        child, parent = children[0]
+        self.assertNotEqual(child, parent)
+        self.assertIsNone(operations[parent])
+        dispatch = [e for e in events if (e.get('policyId') or '').startswith('routing:dispatch:')
+                    and e['details'].get('execution', {}).get('operationId') == child]
+        self.assertTrue(dispatch)
+        self.assertTrue(all(e['details']['execution']['parentOperationId'] == parent for e in dispatch))
 
     def assert_denied(self, response):
         status, _, values = response

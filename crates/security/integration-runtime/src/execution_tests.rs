@@ -433,39 +433,43 @@ async fn cancelled_required_audit_waiter_cannot_resume_execution_after_commit() 
 
 #[tokio::test(flavor = "current_thread")]
 async fn local_blocking_audit_shares_worker_admission_and_fails_closed_when_full() {
-	struct BlockingSink(InMemoryAuditSink);
-	impl AuditSink for BlockingSink {
-		fn record(&self, event: SecurityEvent) {
-			self.0.record(event);
-		}
-	}
-	let mut held = Vec::new();
-	tokio::time::timeout(std::time::Duration::from_secs(1), async {
-		while held.len() < 32 {
-			if let Ok(permit) = remote_worker::reserve() {
-				held.push(permit);
-			} else {
-				tokio::task::yield_now().await;
+	static FIXTURE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(32);
+	remote_worker::isolated(&FIXTURE, async {
+		struct BlockingSink(InMemoryAuditSink);
+		impl AuditSink for BlockingSink {
+			fn record(&self, event: SecurityEvent) {
+				self.0.record(event);
 			}
 		}
+		let mut held = Vec::new();
+		tokio::time::timeout(std::time::Duration::from_secs(1), async {
+			while held.len() < 32 {
+				if let Ok(permit) = remote_worker::reserve() {
+					held.push(permit);
+				} else {
+					tokio::task::yield_now().await;
+				}
+			}
+		})
+		.await
+		.unwrap();
+		let sink = Arc::new(BlockingSink(InMemoryAuditSink::default()));
+		let config = Arc::new(allowed());
+		let action = security_pipeline::model_invoke_for_identity("full", Default::default(), "local");
+		assert!(matches!(
+			evaluate_with_audit_async(config.clone(), action.clone(), None, sink.clone()).await,
+			Err(GatewayError::Denied(_))
+		));
+		assert_eq!(
+			sink.0.events().last().unwrap().decision,
+			DecisionEffect::Deny
+		);
+		drop(held);
+		assert!(
+			evaluate_with_audit_async(config, action, None, sink)
+				.await
+				.is_ok()
+		);
 	})
-	.await
-	.unwrap();
-	let sink = Arc::new(BlockingSink(InMemoryAuditSink::default()));
-	let config = Arc::new(allowed());
-	let action = security_pipeline::model_invoke_for_identity("full", Default::default(), "local");
-	assert!(matches!(
-		evaluate_with_audit_async(config.clone(), action.clone(), None, sink.clone()).await,
-		Err(GatewayError::Denied(_))
-	));
-	assert_eq!(
-		sink.0.events().last().unwrap().decision,
-		DecisionEffect::Deny
-	);
-	drop(held);
-	assert!(
-		evaluate_with_audit_async(config, action, None, sink)
-			.await
-			.is_ok()
-	);
+	.await;
 }

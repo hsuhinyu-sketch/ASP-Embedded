@@ -214,11 +214,19 @@ def check_model_security(device, directory, model, blocked, llm, token, evidence
                 f'{name} denial returned HTTP {status}: {body!r}')
         require((model.calls['chat'], blocked.calls['chat']) == before,
                 f'{name} denial reached a test upstream')
-        events = (row['event'] for row in audit_records(snapshot(device, directory)))
-        decision = next((event for event in events if event['kind'] == 'authorization'
-                         and event['action'] == 'ModelInvoke:invoke' and event['decision'] == 'deny'
-                         and (event['policyId'] or '').startswith('routing:candidate:attempt:')
-                         and event['resourceId'] == requested_model), None)
+        # Ordinary audit callbacks enqueue before returning. Wait for the writer.
+        deadline = time.monotonic() + 3
+        while True:
+            events = (row['event'] for row in audit_records(snapshot(device, directory)))
+            decision = next((event for event in events if event['kind'] == 'authorization'
+                             and event['action'] == 'ModelInvoke:invoke' and event['decision'] == 'deny'
+                             and event['details'].get('routing', {}).get('stage') == 'candidate'
+                             and (event['policyId'] == 'deny-fixture-model' if name == 'model'
+                                  else (event['policyId'] or '').startswith('routing:candidate:attempt:'))
+                             and event['resourceId'] == requested_model), None)
+            if decision is not None or time.monotonic() >= deadline:
+                break
+            time.sleep(.02)
         require(decision is not None, f'{name} denial did not record candidate rejection for {requested_model}')
         evidence[name] = {'status': status, 'upstreamCalls': 0, 'auditPolicy': decision['policyId'],
                           'auditResource': requested_model, 'configuredDestination': f'localhost:{port}'}

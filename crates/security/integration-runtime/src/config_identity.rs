@@ -22,6 +22,7 @@ impl From<SecurityConfigData> for SecurityConfig {
 			data,
 			validated: Default::default(),
 			identity: Default::default(),
+			policy_version: Default::default(),
 			prepared: Default::default(),
 		}
 	}
@@ -36,12 +37,40 @@ impl DerefMut for SecurityConfig {
 	fn deref_mut(&mut self) -> &mut Self::Target {
 		self.validated.take();
 		self.identity.take();
+		self.policy_version.take();
 		self.prepared.take();
 		&mut self.data
 	}
 }
 
+pub(super) fn fingerprint(input: &impl serde::Serialize) -> Option<String> {
+	let mut value = serde_json::to_value(input).ok()?;
+	value.sort_all_objects();
+	use std::fmt::Write;
+	let mut hex = String::with_capacity(64);
+	for byte in Sha256::digest(serde_json::to_vec(&value).ok()?) {
+		write!(hex, "{byte:02x}").ok()?;
+	}
+	Some(hex)
+}
+
 impl SecurityConfig {
+	/// Stable across formatting changes. The policy snapshot is separate from the
+	/// full configuration binding and from versions returned by a remote PDP.
+	pub fn policy_version(&self) -> Option<&str> {
+		self
+			.policy_version
+			.get_or_init(|| {
+				fingerprint(&(
+					"policy-v1",
+					self.mode,
+					&self.pipeline,
+					self.remote_pdp.is_some(),
+				))
+			})
+			.as_deref()
+	}
+
 	pub fn into_data(self) -> SecurityConfigData {
 		self.data
 	}

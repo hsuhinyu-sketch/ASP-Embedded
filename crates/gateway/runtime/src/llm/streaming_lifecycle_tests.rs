@@ -31,6 +31,7 @@ fn policies(limit: &http::localratelimit::RateLimit) -> LLMResponsePolicies {
 		remote_rate_limit: None,
 		request_traceparent: None,
 		prompt_guard: vec![],
+		output: Vec::new(),
 		streaming_prompt_guard_enabled: false,
 	}
 }
