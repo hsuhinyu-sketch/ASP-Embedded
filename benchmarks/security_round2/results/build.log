@@ -1,0 +1,12 @@
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.37s
+caf4ed5f5b2b9f0cde993ad5ee04fd04e0ac3297-4d128e4e5e2a
+    Finished `release` profile [optimized] target(s) in 0.05s

@@ -1,0 +1,12 @@
+    Blocking waiting for file lock on build directory
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6m 39s
+benchmarks/security_round2/build.sh: line 8: benchmarks/security_round2/bin/gateway: Text file busy

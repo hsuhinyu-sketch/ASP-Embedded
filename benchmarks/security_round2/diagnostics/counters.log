@@ -1,0 +1,29 @@
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.92s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-19eff962cb33a3dc)
+
+running 14 tests
+test llm::cost::value_tests::shared_cost_values_preserve_json_and_lazy_cel ... ok
+test llm::cost::service::tests::readers_share_updates_and_preserve_cost_projection ... ok
+test execution_budget::streaming_tests::normal_frames_and_trailers_preserve_order_and_source_error_is_not_masked ... ok
+test types::local::profile_tests::null_protocol_settings_preserve_ordinary_llm_configuration ... ok
+test mcp::session_security::tasks::tests::concurrent_duplicate_admissions_reserve_only_one_record ... ok
+test infrastructure_tests::infrastructure_null_outputs_preserve_plain_logging_and_trace_context ... ok
+test llm::model_router::tests::conditional_and_weighted_aliases_rewrite_bodies_and_preserve_original_model ... ok
+test llm::type_contract_tests::host_response_adapters_preserve_usage_cache_and_completion_fields ... ok
+test llm::type_contract_tests::old_paths_preserve_pre_migration_wire_contracts ... ok
+test llm::policy::streaming_limits::tests::memory_limits_preserve_chunk_bytes_trailers_and_exact_total_boundary ... ok
+test llm::bedrock_stream_contract_tests::bedrock_streams_preserve_golden_except_explicit_error_contract_changes ... ok
+test security_events::tests::reserve_concurrent_admission_keeps_dispatch_and_denial_evidence ... ok
+test llm::policy::pii::tests::builtin_rejection_and_masking_preserve_unicode_offsets_and_overlapping_matches ... ok
+test resource_manager::tests::atomic_replacements_preserve_task_and_only_notify_changed_bytes ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.64s
+
+     Running unittests src/lib.rs (target/debug/deps/security_audit-feb8d250dada3ef2)
+
+running 1 test
+test rotating::tests::reserve_validation_and_mixed_group_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.13s
+

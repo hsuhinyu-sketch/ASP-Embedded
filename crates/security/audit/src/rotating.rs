@@ -38,6 +38,9 @@ pub struct AuditJournalStatus {
 	pub maximum_bytes: u64,
 	/// Current segment plus unused segment slots; closed-segment slack is not writable.
 	pub writable_bytes: u64,
+	pub reserve_bytes: u64,
+	pub admission_blocks: u64,
+	pub priority_overflows: u64,
 	pub segments: usize,
 	pub maximum_segments: usize,
 	pub control_bytes: u64,
@@ -116,6 +119,10 @@ pub struct RotatingAuditJournal<T> {
 	highwater: i64,
 	healthy: bool,
 	capacity_blocked: bool,
+	reserve_bytes: u64,
+	admission_blocks: u64,
+	priority_overflows: u64,
+	last_overflow_warning: Option<std::time::Instant>,
 	marker: std::marker::PhantomData<T>,
 }
 impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
@@ -252,6 +259,10 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 			highwater,
 			healthy: true,
 			capacity_blocked: false,
+			reserve_bytes: 0,
+			admission_blocks: 0,
+			priority_overflows: 0,
+			last_overflow_warning: None,
 			marker: Default::default(),
 		};
 		if create {
@@ -291,33 +302,60 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 		}
 		Ok(())
 	}
+	/// Runtime writer policy, independent of the immutable on-disk segment geometry.
+	/// Leave enough normal space to rotate even the smallest two-segment journal.
+	pub fn set_reserve_percent(&mut self, percent: usize) -> io::Result<()> {
+		if !(1..=40).contains(&percent) {
+			return Err(io::Error::other("audit reserve percent must be in 1..=40"));
+		}
+		self.reserve_bytes =
+			(self.config.max_segment_bytes * self.config.max_segments as u64 * percent as u64)
+				.div_ceil(100);
+		Ok(())
+	}
+
+	fn unused_segments_bytes(&self) -> u64 {
+		(self.config.max_segments - self.segments.len()) as u64 * self.config.max_segment_bytes
+	}
+
 	/// Commit a contiguous prefix with one write and one sync. Never cross a segment
 	/// boundary in a group: creating a segment must still durably publish its head.
 	/// Callers retry only the untouched suffix, never an ambiguous I/O failure.
 	pub fn append_prefix(&mut self, events: &[T]) -> io::Result<usize> {
+		self.append_classified(events, |_| false)
+	}
+
+	/// Preserve queue order. A rejected head consumes neither sequence nor space.
+	pub fn append_classified(
+		&mut self,
+		events: &[T],
+		priority: impl Fn(&T) -> bool,
+	) -> io::Result<usize> {
 		if events.is_empty() {
 			return Ok(0);
 		}
 		if self.segments.is_empty() || events.len() == 1 {
-			self.append(&events[0])?;
+			self.append_one(&events[0], priority(&events[0]))?;
 			return Ok(1);
 		}
-		let result = self.append_group(events);
+		let result = self.append_group(events, &priority);
 		if result.is_err() {
 			self.healthy = false;
 		}
 		match result? {
 			0 => {
-				self.append(&events[0])?;
+				self.append_one(&events[0], priority(&events[0]))?;
 				Ok(1)
 			},
 			n => Ok(n),
 		}
 	}
-	fn append_group(&mut self, events: &[T]) -> io::Result<usize> {
+	fn append_group(&mut self, events: &[T], priority: &impl Fn(&T) -> bool) -> io::Result<usize> {
 		let millis = self.check()?;
 		self.prune(millis)?;
+		let unused = self.unused_segments_bytes();
 		let last = self.segments.back_mut().expect("active segment");
+		let remaining = last.journal.remaining_bytes();
 		let mut bytes = Vec::new();
 		let mut sequence = self.next_sequence;
 		for event in events.iter().take(128) {
@@ -327,7 +365,12 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 				millis,
 				event,
 			})?;
-			if (bytes.len() + line.len()) as u64 > last.journal.remaining_bytes() {
+			let needed = (bytes.len() + line.len()) as u64;
+			if needed > remaining
+				|| (self.reserve_bytes != 0
+					&& (self.capacity_blocked || remaining + unused - needed < self.reserve_bytes)
+					&& !priority(event))
+			{
 				break;
 			}
 			sequence = sequence
@@ -346,11 +389,30 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 		Ok(n as usize)
 	}
 	pub fn append(&mut self, event: &T) -> io::Result<()> {
-		let result = self.append_inner(event);
+		self.append_one(event, false)
+	}
+	fn append_one(&mut self, event: &T, priority: bool) -> io::Result<()> {
+		let result = self.append_inner(event, priority);
 		match &result {
 			Err(error) if error.get_ref().is_some_and(|e| e.is::<CapacityExceeded>()) => {
 				// No write was attempted. Future requests may reclaim expired closed segments.
 				self.capacity_blocked = true;
+				if priority {
+					self.priority_overflows += 1;
+					if self
+						.last_overflow_warning
+						.is_none_or(|at| at.elapsed().as_secs() >= 5)
+					{
+						self.last_overflow_warning = Some(std::time::Instant::now());
+						tracing::warn!(
+							priority_overflows = self.priority_overflows,
+							writable_bytes = self.status().writable_bytes,
+							"audit priority capacity overflow"
+						);
+					}
+				} else {
+					self.admission_blocks += 1;
+				}
 			},
 			Err(_) => self.healthy = false,
 			// A smaller record may fit, but does not resolve the capacity warning.
@@ -359,7 +421,7 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 		}
 		result
 	}
-	fn append_inner(&mut self, event: &T) -> io::Result<()> {
+	fn append_inner(&mut self, event: &T, priority: bool) -> io::Result<()> {
 		let millis = self.check()?;
 		self.prune(millis)?;
 		let sequence = self.next_sequence;
@@ -370,11 +432,19 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 			event,
 		};
 		let bytes = StateJournal::encoded_len(&entry, 16383)? as u64;
-		if self
+		let remaining = self
 			.segments
 			.back()
-			.is_none_or(|s| s.journal.remaining_bytes() < bytes)
+			.map_or(0, |s| s.journal.remaining_bytes());
+		// Closing a segment forfeits its tail even if the next record is small.
+		let writable = self.unused_segments_bytes() + if remaining >= bytes { remaining } else { 0 };
+		if !priority
+			&& self.reserve_bytes != 0
+			&& (self.capacity_blocked || writable < self.reserve_bytes + bytes)
 		{
+			return Err(io::Error::other(CapacityExceeded));
+		}
+		if remaining < bytes {
 			if self.segments.len() >= self.config.max_segments {
 				return Err(io::Error::other(CapacityExceeded));
 			}
@@ -460,10 +530,10 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 			.segments
 			.back()
 			.map_or(0, |s| s.journal.remaining_bytes())
-			+ (self.config.max_segments - self.segments.len()) as u64 * self.config.max_segment_bytes;
+			+ self.unused_segments_bytes();
 		let state = if !self.healthy {
 			AuditCapacityState::Failed
-		} else if self.capacity_blocked {
+		} else if self.capacity_blocked || writable_bytes <= self.reserve_bytes {
 			AuditCapacityState::Exhausted
 		} else if writable_bytes <= maximum_bytes / 5 {
 			AuditCapacityState::High
@@ -479,6 +549,9 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
 				.sum(),
 			maximum_bytes,
 			writable_bytes,
+			reserve_bytes: self.reserve_bytes,
+			admission_blocks: self.admission_blocks,
+			priority_overflows: self.priority_overflows,
 			segments: self.segments.len(),
 			maximum_segments: self.config.max_segments,
 			control_bytes: CONTROL_MAX_BYTES - self.control.remaining_bytes(),

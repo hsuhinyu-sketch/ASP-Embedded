@@ -42,6 +42,7 @@ struct Inner {
 	retention_seconds: Option<u64>,
 	persistence_enabled: bool,
 	persistence_failures: AtomicU64,
+	required_denial_overflows: AtomicU64,
 	capacity_state: AtomicU8,
 }
 enum EventJournal {
@@ -98,6 +99,7 @@ pub struct SecurityAuditStatus {
 	pub persistence_enabled: bool,
 	pub persistence_healthy: bool,
 	pub persistence_failures: u64,
+	pub required_denial_overflows: u64,
 	pub queue_rejections: u64,
 	pub capacity: Option<security_audit::AuditJournalStatus>,
 }
@@ -123,6 +125,7 @@ impl SecurityEventStore {
 				retention_seconds: None,
 				persistence_enabled: false,
 				persistence_failures: AtomicU64::new(0),
+				required_denial_overflows: AtomicU64::new(0),
 				capacity_state: AtomicU8::new(0),
 			}),
 		}
@@ -165,7 +168,10 @@ impl SecurityEventStore {
 		capacity: usize,
 		config: security_audit::AuditJournalConfig,
 	) -> std::io::Result<Self> {
-		let (journal, _events) = security_audit::RotatingAuditJournal::open(config.clone(), capacity)?;
+		let reserve = group_commit::reserve_percent()?;
+		let (mut journal, _events) =
+			security_audit::RotatingAuditJournal::open(config.clone(), capacity)?;
+		journal.set_reserve_percent(reserve)?;
 		let status = journal.status();
 		let mut store = Self::new(capacity);
 		let inner = Arc::get_mut(&mut store.inner).expect("new store");
@@ -207,6 +213,7 @@ impl SecurityEventStore {
 				persistence_enabled: self.inner.persistence_enabled,
 				persistence_healthy,
 				persistence_failures: self.inner.persistence_failures.load(Ordering::Relaxed),
+				required_denial_overflows: self.inner.required_denial_overflows.load(Ordering::Relaxed),
 				queue_rejections: self.writer.as_ref().map_or(0, |w| w.rejected()),
 				capacity,
 			})
@@ -239,7 +246,7 @@ impl SecurityEventStore {
 			),
 			AuditCapacityState::Exhausted => {
 				tracing::error!(reason=?reason, next_reclaim_at_millis=?status.next_reclaim_at_millis,
-				"security audit capacity insufficient for a record; unexpired evidence retained")
+				"security audit admission closed; unexpired evidence retained")
 			},
 			AuditCapacityState::Failed => {
 				tracing::error!(reason=?reason, "security audit writer quarantined; restart required after storage repair")
@@ -786,6 +793,78 @@ mod tests {
 			sequence + 1
 		);
 		drop(store);
+		std::fs::remove_dir_all(directory).unwrap();
+	}
+
+	#[test]
+	fn reserve_concurrent_admission_keeps_dispatch_and_denial_evidence() {
+		let directory = directory();
+		let cfg = config(directory.clone());
+		let store = SecurityEventStore::open_managed(512, cfg.clone()).unwrap();
+		let large = |id| {
+			let mut e = event(id);
+			e.details.insert("reason".into(), json!("x".repeat(15000)));
+			e
+		};
+		for i in 0..256 {
+			let cap = store.status().unwrap().capacity.unwrap();
+			if cap.writable_bytes <= cap.reserve_bytes + 60_000 {
+				break;
+			}
+			store
+				.record_checked(large(format!("fill-{i}")), true)
+				.unwrap();
+		}
+		let gate = std::sync::Barrier::new(16);
+		let accepted = std::thread::scope(|scope| {
+			let (store, gate) = (&store, &gate);
+			let threads: Vec<_> = (0..16)
+				.map(|i| {
+					scope.spawn(move || {
+						gate.wait();
+						let id = format!("race-{i}");
+						let ok = store.record_checked(large(id.clone()), true).is_ok();
+						let mut result = event(id);
+						if ok {
+							result
+								.details
+								.insert("routing".into(), json!({"stage":"dispatch"}));
+						} else {
+							result.decision = Some(DecisionEffect::Deny);
+						}
+						store.record_checked(result, false).unwrap();
+						ok
+					})
+				})
+				.collect();
+			threads
+				.into_iter()
+				.map(|t| usize::from(t.join().unwrap()))
+				.sum::<usize>()
+		});
+		assert!((1..16).contains(&accepted));
+		store.drain().unwrap();
+		let cap = store.status().unwrap().capacity.unwrap();
+		assert_eq!(cap.priority_overflows, 0);
+		assert_eq!(cap.admission_blocks, 16 - accepted as u64);
+		drop(store);
+		let (journal, events) =
+			security_audit::RotatingAuditJournal::<SecurityTimelineEvent>::open(cfg, 512).unwrap();
+		assert_eq!(
+			events
+				.iter()
+				.filter(|e| e.details.contains_key("routing"))
+				.count(),
+			accepted
+		);
+		assert_eq!(
+			events
+				.iter()
+				.filter(|e| matches!(e.decision, Some(DecisionEffect::Deny)))
+				.count(),
+			16 - accepted
+		);
+		drop(journal);
 		std::fs::remove_dir_all(directory).unwrap();
 	}
 

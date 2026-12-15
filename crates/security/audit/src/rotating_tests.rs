@@ -199,3 +199,47 @@ fn export_rejects_an_archive_inside_the_source_directory() {
 	assert!(Journal::export(config.clone(), &config.directory.join("archive")).is_err());
 	assert_eq!(contents(&config.directory), before);
 }
+
+#[test]
+fn reserve_validation_and_mixed_group_boundaries() {
+	let dir = Directory::new();
+	let config = dir.config(3600);
+	let (mut journal, _) = Journal::open(config.clone(), 512).unwrap();
+	for bad in [0, 41, usize::MAX] {
+		assert!(journal.set_reserve_percent(bad).is_err());
+	}
+	for valid in [1, 40, 15] {
+		journal.set_reserve_percent(valid).unwrap();
+	}
+	let reserve = journal.status().reserve_bytes;
+	assert_eq!(reserve, 314573);
+	let event = json!("x".repeat(15000));
+	let group = vec![event.clone(); 64];
+	while journal.status().writable_bytes > reserve + 45000 {
+		journal.append_prefix(&group).unwrap();
+	}
+	while journal.append(&event).is_ok() {}
+	let before = journal.status();
+	assert!(before.writable_bytes >= reserve);
+	assert_eq!(before.admission_blocks, 1);
+	assert_eq!(before.priority_overflows, 0);
+	let mixed = [json!("finish"), json!("regular"), json!("deny")];
+	let priority = |v: &Value| v != "regular";
+	assert_eq!(journal.append_classified(&mixed, priority).unwrap(), 1);
+	assert!(journal.append_classified(&mixed[1..], priority).is_err());
+	assert_eq!(journal.append_classified(&mixed[2..], priority).unwrap(), 1);
+	while journal.append_classified(&group, |_| true).is_ok() {}
+	let full = journal.status();
+	assert_eq!(full.priority_overflows, 1);
+	assert_eq!(full.admission_blocks, 2);
+	assert!(full.writable_bytes < 16384);
+	assert!(journal.append(&json!("new")).is_err());
+	assert_eq!(journal.status().next_sequence, full.next_sequence);
+	drop(journal);
+	let (mut reopened, events) = Journal::open(config, 512).unwrap();
+	reopened.set_reserve_percent(15).unwrap();
+	assert!(reopened.append(&json!("new")).is_err());
+	assert_eq!(events.len() as u64, full.next_sequence - 1);
+	assert!(events.contains(&mixed[0]) && events.contains(&mixed[2]));
+	assert!(!events.contains(&mixed[1]));
+}

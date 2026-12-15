@@ -1,0 +1,27 @@
+   Compiling security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+   Compiling platform-core v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/core)
+   Compiling security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+   Compiling security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+   Compiling platform-hbone v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/hbone)
+   Compiling security-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/rag)
+   Compiling gateway-mcp v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/mcp)
+   Compiling security-integration-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/integration-runtime)
+   Compiling gateway-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/rag)
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 8m 02s
+caf4ed5f5b2b9f0cde993ad5ee04fd04e0ac3297-adfcd513dbbb
+   Compiling security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+   Compiling security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+   Compiling security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+   Compiling asp-load v0.1.0 (/home/hsuhsinyu/Projects/ASP-Embedded/benchmarks)
+    Finished `release` profile [optimized] target(s) in 2.31s

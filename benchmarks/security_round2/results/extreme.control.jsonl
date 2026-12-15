@@ -1,0 +1,3 @@
+{"kind":"Configuration","version":1,"config":{"directory":"/tmp/tmpam86gfqx/audit","maxSegmentBytes":1048576,"maxSegments":2,"retentionSeconds":3600}}
+{"kind":"Head","start":1}
+{"kind":"Head","start":296}

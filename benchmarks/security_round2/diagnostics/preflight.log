@@ -1,0 +1,30 @@
+   Compiling security-audit v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/audit)
+   Compiling security-pipeline v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/pipeline)
+   Compiling security-capability-broker v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/capability-broker)
+   Compiling security-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/rag)
+   Compiling gateway-mcp v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/mcp)
+   Compiling security-integration-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/security/integration-runtime)
+   Compiling gateway-rag v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/rag)
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.41s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-19eff962cb33a3dc)
+
+running 8 tests
+test mcp::session_security::subscriptions::tests::failed_or_abandoned_subscribe_releases_capacity ... ok
+test mcp::session_security::tasks::tests::unconfirmed_admission_releases_capacity_and_invalidates_outstanding_tickets ... ok
+test mcp::session_security::tasks::tests::admission_with_free_global_capacity_does_not_wait_for_another_session_lock ... ok
+test mcp::session_security::tasks::tests::accepted_admission_retains_task_and_capacity ... ok
+test mcp::upstream::stdio::tests::response_capacity_counts_cancelled_requests_and_never_dispatches_overflow ... ok
+test security_events::tests::required_events_survive_concurrent_writes_and_reopen_beyond_projection_capacity ... ok
+test mcp::session_security::reverse::tests::rejected_capacity_and_negotiation_do_not_consume_task_interaction_ids ... ok
+test security_events::tests::capacity_denial_can_recover_after_retention_without_sequence_gaps ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 239 filtered out; finished in 2.26s
+
+     Running unittests src/lib.rs (target/debug/deps/security_audit-feb8d250dada3ef2)
+
+running 1 test
+test rotating::tests::capacity_preserves_evidence_and_sequence_then_recovers_only_after_retention ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.11s
+

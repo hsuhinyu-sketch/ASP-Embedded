@@ -1,0 +1,468 @@
+diff --git a/crates/gateway/runtime/src/security_events.rs b/crates/gateway/runtime/src/security_events.rs
+index 486e6cc..838496b 100644
+--- a/crates/gateway/runtime/src/security_events.rs
++++ b/crates/gateway/runtime/src/security_events.rs
+@@ -42,6 +42,7 @@ struct Inner {
+ 	retention_seconds: Option<u64>,
+ 	persistence_enabled: bool,
+ 	persistence_failures: AtomicU64,
++	required_denial_overflows: AtomicU64,
+ 	capacity_state: AtomicU8,
+ }
+ enum EventJournal {
+@@ -98,6 +99,7 @@ pub struct SecurityAuditStatus {
+ 	pub persistence_enabled: bool,
+ 	pub persistence_healthy: bool,
+ 	pub persistence_failures: u64,
++	pub required_denial_overflows: u64,
+ 	pub queue_rejections: u64,
+ 	pub capacity: Option<security_audit::AuditJournalStatus>,
+ }
+@@ -123,6 +125,7 @@ impl SecurityEventStore {
+ 				retention_seconds: None,
+ 				persistence_enabled: false,
+ 				persistence_failures: AtomicU64::new(0),
++				required_denial_overflows: AtomicU64::new(0),
+ 				capacity_state: AtomicU8::new(0),
+ 			}),
+ 		}
+@@ -165,7 +168,10 @@ impl SecurityEventStore {
+ 		capacity: usize,
+ 		config: security_audit::AuditJournalConfig,
+ 	) -> std::io::Result<Self> {
+-		let (journal, _events) = security_audit::RotatingAuditJournal::open(config.clone(), capacity)?;
++		let reserve = group_commit::reserve_percent()?;
++		let (mut journal, _events) =
++			security_audit::RotatingAuditJournal::open(config.clone(), capacity)?;
++		journal.set_reserve_percent(reserve)?;
+ 		let status = journal.status();
+ 		let mut store = Self::new(capacity);
+ 		let inner = Arc::get_mut(&mut store.inner).expect("new store");
+@@ -207,6 +213,7 @@ impl SecurityEventStore {
+ 				persistence_enabled: self.inner.persistence_enabled,
+ 				persistence_healthy,
+ 				persistence_failures: self.inner.persistence_failures.load(Ordering::Relaxed),
++				required_denial_overflows: self.inner.required_denial_overflows.load(Ordering::Relaxed),
+ 				queue_rejections: self.writer.as_ref().map_or(0, |w| w.rejected()),
+ 				capacity,
+ 			})
+@@ -239,7 +246,7 @@ impl SecurityEventStore {
+ 			),
+ 			AuditCapacityState::Exhausted => {
+ 				tracing::error!(reason=?reason, next_reclaim_at_millis=?status.next_reclaim_at_millis,
+-				"security audit capacity insufficient for a record; unexpired evidence retained")
++				"security audit admission closed; unexpired evidence retained")
+ 			},
+ 			AuditCapacityState::Failed => {
+ 				tracing::error!(reason=?reason, "security audit writer quarantined; restart required after storage repair")
+@@ -789,6 +796,78 @@ mod tests {
+ 		std::fs::remove_dir_all(directory).unwrap();
+ 	}
+ 
++	#[test]
++	fn reserve_concurrent_admission_keeps_dispatch_and_denial_evidence() {
++		let directory = directory();
++		let cfg = config(directory.clone());
++		let store = SecurityEventStore::open_managed(512, cfg.clone()).unwrap();
++		let large = |id| {
++			let mut e = event(id);
++			e.details.insert("reason".into(), json!("x".repeat(15000)));
++			e
++		};
++		for i in 0..256 {
++			let cap = store.status().unwrap().capacity.unwrap();
++			if cap.writable_bytes <= cap.reserve_bytes + 60_000 {
++				break;
++			}
++			store
++				.record_checked(large(format!("fill-{i}")), true)
++				.unwrap();
++		}
++		let gate = std::sync::Barrier::new(16);
++		let accepted = std::thread::scope(|scope| {
++			let (store, gate) = (&store, &gate);
++			let threads: Vec<_> = (0..16)
++				.map(|i| {
++					scope.spawn(move || {
++						gate.wait();
++						let id = format!("race-{i}");
++						let ok = store.record_checked(large(id.clone()), true).is_ok();
++						let mut result = event(id);
++						if ok {
++							result
++								.details
++								.insert("routing".into(), json!({"stage":"dispatch"}));
++						} else {
++							result.decision = Some(DecisionEffect::Deny);
++						}
++						store.record_checked(result, false).unwrap();
++						ok
++					})
++				})
++				.collect();
++			threads
++				.into_iter()
++				.map(|t| usize::from(t.join().unwrap()))
++				.sum::<usize>()
++		});
++		assert!((1..16).contains(&accepted));
++		store.drain().unwrap();
++		let cap = store.status().unwrap().capacity.unwrap();
++		assert_eq!(cap.priority_overflows, 0);
++		assert_eq!(cap.admission_blocks, 16 - accepted as u64);
++		drop(store);
++		let (journal, events) =
++			security_audit::RotatingAuditJournal::<SecurityTimelineEvent>::open(cfg, 512).unwrap();
++		assert_eq!(
++			events
++				.iter()
++				.filter(|e| e.details.contains_key("routing"))
++				.count(),
++			accepted
++		);
++		assert_eq!(
++			events
++				.iter()
++				.filter(|e| matches!(e.decision, Some(DecisionEffect::Deny)))
++				.count(),
++			16 - accepted
++		);
++		drop(journal);
++		std::fs::remove_dir_all(directory).unwrap();
++	}
++
+ 	#[test]
+ 	fn drain_persists_outstanding_records_and_closes_admission() {
+ 		let directory = directory();
+diff --git a/crates/gateway/runtime/src/security_events/group_commit.rs b/crates/gateway/runtime/src/security_events/group_commit.rs
+index 6bc4cfc..1662b69 100644
+--- a/crates/gateway/runtime/src/security_events/group_commit.rs
++++ b/crates/gateway/runtime/src/security_events/group_commit.rs
+@@ -31,6 +31,25 @@ fn setting(name: &str, default: usize, max: usize) -> io::Result<usize> {
+ 		_ => Err(io::Error::other(format!("{name} must be in 1..={max}"))),
+ 	}
+ }
++pub(super) fn reserve_percent() -> io::Result<usize> {
++	setting("ASP_AUDIT_RESERVE_PERCENT", 15, 40)
++}
++
++// Only trusted event metadata can unlock the reserve, never a configurable policy ID.
++fn priority(event: &SecurityTimelineEvent) -> bool {
++	use super::{DecisionEffect, SecurityEventKind};
++	matches!(event.decision, Some(DecisionEffect::Deny))
++		|| matches!(event.kind, SecurityEventKind::OutputInspection)
++		|| (matches!(event.kind, SecurityEventKind::Authorization)
++			&& matches!(
++				event
++					.details
++					.get("routing")
++					.and_then(|v| v.get("stage"))
++					.and_then(|v| v.as_str()),
++				Some("dispatch" | "continuation")
++			))
++}
+ impl Writer {
+ 	pub(super) fn start(store: SecurityEventStore) -> io::Result<Self> {
+ 		let limit = setting("ASP_AUDIT_BATCH", 64, 128)?;
+@@ -165,7 +184,22 @@ fn run(store: SecurityEventStore, rx: Receiver<Job>, limit: usize, delay: Durati
+ 		events.clear();
+ 		acks.clear();
+ 	}
+-	tracing::info!(committed, groups, failures, "managed audit drained");
++	if let Ok(Some(status)) = store.status().map(|s| s.capacity) {
++		tracing::info!(
++			committed,
++			groups,
++			failures,
++			reserve_bytes = status.reserve_bytes,
++			writable_bytes = status.writable_bytes,
++			admission_blocks = status.admission_blocks,
++			priority_overflows = status.priority_overflows,
++			required_denial_overflows = store
++				.inner
++				.required_denial_overflows
++				.load(Ordering::Relaxed),
++			"managed audit drained"
++		);
++	}
+ }
+ fn commit(
+ 	store: &SecurityEventStore,
+@@ -185,8 +219,22 @@ fn commit(
+ 			.checked_add(i as u64)
+ 			.ok_or("audit sequence exhausted")?;
+ 	}
+-	let result = writer.append_prefix(events);
+-	store.report_capacity(&writer.status(), result.as_ref().err());
++	let result = writer.append_classified(events, priority);
++	let status = writer.status();
++	// A failed dispatch produces two distinct denials: the required-audit
++	// decision and a route outcome. Count the former separately per gate.
++	if result.is_err()
++		&& matches!(status.state, security_audit::AuditCapacityState::Exhausted)
++		&& matches!(events[0].decision, Some(super::DecisionEffect::Deny))
++		&& events[0].policy_id.as_deref() == Some("security:required-audit-unavailable")
++		&& !events[0].details.contains_key("routing")
++	{
++		store
++			.inner
++			.required_denial_overflows
++			.fetch_add(1, Ordering::Relaxed);
++	}
++	store.report_capacity(&status, result.as_ref().err());
+ 	let n = result.map_err(|e| format!("audit commit failed: {e}"))?;
+ 	for event in &events[..n] {
+ 		store.publish(event);
+diff --git a/crates/security/audit/src/rotating.rs b/crates/security/audit/src/rotating.rs
+index b309617..e1341b6 100644
+--- a/crates/security/audit/src/rotating.rs
++++ b/crates/security/audit/src/rotating.rs
+@@ -38,6 +38,9 @@ pub struct AuditJournalStatus {
+ 	pub maximum_bytes: u64,
+ 	/// Current segment plus unused segment slots; closed-segment slack is not writable.
+ 	pub writable_bytes: u64,
++	pub reserve_bytes: u64,
++	pub admission_blocks: u64,
++	pub priority_overflows: u64,
+ 	pub segments: usize,
+ 	pub maximum_segments: usize,
+ 	pub control_bytes: u64,
+@@ -116,6 +119,10 @@ pub struct RotatingAuditJournal<T> {
+ 	highwater: i64,
+ 	healthy: bool,
+ 	capacity_blocked: bool,
++	reserve_bytes: u64,
++	admission_blocks: u64,
++	priority_overflows: u64,
++	last_overflow_warning: Option<std::time::Instant>,
+ 	marker: std::marker::PhantomData<T>,
+ }
+ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+@@ -252,6 +259,10 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 			highwater,
+ 			healthy: true,
+ 			capacity_blocked: false,
++			reserve_bytes: 0,
++			admission_blocks: 0,
++			priority_overflows: 0,
++			last_overflow_warning: None,
+ 			marker: Default::default(),
+ 		};
+ 		if create {
+@@ -291,33 +302,60 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 		}
+ 		Ok(())
+ 	}
++	/// Runtime writer policy, independent of the immutable on-disk segment geometry.
++	/// Leave enough normal space to rotate even the smallest two-segment journal.
++	pub fn set_reserve_percent(&mut self, percent: usize) -> io::Result<()> {
++		if !(1..=40).contains(&percent) {
++			return Err(io::Error::other("audit reserve percent must be in 1..=40"));
++		}
++		self.reserve_bytes =
++			(self.config.max_segment_bytes * self.config.max_segments as u64 * percent as u64)
++				.div_ceil(100);
++		Ok(())
++	}
++
++	fn unused_segments_bytes(&self) -> u64 {
++		(self.config.max_segments - self.segments.len()) as u64 * self.config.max_segment_bytes
++	}
++
+ 	/// Commit a contiguous prefix with one write and one sync. Never cross a segment
+ 	/// boundary in a group: creating a segment must still durably publish its head.
+ 	/// Callers retry only the untouched suffix, never an ambiguous I/O failure.
+ 	pub fn append_prefix(&mut self, events: &[T]) -> io::Result<usize> {
++		self.append_classified(events, |_| false)
++	}
++
++	/// Preserve queue order. A rejected head consumes neither sequence nor space.
++	pub fn append_classified(
++		&mut self,
++		events: &[T],
++		priority: impl Fn(&T) -> bool,
++	) -> io::Result<usize> {
+ 		if events.is_empty() {
+ 			return Ok(0);
+ 		}
+ 		if self.segments.is_empty() || events.len() == 1 {
+-			self.append(&events[0])?;
++			self.append_one(&events[0], priority(&events[0]))?;
+ 			return Ok(1);
+ 		}
+-		let result = self.append_group(events);
++		let result = self.append_group(events, &priority);
+ 		if result.is_err() {
+ 			self.healthy = false;
+ 		}
+ 		match result? {
+ 			0 => {
+-				self.append(&events[0])?;
++				self.append_one(&events[0], priority(&events[0]))?;
+ 				Ok(1)
+ 			},
+ 			n => Ok(n),
+ 		}
+ 	}
+-	fn append_group(&mut self, events: &[T]) -> io::Result<usize> {
++	fn append_group(&mut self, events: &[T], priority: &impl Fn(&T) -> bool) -> io::Result<usize> {
+ 		let millis = self.check()?;
+ 		self.prune(millis)?;
++		let unused = self.unused_segments_bytes();
+ 		let last = self.segments.back_mut().expect("active segment");
++		let remaining = last.journal.remaining_bytes();
+ 		let mut bytes = Vec::new();
+ 		let mut sequence = self.next_sequence;
+ 		for event in events.iter().take(128) {
+@@ -327,7 +365,12 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 				millis,
+ 				event,
+ 			})?;
+-			if (bytes.len() + line.len()) as u64 > last.journal.remaining_bytes() {
++			let needed = (bytes.len() + line.len()) as u64;
++			if needed > remaining
++				|| (self.reserve_bytes != 0
++					&& (self.capacity_blocked || remaining + unused - needed < self.reserve_bytes)
++					&& !priority(event))
++			{
+ 				break;
+ 			}
+ 			sequence = sequence
+@@ -346,11 +389,30 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 		Ok(n as usize)
+ 	}
+ 	pub fn append(&mut self, event: &T) -> io::Result<()> {
+-		let result = self.append_inner(event);
++		self.append_one(event, false)
++	}
++	fn append_one(&mut self, event: &T, priority: bool) -> io::Result<()> {
++		let result = self.append_inner(event, priority);
+ 		match &result {
+ 			Err(error) if error.get_ref().is_some_and(|e| e.is::<CapacityExceeded>()) => {
+ 				// No write was attempted. Future requests may reclaim expired closed segments.
+ 				self.capacity_blocked = true;
++				if priority {
++					self.priority_overflows += 1;
++					if self
++						.last_overflow_warning
++						.is_none_or(|at| at.elapsed().as_secs() >= 5)
++					{
++						self.last_overflow_warning = Some(std::time::Instant::now());
++						tracing::warn!(
++							priority_overflows = self.priority_overflows,
++							writable_bytes = self.status().writable_bytes,
++							"audit priority capacity overflow"
++						);
++					}
++				} else {
++					self.admission_blocks += 1;
++				}
+ 			},
+ 			Err(_) => self.healthy = false,
+ 			// A smaller record may fit, but does not resolve the capacity warning.
+@@ -359,7 +421,7 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 		}
+ 		result
+ 	}
+-	fn append_inner(&mut self, event: &T) -> io::Result<()> {
++	fn append_inner(&mut self, event: &T, priority: bool) -> io::Result<()> {
+ 		let millis = self.check()?;
+ 		self.prune(millis)?;
+ 		let sequence = self.next_sequence;
+@@ -370,11 +432,19 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 			event,
+ 		};
+ 		let bytes = StateJournal::encoded_len(&entry, 16383)? as u64;
+-		if self
++		let remaining = self
+ 			.segments
+ 			.back()
+-			.is_none_or(|s| s.journal.remaining_bytes() < bytes)
++			.map_or(0, |s| s.journal.remaining_bytes());
++		// Closing a segment forfeits its tail even if the next record is small.
++		let writable = self.unused_segments_bytes() + if remaining >= bytes { remaining } else { 0 };
++		if !priority
++			&& self.reserve_bytes != 0
++			&& (self.capacity_blocked || writable < self.reserve_bytes + bytes)
+ 		{
++			return Err(io::Error::other(CapacityExceeded));
++		}
++		if remaining < bytes {
+ 			if self.segments.len() >= self.config.max_segments {
+ 				return Err(io::Error::other(CapacityExceeded));
+ 			}
+@@ -460,10 +530,10 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 			.segments
+ 			.back()
+ 			.map_or(0, |s| s.journal.remaining_bytes())
+-			+ (self.config.max_segments - self.segments.len()) as u64 * self.config.max_segment_bytes;
++			+ self.unused_segments_bytes();
+ 		let state = if !self.healthy {
+ 			AuditCapacityState::Failed
+-		} else if self.capacity_blocked {
++		} else if self.capacity_blocked || writable_bytes <= self.reserve_bytes {
+ 			AuditCapacityState::Exhausted
+ 		} else if writable_bytes <= maximum_bytes / 5 {
+ 			AuditCapacityState::High
+@@ -479,6 +549,9 @@ impl<T: Serialize + DeserializeOwned> RotatingAuditJournal<T> {
+ 				.sum(),
+ 			maximum_bytes,
+ 			writable_bytes,
++			reserve_bytes: self.reserve_bytes,
++			admission_blocks: self.admission_blocks,
++			priority_overflows: self.priority_overflows,
+ 			segments: self.segments.len(),
+ 			maximum_segments: self.config.max_segments,
+ 			control_bytes: CONTROL_MAX_BYTES - self.control.remaining_bytes(),
+diff --git a/crates/security/audit/src/rotating_tests.rs b/crates/security/audit/src/rotating_tests.rs
+index d1a1356..edc9bb9 100644
+--- a/crates/security/audit/src/rotating_tests.rs
++++ b/crates/security/audit/src/rotating_tests.rs
+@@ -199,3 +199,47 @@ fn export_rejects_an_archive_inside_the_source_directory() {
+ 	assert!(Journal::export(config.clone(), &config.directory.join("archive")).is_err());
+ 	assert_eq!(contents(&config.directory), before);
+ }
++
++#[test]
++fn reserve_validation_and_mixed_group_boundaries() {
++	let dir = Directory::new();
++	let config = dir.config(3600);
++	let (mut journal, _) = Journal::open(config.clone(), 512).unwrap();
++	for bad in [0, 41, usize::MAX] {
++		assert!(journal.set_reserve_percent(bad).is_err());
++	}
++	for valid in [1, 40, 15] {
++		journal.set_reserve_percent(valid).unwrap();
++	}
++	let reserve = journal.status().reserve_bytes;
++	assert_eq!(reserve, 314573);
++	let event = json!("x".repeat(15000));
++	let group = vec![event.clone(); 64];
++	while journal.status().writable_bytes > reserve + 45000 {
++		journal.append_prefix(&group).unwrap();
++	}
++	while journal.append(&event).is_ok() {}
++	let before = journal.status();
++	assert!(before.writable_bytes >= reserve);
++	assert_eq!(before.admission_blocks, 1);
++	assert_eq!(before.priority_overflows, 0);
++	let mixed = [json!("finish"), json!("regular"), json!("deny")];
++	let priority = |v: &Value| v != "regular";
++	assert_eq!(journal.append_classified(&mixed, priority).unwrap(), 1);
++	assert!(journal.append_classified(&mixed[1..], priority).is_err());
++	assert_eq!(journal.append_classified(&mixed[2..], priority).unwrap(), 1);
++	while journal.append_classified(&group, |_| true).is_ok() {}
++	let full = journal.status();
++	assert_eq!(full.priority_overflows, 1);
++	assert_eq!(full.admission_blocks, 2);
++	assert!(full.writable_bytes < 16384);
++	assert!(journal.append(&json!("new")).is_err());
++	assert_eq!(journal.status().next_sequence, full.next_sequence);
++	drop(journal);
++	let (mut reopened, events) = Journal::open(config, 512).unwrap();
++	reopened.set_reserve_percent(15).unwrap();
++	assert!(reopened.append(&json!("new")).is_err());
++	assert_eq!(events.len() as u64, full.next_sequence - 1);
++	assert!(events.contains(&mixed[0]) && events.contains(&mixed[2]));
++	assert!(!events.contains(&mixed[1]));
++}

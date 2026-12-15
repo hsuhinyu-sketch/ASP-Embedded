@@ -31,6 +31,25 @@ fn setting(name: &str, default: usize, max: usize) -> io::Result<usize> {
 		_ => Err(io::Error::other(format!("{name} must be in 1..={max}"))),
 	}
 }
+pub(super) fn reserve_percent() -> io::Result<usize> {
+	setting("ASP_AUDIT_RESERVE_PERCENT", 15, 40)
+}
+
+// Only trusted event metadata can unlock the reserve, never a configurable policy ID.
+fn priority(event: &SecurityTimelineEvent) -> bool {
+	use super::{DecisionEffect, SecurityEventKind};
+	matches!(event.decision, Some(DecisionEffect::Deny))
+		|| matches!(event.kind, SecurityEventKind::OutputInspection)
+		|| (matches!(event.kind, SecurityEventKind::Authorization)
+			&& matches!(
+				event
+					.details
+					.get("routing")
+					.and_then(|v| v.get("stage"))
+					.and_then(|v| v.as_str()),
+				Some("dispatch" | "continuation")
+			))
+}
 impl Writer {
 	pub(super) fn start(store: SecurityEventStore) -> io::Result<Self> {
 		let limit = setting("ASP_AUDIT_BATCH", 64, 128)?;
@@ -165,7 +184,22 @@ fn run(store: SecurityEventStore, rx: Receiver<Job>, limit: usize, delay: Durati
 		events.clear();
 		acks.clear();
 	}
-	tracing::info!(committed, groups, failures, "managed audit drained");
+	if let Ok(Some(status)) = store.status().map(|s| s.capacity) {
+		tracing::info!(
+			committed,
+			groups,
+			failures,
+			reserve_bytes = status.reserve_bytes,
+			writable_bytes = status.writable_bytes,
+			admission_blocks = status.admission_blocks,
+			priority_overflows = status.priority_overflows,
+			required_denial_overflows = store
+				.inner
+				.required_denial_overflows
+				.load(Ordering::Relaxed),
+			"managed audit drained"
+		);
+	}
 }
 fn commit(
 	store: &SecurityEventStore,
@@ -185,8 +219,22 @@ fn commit(
 			.checked_add(i as u64)
 			.ok_or("audit sequence exhausted")?;
 	}
-	let result = writer.append_prefix(events);
-	store.report_capacity(&writer.status(), result.as_ref().err());
+	let result = writer.append_classified(events, priority);
+	let status = writer.status();
+	// A failed dispatch produces two distinct denials: the required-audit
+	// decision and a route outcome. Count the former separately per gate.
+	if result.is_err()
+		&& matches!(status.state, security_audit::AuditCapacityState::Exhausted)
+		&& matches!(events[0].decision, Some(super::DecisionEffect::Deny))
+		&& events[0].policy_id.as_deref() == Some("security:required-audit-unavailable")
+		&& !events[0].details.contains_key("routing")
+	{
+		store
+			.inner
+			.required_denial_overflows
+			.fetch_add(1, Ordering::Relaxed);
+	}
+	store.report_capacity(&status, result.as_ref().err());
 	let n = result.map_err(|e| format!("audit commit failed: {e}"))?;
 	for event in &events[..n] {
 		store.publish(event);
