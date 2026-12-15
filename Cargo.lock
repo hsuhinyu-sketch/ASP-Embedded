@@ -56,6 +56,7 @@ dependencies = [
  "security-integration-runtime",
  "serde_json",
  "serde_yaml",
+ "tikv-jemalloc-ctl",
  "tikv-jemallocator",
  "tokio",
  "tracing",

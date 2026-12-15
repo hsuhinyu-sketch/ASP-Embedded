@@ -1,0 +1,109 @@
+tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+└── tikv-jemallocator v0.6.1
+    ├── tikv-jemallocator feature "background_threads_runtime_support"
+    │   └── tikv-jemallocator feature "default"
+    │       ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+    │       │   ├── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "gateway-a2a"
+    │       │   │   └── ai-security-platform-app feature "gateway-full"
+    │       │   │       └── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "gateway-full" (*)
+    │       │   ├── ai-security-platform-app feature "gateway-llm"
+    │       │   │   ├── ai-security-platform-app feature "gateway-full" (*)
+    │       │   │   └── ai-security-platform-app feature "inference-routing"
+    │       │   │       └── ai-security-platform-app feature "gateway-full" (*)
+    │       │   ├── ai-security-platform-app feature "gateway-mcp"
+    │       │   │   └── ai-security-platform-app feature "gateway-full" (*)
+    │       │   ├── ai-security-platform-app feature "gateway-rag"
+    │       │   │   └── ai-security-platform-app feature "gateway-full" (*)
+    │       │   ├── ai-security-platform-app feature "inference-routing" (*)
+    │       │   ├── ai-security-platform-app feature "jemalloc"
+    │       │   │   └── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "mimalloc"
+    │       │   │   └── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "runtime-base"
+    │       │   │   └── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "security-a2a-sqlite"
+    │       │   │   └── ai-security-platform-app feature "default" (command-line)
+    │       │   ├── ai-security-platform-app feature "security-s1"
+    │       │   │   └── ai-security-platform-app feature "gateway-full" (*)
+    │       │   └── ai-security-platform-app feature "tls-aws-lc"
+    │       │       └── ai-security-platform-app feature "default" (command-line)
+    │       ├── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+    │       │   └── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+    │       │   ├── ai-security-platform-runtime feature "database"
+    │       │   │   └── ai-security-platform-runtime feature "runtime-base"
+    │       │   │       └── ai-security-platform-app feature "runtime-base" (*)
+    │       │   ├── ai-security-platform-runtime feature "gateway-a2a"
+    │       │   │   └── ai-security-platform-app feature "gateway-a2a" (*)
+    │       │   ├── ai-security-platform-runtime feature "gateway-llm"
+    │       │   │   ├── ai-security-platform-app feature "gateway-llm" (*)
+    │       │   │   └── ai-security-platform-runtime feature "inference-routing"
+    │       │   │       └── ai-security-platform-app feature "inference-routing" (*)
+    │       │   ├── ai-security-platform-runtime feature "gateway-mcp"
+    │       │   │   └── ai-security-platform-app feature "gateway-mcp" (*)
+    │       │   ├── ai-security-platform-runtime feature "gateway-rag"
+    │       │   │   └── ai-security-platform-app feature "gateway-rag" (*)
+    │       │   ├── ai-security-platform-runtime feature "inference-routing" (*)
+    │       │   ├── ai-security-platform-runtime feature "jemalloc"
+    │       │   │   └── ai-security-platform-app feature "jemalloc" (*)
+    │       │   ├── ai-security-platform-runtime feature "mimalloc"
+    │       │   │   └── ai-security-platform-app feature "mimalloc" (*)
+    │       │   ├── ai-security-platform-runtime feature "providers-aws"
+    │       │   │   └── ai-security-platform-runtime feature "runtime-base" (*)
+    │       │   ├── ai-security-platform-runtime feature "providers-azure"
+    │       │   │   └── ai-security-platform-runtime feature "runtime-base" (*)
+    │       │   ├── ai-security-platform-runtime feature "providers-gcp"
+    │       │   │   └── ai-security-platform-runtime feature "runtime-base" (*)
+    │       │   ├── ai-security-platform-runtime feature "runtime-base" (*)
+    │       │   ├── ai-security-platform-runtime feature "security-a2a-sqlite"
+    │       │   │   └── ai-security-platform-app feature "security-a2a-sqlite" (*)
+    │       │   ├── ai-security-platform-runtime feature "security-s1"
+    │       │   │   └── ai-security-platform-app feature "security-s1" (*)
+    │       │   ├── ai-security-platform-runtime feature "telemetry-otlp"
+    │       │   │   └── ai-security-platform-runtime feature "runtime-base" (*)
+    │       │   └── ai-security-platform-runtime feature "tls-aws-lc"
+    │       │       └── ai-security-platform-app feature "tls-aws-lc" (*)
+    │       └── pprof-alloc v0.4.2
+    │           ├── pprof-alloc feature "allocator-jemalloc"
+    │           │   └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+    │           ├── pprof-alloc feature "allocator-mimalloc"
+    │           │   └── ai-security-platform-runtime feature "mimalloc" (*)
+    │           ├── pprof-alloc feature "default"
+    │           │   ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+    │           │   └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+    │           └── pprof-alloc feature "frame-pointer"
+    │               └── pprof-alloc feature "default" (*)
+    ├── tikv-jemallocator feature "default" (*)
+    ├── tikv-jemallocator feature "profiling"
+    │   ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+    │   ├── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+    │   └── pprof-alloc v0.4.2 (*)
+    └── tikv-jemallocator feature "unprefixed_malloc_on_supported_platforms"
+        ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+        └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+├── tikv-jemalloc-sys feature "background_threads_runtime_support"
+│   ├── tikv-jemalloc-sys feature "default"
+│   │   └── tikv-jemalloc-ctl v0.6.1
+│   │       ├── tikv-jemalloc-ctl feature "default"
+│   │       │   ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+│   │       │   ├── jemalloc_pprof v0.8.2
+│   │       │   │   ├── jemalloc_pprof feature "default"
+│   │       │   │   │   └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+│   │       │   │   └── jemalloc_pprof feature "symbolize"
+│   │       │   │       └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
+│   │       │   └── pprof-alloc v0.4.2 (*)
+│   │       ├── tikv-jemalloc-ctl feature "stats"
+│   │       │   └── pprof-alloc v0.4.2 (*)
+│   │       └── tikv-jemalloc-ctl feature "use_std"
+│   │           ├── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app) (*)
+│   │           ├── jemalloc_pprof v0.8.2 (*)
+│   │           └── pprof-alloc v0.4.2 (*)
+│   └── tikv-jemallocator feature "background_threads_runtime_support" (*)
+├── tikv-jemalloc-sys feature "default" (*)
+├── tikv-jemalloc-sys feature "profiling"
+│   └── tikv-jemallocator feature "profiling" (*)
+├── tikv-jemalloc-sys feature "stats"
+│   └── tikv-jemalloc-ctl feature "stats" (*)
+└── tikv-jemalloc-sys feature "unprefixed_malloc_on_supported_platforms"
+    └── tikv-jemallocator feature "unprefixed_malloc_on_supported_platforms" (*)

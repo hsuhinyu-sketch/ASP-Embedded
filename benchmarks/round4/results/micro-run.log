@@ -1,0 +1,10 @@
+llm enforce 1 0 direct 3 3 0.0004
+llm enforce 1 0 asp 3 3 0.0011
+sse enforce 1 0 direct 3 3 0.0005
+sse enforce 1 0 asp 3 3 0.0018
+mcp enforce 1 0 direct 3 3 0.0005
+mcp enforce 1 0 asp 3 3 0.002
+a2a enforce 1 0 direct 3 3 0.0008
+a2a enforce 1 0 asp 3 3 0.0014
+rag enforce 1 0 direct 3 3 0.0005
+rag enforce 1 0 asp 3 3 0.001

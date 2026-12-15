@@ -1,0 +1,2 @@
+ASP_JEMALLOC {"arenas.narenas":5,"opt.narenas":4,"opt.tcache_max":8192,"opt.dirty_decay_ms":250,"opt.muzzy_decay_ms":0,"env_present":false}
+2026-12-14T14:03:46.344450Z	info	ai_security_platform_runtime::security_events::group_commit	managed audit drained	committed=150 groups=16 failures=0

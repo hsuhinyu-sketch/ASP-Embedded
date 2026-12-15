@@ -1,0 +1,3 @@
+ASP_JEMALLOC {"arenas.narenas":5,"opt.narenas":4,"opt.tcache_max":8192,"opt.dirty_decay_ms":250,"opt.muzzy_decay_ms":0,"env_present":false}
+2026-12-14T14:03:58.421771Z	error	ai_security_platform_runtime::security_events	security audit capacity insufficient for a record; unexpired evidence retained	reason=Some("audit capacity exhausted; unexpired evidence retained") next_reclaim_at_millis=Some(1797260638202)
+2026-12-14T14:03:59.783856Z	info	ai_security_platform_runtime::security_events::group_commit	managed audit drained	committed=590 groups=205 failures=1213

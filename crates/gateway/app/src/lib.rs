@@ -34,17 +34,43 @@ static GLOBAL: pprof_alloc::PprofAlloc = {
 	}
 };
 
-#[cfg(all(feature = "jemalloc", target_os = "linux", target_env = "musl"))]
-#[allow(non_upper_case_globals)]
+// Linux uses unprefixed_malloc_on_supported_platforms. jemalloc reads
+// a const char * before main, then applies MALLOC_CONF from the environment.
+#[cfg(all(feature = "jemalloc", target_os = "linux"))]
 #[unsafe(export_name = "malloc_conf")]
-pub static malloc_conf: &[u8] =
-	b"thp:never,background_thread:true,dirty_decay_ms:5000,muzzy_decay_ms:5000\0";
+pub static MALLOC_CONFIG: &u8 = {
+	#[cfg(target_env = "musl")]
+	let bytes = b"thp:never,background_thread:true,narenas:4,tcache_max:8192,dirty_decay_ms:250,muzzy_decay_ms:0\0";
+	#[cfg(not(target_env = "musl"))]
+	let bytes = b"thp:never,background_thread:true,narenas:4,tcache_max:8192,dirty_decay_ms:250,muzzy_decay_ms:0,prof:true\0";
+	&bytes[0]
+};
 
-#[cfg(all(feature = "jemalloc", target_os = "linux", not(target_env = "musl")))]
-#[allow(non_upper_case_globals)]
-#[unsafe(export_name = "malloc_conf")]
-pub static malloc_conf: &[u8] =
-	b"thp:never,background_thread:true,dirty_decay_ms:5000,muzzy_decay_ms:5000,prof:true\0";
+#[cfg(all(feature = "jemalloc", target_os = "linux"))]
+fn report_jemalloc_options() -> anyhow::Result<()> {
+	use tikv_jemalloc_ctl::{arenas, opt, raw};
+	// SAFETY: jemalloc ctl.c specifies size_t for tcache_max and ssize_t
+	// for both decay times. All names are static NUL-terminated ASCII.
+	let (cache, dirty, muzzy) = unsafe {
+		(
+			raw::read::<usize>(b"opt.tcache_max\0")?,
+			raw::read::<isize>(b"opt.dirty_decay_ms\0")?,
+			raw::read::<isize>(b"opt.muzzy_decay_ms\0")?,
+		)
+	};
+	eprintln!(
+		"ASP_JEMALLOC {}",
+		serde_json::json!({
+			"arenas.narenas": arenas::narenas::read()?,
+			"opt.narenas": opt::narenas::read()?,
+			"opt.tcache_max": cache,
+			"opt.dirty_decay_ms": dirty,
+			"opt.muzzy_decay_ms": muzzy,
+			"env_present": std::env::var_os("MALLOC_CONF").is_some(),
+		})
+	);
+	Ok(())
+}
 
 #[derive(ClapArgs, Debug, Clone)]
 pub(crate) struct ConfigArgs {
@@ -144,6 +170,10 @@ struct Cli {
 
 pub fn run() -> anyhow::Result<()> {
 	pprof_alloc::configure_with_default(DEFAULT_ALLOCATOR)?;
+	#[cfg(all(feature = "jemalloc", target_os = "linux"))]
+	if std::env::var_os("ASP_JEMALLOC_DIAGNOSTICS").as_deref() == Some(OsStr::new("1")) {
+		report_jemalloc_options()?;
+	}
 	let args = Cli::parse();
 	match args.command {
 		#[cfg(target_os = "linux")]

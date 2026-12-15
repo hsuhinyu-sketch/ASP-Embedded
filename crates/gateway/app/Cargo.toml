@@ -73,7 +73,7 @@ gateway-full = [
 	"security-s1",
 	"gateway-rag",
 ]
-jemalloc = ["dep:tikv-jemallocator", "ai-security-platform-runtime/jemalloc"]
+jemalloc = ["dep:tikv-jemalloc-ctl", "dep:tikv-jemallocator", "ai-security-platform-runtime/jemalloc"]
 mimalloc = ["dep:mimalloc", "ai-security-platform-runtime/mimalloc"]
 # TLS crypto provider passthroughs. A provider must be selected; `tls-aws-lc` is the default.
 # Builds that pass `--no-default-features` (e.g. arm64 musl, which drops jemalloc) MUST re-add one
@@ -104,6 +104,7 @@ tokio.workspace = true
 tracing.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
+tikv-jemalloc-ctl = { workspace = true, optional = true }
 tikv-jemallocator = { workspace = true, optional = true }
 
 [lints.clippy]

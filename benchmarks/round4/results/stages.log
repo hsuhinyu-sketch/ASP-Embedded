@@ -1,0 +1,26 @@
+2026-12-14T13:45:33Z Baseline and Release
+2026-12-14T13:53:47Z jemalloc startup checks
+2026-12-14T13:53:47Z Parallel workspace tests
+2026-12-14T13:53:47Z parallel 1
+2026-12-14T13:54:27Z parallel 2
+2026-12-14T13:55:03Z parallel 3
+2026-12-14T13:55:39Z parallel 4
+2026-12-14T13:56:14Z parallel 5
+2026-12-14T13:56:50Z cooldown 15s
+2026-12-14T13:57:05Z Loopback smoke, CPU and storage
+2026-12-14T13:57:49Z cooldown 15s
+2026-12-14T13:58:04Z Strong persistence
+2026-12-14T13:58:08Z cooldown 15s
+2026-12-14T13:58:23Z ABBA pressure and all protocols
+2026-12-14T14:01:42Z cooldown 15s
+2026-12-14T14:01:57Z Equal six-worker MCP allocator comparison
+2026-12-14T14:03:26Z cooldown 15s
+2026-12-14T14:03:41Z Policy, content, protected normal tool, capacity, failover and sessions
+2026-12-14T14:05:50Z cooldown 15s
+2026-12-14T14:06:05Z Standard soak
+2026-12-14T14:11:09Z cooldown 15s
+2026-12-14T14:11:24Z Extended soak
+2026-12-14T14:21:28Z cooldown 15s
+2026-12-14T14:21:43Z Relaxed tcache 300s
+2026-12-14T14:26:47Z Verification
+2026-12-14T14:26:49Z Complete
