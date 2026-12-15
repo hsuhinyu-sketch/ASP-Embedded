@@ -1,0 +1,202 @@
+   Compiling prettyplease v0.2.37
+   Compiling winnow v1.0.4
+   Compiling serde_spanned v1.1.2
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling diff v0.1.13
+   Compiling glob v0.3.4
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling prost-build v0.14.4
+   Compiling tonic-build v0.14.6
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling prost-wkt-build v0.7.2
+   Compiling tonic-prost-build v0.14.6
+   Compiling prost-wkt-types v0.7.2
+   Compiling platform-protos v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/protos)
+   Compiling macrotest v1.2.1
+   Compiling cel-derive v0.1.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/third-party/cel-fork/cel-derive)
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+   Compiling ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_app-862a584f3c8e3e9a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-1cb49651e190d905)
+
+running 5 tests
+test http::jwt::not_before_tests::past_is_valid ... ok
+test http::jwt::not_before_tests::absent_is_rejected_if_required ... ok
+test http::jwt::not_before_tests::future_beyond_leeway_is_rejected_even_when_optional ... ok
+test http::jwt::not_before_tests::absent_is_valid_by_default ... ok
+test http::jwt::not_before_tests::leeway_is_inclusive ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 243 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/deps/cel-a2e9238ec27ab0f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/cel_derive-b551fd6b271462ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_a2a-42a4a0ff435abe10)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_composition-eb728539d84b7edb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_contracts-f0676e03018980d2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_llm-67346b7ee6983d7c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_mcp-6cf94753c2a528b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_protocol_core-74c6ba4370dff009)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_rag-2331d80c8232a412)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/htpasswd_verify_fork-9586969db2ccf832)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_celx-e5f6a79d56381dbc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_core-1ae9042719802096)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_hbone-b0df213522984d3f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_pool-8cc6cf08703a81f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_protos-904ef71eafd870f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/regex_cache-80bde95dd420ea5c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_audit-4b02854213c9d008)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_capability_broker-808120da168df4fb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_engine-1019cc5fc42836ab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_integration_runtime-9263de5a6f8484ad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_integrity-5cc4cdf3b5b3dc59)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_pii-815b48cb517b1965)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_pipeline-eb2730226623abf0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_policy-ac74b0a707d42951)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_rag-c45b0c4df46274c1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_types-df72b2c3cb5327c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

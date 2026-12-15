@@ -1,0 +1,1307 @@
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+   Compiling xtask v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/xtask)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_app-cccd3d0e7abacf82)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/ai_security_platform-02677aa2063a1a01)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-agent-gateway.rs (target/debug/deps/ai_security_platform_agent-8b4b40b7062668c6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-full-gateway.rs (target/debug/deps/ai_security_platform_full-00adea44a7976694)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-llm-gateway.rs (target/debug/deps/ai_security_platform_llm-5268b9620deb90c5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-mcp-gateway.rs (target/debug/deps/ai_security_platform_mcp-a9426eedbf29d8b7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ai-llm-routing-gateway.rs (target/debug/deps/ai_security_platform_routing-f397a7cb702c3f01)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/ai_security_platform_runtime-5df56b5d50affc17)
+
+running 248 tests
+test a2a::tests::legacy_and_component_task_types_have_one_canonical_identity ... ok
+test a2a::tests::unsupported_binding_method_and_media_type_are_not_calls ... ok
+test a2a::tests::invalid_operation_cannot_be_allowed_by_broad_policy ... ok
+test config::tests::local_bind_address_rejects_invalid_or_disabled_address_families ... ok
+test a2a::tests::classification_preserves_valid_body_and_rejects_invalid_envelopes ... ok
+test execution_budget::streaming_tests::execution_identity_matches_clones_but_does_not_replace_liveness_checks ... ok
+test config::tests::startup_snapshot_does_not_expose_values_in_debug_or_config_dump ... ok
+test execution_budget::streaming_tests::cancelling_parent_stops_pending_child_and_releases_stream_lease ... ok
+test execution_budget::streaming_tests::cancelled_execution_discards_pending_mcp_authorization ... ok
+test config::tests::startup_and_local_validation_use_the_same_environment_expansion ... ok
+test config::tests::startup_changes_are_rejected_before_local_deserialization ... ok
+test execution_budget::streaming_tests::child_retries_share_one_charge_and_siblings_share_limits ... ok
+test config::tests::equivalent_startup_section_allows_local_changes ... ok
+test execution_budget::streaming_tests::pending_cancellation_notifies_registered_waker_without_repolling_source ... ok
+test execution_budget::streaming_tests::normal_frames_and_trailers_preserve_order_and_source_error_is_not_masked ... ok
+test execution_budget::streaming_tests::cancellation_before_poll_and_during_pending_never_read_again ... ok
+test execution_budget::streaming_tests::s6_budget_cancel_blocks_buffered_output_and_wakes_pending_source ... ok
+test execution_budget::streaming_tests::s6_budget_cancellation_during_source_poll_must_not_disclose ... ok
+test execution_budget::streaming_tests::s6_budget_deadline_releases_idle_source_and_lease ... ok
+test execution_budget::streaming_tests::transport_fanout_and_agent_fallback_share_attempts_without_double_charging ... ok
+test config::tests::absent_null_and_empty_startup_sections_are_equivalent ... ok
+test config::tests::local_bind_address_controls_protocol_listeners_and_requires_restart ... ok
+test http::localratelimit::ratelimit::tests::refill_caps_tokens_and_preserves_denial_after_consumption ... ok
+test execution_budget::streaming_tests::s6_budget_eof_error_and_consumer_drop_release_only_concurrency ... ok
+test infrastructure_tests::infrastructure_frontend_configuration_matches_the_compiled_outputs ... ok
+test http::localratelimit::ratelimit::tests::concurrent_admission_cannot_exceed_available_tokens ... ok
+test infrastructure_tests::infrastructure_typed_policies_cannot_bypass_build_capability_checks ... ok
+test execution_budget::streaming_tests::cancellation_during_poll_discards_data_trailers_and_eof_once ... ok
+test a2a::objects::binding_tests::task_metadata_rejects_replaced_or_removed_context_even_with_the_same_owner ... ok
+test llm::conversion::bedrock::from_messages::bedrock_usage_matches_original_golden ... ok
+test llm::conversion_contract_tests::responses_request_reexport_keeps_type_identity ... ok
+test llm::cost::service::tests::decimal_breakdown_retains_json_and_lazy_cel_fields ... ok
+test llm::cost::service::tests::provider_model_precedes_request_model_and_only_missing_entries_fall_back ... ok
+test llm::cost::service::tests::invalid_or_unreadable_sources_do_not_produce_a_replacement_snapshot ... ok
+test llm::cost::service::tests::readers_share_updates_and_preserve_cost_projection ... ok
+test llm::cost::value_tests::host_cost_schema_keeps_existing_names_and_numeric_fields ... ok
+test llm::cost::value_tests::shared_cost_values_preserve_json_and_lazy_cel ... ok
+test llm::cost::service::tests::shutdown_serializes_with_concurrent_publication_and_preserves_old_readers ... ok
+test infrastructure_tests::infrastructure_null_outputs_preserve_plain_logging_and_trace_context ... ok
+test llm::model_router::tests::concrete_order_visibility_headers_and_policy_binding_remain_host_owned ... ok
+test http::auth::oauth::transport::execution_tests::token_exchange_consumer_preserves_success_and_denied_destination ... ok
+test llm::model_router::tests::path_rewrite_preserves_query_and_bounded_body_errors_remain_explicit ... ok
+test llm::model_router::tests::virtual_errors_and_failover_keep_existing_execution_handoff ... ok
+test llm::conversion::bedrock::bedrock_contract_tests::bedrock_mapping_and_aggregation_match_original_golden ... ok
+test llm::model_router::tests::conditional_and_weighted_aliases_rewrite_bodies_and_preserve_original_model ... ok
+test llm::model_router::tests::list_visibility_authorization_aliases_and_serialization_are_compatible ... ok
+test llm::cost::value_tests::observation_values_keep_provider_identity_response_usage_and_lazy_prompt ... ok
+test llm::policy::streaming_limits::tests::memory_limits_are_per_response_under_concurrent_consumption ... ok
+test llm::policy::streaming_limits::tests::memory_limits_configuration_is_finite_and_policy_layers_cannot_relax_it ... ok
+test llm::policy::streaming_limits::tests::memory_limits_cover_terminal_response_snapshots_and_content_indices ... ok
+test llm::policy::streaming_limits::tests::memory_limits_forward_pending_wakers_and_release_on_error_or_drop ... ok
+test llm::policy::streaming_limits::tests::memory_config_normalization_preserves_ai_system_shape_and_intersects_limits ... ok
+test llm::policy::streaming_limits::tests::memory_limits_keep_lifetime_slots_and_do_not_double_charge_response_snapshots ... ok
+test llm::policy::streaming_limits::tests::memory_tiny_valid_byte_limit_rejects_without_codec_constructor_panic ... ok
+test llm::provider_contract_tests::host_auth_header_priority_and_connector_merge ... ok
+test llm::policy::streaming_limits::tests::memory_limits_stop_all_wire_families_at_argument_and_block_boundaries ... ok
+test llm::provider_contract_tests::host_bedrock_setup_then_real_sigv4_without_network ... ok
+test infrastructure_tests::infrastructure_root_configuration_matches_the_compiled_outputs ... ok
+test llm::conversion::bedrock::provider_parameter_tests::original_cache_and_metadata_contracts ... ok
+test llm::policy::streaming_limits::tests::memory_limits_preserve_chunk_bytes_trailers_and_exact_total_boundary ... ok
+test llm::provider_contract_tests::shared_provider_types_have_one_identity ... ok
+test llm::provider_contract_tests::host_azure_connector_merge ... ok
+test llm::provider_contract_tests::original_provider_a_contracts ... ok
+test llm::provider_contract_tests::original_provider_composition_contracts ... ok
+test llm::conversion_contract_tests::frozen_conversion_golden_matches_runtime_paths ... ok
+test http::jwt::not_before_tests::absent_is_valid_by_default ... ok
+test http::jwt::not_before_tests::leeway_is_inclusive ... ok
+test http::jwt::not_before_tests::past_is_valid ... ok
+test http::jwt::not_before_tests::future_beyond_leeway_is_rejected_even_when_optional ... ok
+test http::jwt::not_before_tests::absent_is_rejected_if_required ... ok
+test llm::streaming_lifecycle_tests::bedrock_partial_stream_failure_and_early_drop_release_source ... ok
+test llm::streaming_lifecycle_tests::bedrock_usage_observed_before_failure_is_settled_once ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_chat ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_messages ... ok
+test llm::streaming_lifecycle_tests::s6_explicit_accounting_then_drop_commits_exactly_once ... ok
+test llm::streaming_lifecycle_tests::bedrock_terminal_responses ... ok
+test llm::streaming_lifecycle_tests::memory_counts_expanded_gzip_bytes_in_the_real_host_path ... ok
+test llm::type_contract_tests::compatibility_reexports_have_one_type_identity ... ok
+test llm::type_contract_tests::count_response_host_parser_preserves_alias_bytes_and_error_class ... ok
+test llm::streaming_lifecycle_tests::s6_stream_clock_usage_and_accounting_follow_real_eof_error_and_drop ... ok
+test llm::bedrock_stream_contract_tests::bedrock_streams_preserve_golden_except_explicit_error_contract_changes ... ok
+test llm::streaming_lifecycle_tests::bedrock_normal_stream_accepts_unknown_extensions_and_preserves_usage ... ok
+test mcp::router::tests::raw_metadata_passthrough_requires_read_only_discovery_without_mcp_controls ... ok
+test llm::streaming_lifecycle_tests::memory_usage_survives_limits_and_drop_in_all_chat_conversions ... ok
+test mcp::security::tests::credential_expiry_discards_pending_authorization ... ok
+test llm::type_contract_tests::host_response_adapters_preserve_usage_cache_and_completion_fields ... ok
+test llm::transport_boundary_tests::s5_transport_bridges_are_lazy_backpressured_and_drop_the_source ... ok
+test mcp::security::tests::expired_capability_cannot_reach_final_transport ... ok
+test llm::type_contract_tests::pure_bridge_error_maps_to_original_host_variant ... ok
+test mcp::security::tests::each_declarations_arguments_and_approval_constraints_are_preserved ... ok
+test llm::provider_contract_tests::original_provider_b_contracts ... ok
+test mcp::security::tests::normalized_legacy_declaration_retains_wire_shape_and_shared_owner ... ok
+test mcp::security::tests::pending_authorization_is_discarded_on_configuration_invalidation ... ok
+test mcp::security::tests::security_error_response_preserves_wire_id_and_redacts_policy_details ... ok
+test mcp::security::tests::legacy_and_common_authorizers_enforce_list_permissions ... ok
+test mcp::service::tests::handles_share_one_app_without_owning_it ... ok
+test mcp::service::tests::new_host_does_not_restore_old_service_handles ... ok
+test mcp::security::tests::wire_ids_are_preserved_but_never_used_for_authorization_or_egress ... ok
+test mcp::service::tests::owner_shutdown_revokes_handles_even_with_an_active_call_reference ... ok
+test mcp::security::tests::unsupported_method_cannot_be_granted_by_a_broad_allow_policy ... ok
+test mcp::security::tests::declarations_remain_an_intersection_with_independent_modes_and_default_deny ... ok
+test mcp::session_security::reverse::tests::legacy_parent_constraint_is_rechecked_before_reverse_response ... ok
+test llm::streaming_lifecycle_tests::memory_default_blocks_are_bounded ... ok
+test mcp::session_security::reverse::tests::reverse_response_from_other_session_or_after_deadline_is_denied ... ok
+test llm::type_contract_tests::old_paths_preserve_pre_migration_wire_contracts ... ok
+test mcp::session_security::reverse::tests::sampling_negotiation_matches_compiled_model_execution ... ok
+test mcp::session_security::subscriptions::tests::legacy_constraint_is_rechecked_before_subscription_commit_and_update ... ok
+test mcp::session_security::subscriptions::tests::failed_or_abandoned_subscribe_releases_capacity ... ok
+test mcp::session_security::reverse::tests::reverse_response_is_single_use_and_bound_to_live_parent ... ok
+test mcp::session_security::subscriptions::tests::cancelled_pending_ack_cannot_activate_replacement_or_foreign_session ... ok
+test mcp::session_security::subscriptions::tests::only_active_subscription_can_disclose_updates ... ok
+test mcp::session_security::tasks::tests::admission_with_free_global_capacity_does_not_wait_for_another_session_lock ... ok
+test mcp::session_security::tasks::tests::accepted_admission_retains_task_and_capacity ... ok
+test mcp::session_security::tasks::tests::cancel_dispatch_is_single_use_even_without_execution_budget ... ok
+test mcp::session_security::tasks::tests::dropping_pending_dispatch_or_unconfirmed_response_releases_record ... ok
+test llm::policy::pii::tests::builtin_rules_leave_clean_text_unchanged ... ok
+test llm::transport_boundary_tests::s5_transport_matches_original_golden ... ok
+test mcp::session_security::tasks::tests::concurrent_duplicate_admissions_reserve_only_one_record ... ok
+test mcp::session_security::tasks::tests::expired_task_releases_its_slot_and_weak_owner_entry ... ok
+test mcp::session_security::tasks::tests::concurrent_admissions_release_only_unconfirmed_records ... ok
+test mcp::session_security::tasks::tests::duplicate_rpc_ids_are_rejected_and_reusable_after_failed_admission ... ok
+test mcp::session_security::tasks::tests::legacy_constraint_is_rechecked_for_the_original_task_business_and_arguments ... ok
+test mcp::session_security::tasks::tests::legacy_denials_apply_to_task_operations_and_transport_before_business ... ok
+test mcp::session_security::tasks::tests::task_terminal_snapshot_cannot_regress_or_cross_session ... ok
+test mcp::session_security::tasks::tests::task_dispatch_rejects_changed_arguments_or_tool_name ... ok
+test mcp::session_security::tasks::tests::unconfirmed_admission_releases_capacity_and_invalidates_outstanding_tickets ... ok
+test mcp::session_security::tests::activity_cannot_revive_idle_old_foreign_revoked_or_denied_sessions ... ok
+test mcp::session_security::tests::configuration_invalidation_drops_pending_upstream_future ... ok
+test mcp::session_security::tests::checks_and_binding_do_not_count_as_activity_but_accepted_requests_do ... ok
+test mcp::session_security::tests::idle_response_terminates_and_drops_upstream_on_timeout ... ok
+test mcp::session_security::tasks::tests::legacy_task_interaction_constraint_is_rechecked_for_the_specific_phase ... ok
+test mcp::session_security::tests::ignored_notifications_do_not_extend_idle_deadline ... ok
+test mcp::session_security::tests::session_rejects_foreign_owner_scope_expiry_and_closed_binding ... ok
+test mcp::upstream::stdio::tests::cancelled_waiters_keep_id_reserved_until_response_deadline_closes_connection ... ok
+test mcp::session_security::tests::session_checks_intersect_common_and_legacy_declarations ... ok
+test mcp::session_security::tests::notifications_do_not_lose_terminal_result_or_disclose_unrelated_progress ... ok
+test mcp::session_security::tests::only_authorized_correlated_messages_refresh_the_binding ... ok
+test mcp::upstream::stdio::tests::duplicate_id_does_not_send_or_replace_the_original_waiter ... ok
+test mcp::upstream::stdio::tests::expiry_wakes_live_waiters_even_when_transport_send_is_backpressured ... ok
+test mcp::upstream::stdio::tests::peer_error_completes_the_original_call_and_does_not_become_an_event ... ok
+test mcp::upstream::stdio::tests::queued_invalidated_request_is_not_written_to_peer ... ok
+test mcp::upstream::stdio::tests::shutdown_wakes_pending_call_with_failure ... ok
+test mcp::wire::tests::host_preserves_wire_error_ids_status_and_version_information ... ok
+test mcp::wire::tests::independent_header_codec_matches_the_pinned_sdk ... ok
+test proxy::gateway::tests::empty_per_core_set_is_not_ready ... ok
+test mcp::upstream::stdio::tests::concurrent_shutdown_does_not_admit_waiters_after_final_clear ... ok
+test mcp::session_security::reverse::tests::denied_and_invalid_requests_do_not_claim_task_ids ... ok
+test proxy::gateway::tests::fatal_accept_blocks_single_listener_readiness ... ok
+test proxy::gateway::tests::affinity_failure_blocks_readiness_until_bind_removal ... ok
+test proxy::gateway::tests::single_listener_removal_releases_port ... ok
+test mcp::session_security::reverse::tests::concurrent_reverse_admission_reserves_only_available_pending_slots ... ok
+test proxy::gateway::tests::fatal_accept_blocks_per_core_listener_readiness ... ok
+test proxy::gateway::tests::per_core_removal_joins_all_threads_and_releases_port ... ok
+test proxy::gateway::tests::per_core_graceful_shutdown_finishes_with_open_connection ... ok
+test proxy::gateway::tests::socket_creation_failure_blocks_host_startup_until_removed ... ok
+test proxy::httpproxy::egress_mapping_tests::tunnel_debug_redacts_proxy_credentials ... ok
+test mcp::upstream::stdio::tests::response_capacity_counts_cancelled_requests_and_never_dispatches_overflow ... ok
+test proxy::gateway::tests::host_registers_initial_listeners_before_readiness_and_removes_them ... ok
+test proxy::httpproxy::execution_tests::network_selection_cannot_represent_protocol_or_admin_execution ... ok
+test llm::streaming_contract_tests::runtime_streaming_matches_frozen_golden ... ok
+test proxy::httpproxy::execution_tests::bound_port_and_previous_host_path_agree_on_allowed_and_foreign_targets ... ok
+test proxy::llm_request::tests::route_controls_enforce_the_same_contract_in_all_common_modes ... ok
+test proxy::httpproxy::execution_tests::dropping_bound_execution_does_not_replay_an_uncertain_request ... ok
+test proxy::llm_request::tests::vehicle_and_legacy_controls_cannot_silently_tunnel_uninspectable_requests ... ok
+test proxy::model_execution::tests::model_response_is_single_bounded_text_choice_without_tool_execution ... ok
+test proxy::model_execution::tests::final_request_validation_rejects_model_token_tool_and_stream_mutation ... ok
+test proxy::routing_security::dispatch::tests::abandoned_attempt_drops_transport_and_never_replays ... ok
+test proxy::routing_security::dispatch::tests::dispatch_consumes_only_its_bound_target ... ok
+test proxy::routing_security::dispatch::tests::final_poll_checks_every_inherited_lease ... ok
+test proxy::routing_security::tests::adapted_buffer_cannot_disclose_after_configuration_invalidation ... ok
+test proxy::routing_security::dispatch::tests::recheck_retains_the_original_generation_and_attempt ... ok
+test proxy::httpproxy::execution_tests::webhook_consumer_uses_bound_port_for_success_and_egress_denial ... ok
+test proxy::routing_security::tests::denied_or_dropped_pending_reauthorization_releases_upstream_without_polling ... ok
+test proxy::routing_security::tests::idle_model_stream_rechecks_and_drops_upstream_on_invalidation ... ok
+test proxy::routing_security::tests::bound_dependency_candidate_allow_cannot_bypass_required_audit_failure ... ok
+test proxy::routing_security::tests::invalidation_while_polling_source_cannot_disclose_the_returned_frame ... ok
+test proxy::routing_security::tests::candidate_filtering_is_silent_and_final_denial_names_the_evaluated_action ... ok
+test proxy::routing_security::tests::inherited_revocation_wakes_idle_raw_and_adapted_streams ... ok
+test proxy::routing_security::tests::bound_dependency_rechecks_final_target_and_preserves_revocation_context ... ok
+test proxy::routing_security::tests::pending_reauthorization_withholds_frames_and_rechecks_revocation_before_release ... ok
+test proxy::routing_security::tests::response_guard_preserves_trailers_and_consumer_drop_releases_source ... ok
+test proxy::routing_security::tests::s6_config_revocation_blocks_already_approved_guard_flush_queue ... ok
+test proxy::routing_security::tests::s6_config_revocation_discards_guard_window_and_cancels_pending_evaluation ... ok
+test rag::service::tests::buffered_response_is_revoked_before_first_poll_and_stays_terminal ... ok
+test rag::service::tests::credential_expiry_wakes_idle_body_and_blocks_buffered_output ... ok
+test proxy::routing_security::tests::revoked_rag_context_blocks_already_buffered_model_output ... ok
+test rag::service::tests::idle_source_wakes_on_revocation_and_normal_frames_are_unchanged ... ok
+test rag::service::tests::publication_replaces_all_routes_and_invalidates_only_the_previous_generation ... ok
+test proxy::routing_security::tests::post_frame_async_commit_withholds_data_and_handles_denial_invalidation_and_drop ... ok
+test rag::service::tests::revocation_inside_source_poll_cannot_release_the_returned_frame ... ok
+test resource_manager::tests::http_refresh_finishing_after_retirement_does_not_restore_cache ... ok
+test resource_manager::tests::http_resource_diagnostics_exclude_credentials_but_identity_keeps_query ... ok
+test llm::streaming_lifecycle_tests::memory_default_tool_arguments_are_bounded ... ok
+test proxy::httpproxy::egress_mapping_tests::debug_logging_omits_credentials_without_changing_forwarded_request ... ok
+test resource_manager::tests::http_scheduler_refreshes_while_manager_is_owned ... ok
+test resource_manager::tests::last_owner_drop_releases_scheduler_and_idle_file_watch ... ok
+test proxy::httpproxy::egress_mapping_tests::security_blocked_connect_returns_generic_forbidden_before_dial ... ok
+test proxy::httpproxy::egress_mapping_tests::security_blocked_mirror_returns_generic_forbidden_before_dial ... ok
+test proxy::httpproxy::egress_mapping_tests::unsupported_egress_adapter_returns_generic_forbidden_before_dial ... ok
+test runtime::services::tests::host_drop_stops_management_while_request_readers_survive ... ok
+test runtime::services::tests::embedding_gateway_preserves_constructor_and_separates_owners ... ok
+test security::tests::binding_digest_remains_compatible_and_changes_with_mutated_configuration ... ok
+test security::tests::invalid_composition_cannot_produce_a_binding_fingerprint ... ok
+test runtime::services::tests::shared_context_and_policy_client_do_not_retain_the_legacy_assembly ... ok
+test mcp::session_security::reverse::tests::rejected_capacity_and_negotiation_do_not_consume_task_interaction_ids ... ok
+test security_events::tests::legacy_recovery_still_rejects_non_monotonic_event_sequences ... ok
+test security_events::tests::managed_audit_keeps_bounded_test_projection_and_subscription ... ok
+test security_events::tests::memory_only_audit_does_not_request_replacement_workers ... ok
+test security_events::tests::oversized_events_are_rejected_before_sequence_or_persistence_changes ... ok
+test security_events::tests::drain_persists_outstanding_records_and_closes_admission ... ok
+test security_events::tests::required_failure_stays_closed_and_does_not_publish_a_success ... ok
+test security_flow::retrieval_tests::version_summary_is_order_independent_and_distinguishes_missing_provenance ... ok
+test security_events::tests::required_events_survive_concurrent_writes_and_reopen_beyond_projection_capacity ... ok
+test mcp::session_security::reverse::tests::duplicates_remain_single_use_and_the_task_lifetime_limit_is_preserved ... ok
+test resource_manager::tests::retired_task_cannot_remove_a_new_watch_for_the_same_path ... ok
+test state_manager::tests::initial_watch_registration_failure_is_counted_and_returned ... ok
+test state_manager::tests::invalid_initial_configuration_fails_without_publishing_a_watcher ... ok
+test state_manager::tests::static_configuration_counts_startup_without_a_file_watch ... ok
+test llm::streaming_lifecycle_tests::memory_default_decompressed_stream_bytes_are_bounded ... ok
+test store::discovery::tests::rejected_candidate_preserves_workloads_endpoints_and_notifications ... ok
+test telemetry::log_store::database::tests::infrastructure_sqlite_records_and_payload_survive_reopen ... ok
+test types::local::profile_tests::ai_system_protocol_routes_are_attached_to_the_actual_listener_keys ... ok
+test types::local::profile_tests::infrastructure_hot_configuration_rejects_uncompiled_outputs ... ok
+test types::local::profile_tests::legacy_named_and_grouped_providers_keep_backend_keys_and_security_model_identity ... ok
+test types::local::profile_tests::null_protocol_settings_preserve_ordinary_llm_configuration ... ok
+test types::local::profile_tests::provider_auth_and_guardrails_have_matching_compile_time_availability ... ok
+test resource_manager::tests::concurrent_fetches_keep_one_registered_watch ... ok
+test types::local::security_config::tests::fallback_providers_and_model_router_policies_cannot_escape_validation ... ok
+test types::local::security_config::tests::inheritance_keeps_parent_tls_and_destination_requirements ... ok
+test types::local::security_config::tests::legacy_constraints_use_the_same_prepublication_configuration_owner ... ok
+test types::local::security_config::tests::security_like_keys_in_business_json_are_not_policy_declarations ... ok
+test types::local::security_config::tests::shared_declarations_are_visited_once_without_merging_distinct_runtime_owners ... ok
+test util::watch_tests::dropping_idle_watch_stops_forwarder_without_another_file_event ... ok
+test types::local::security_config::tests::every_policy_location_enforces_the_global_dependency_limit ... ok
+test llm::policy::pii::tests::multiple_builtin_rules_apply_to_the_previously_masked_text ... ok
+test llm::policy::pii::tests::builtin_rejection_and_masking_preserve_unicode_offsets_and_overlapping_matches ... ok
+test resource_manager::tests::atomic_replacements_preserve_task_and_only_notify_changed_bytes ... ok
+test state_manager::tests::stopping_host_waits_for_reload_task_before_returning ... ok
+test state_manager::tests::atomic_replace_can_be_followed_by_another_in_place_change ... ok
+test llm::cost::service::tests::file_watcher_updates_readers_and_is_aborted_on_host_drop ... ok
+test resource_manager::tests::pruning_retrying_dependency_stops_task_and_prevents_resurrection ... ok
+test state_manager::tests::dropping_host_stops_retry_and_releases_the_watcher_task ... ok
+test state_manager::tests::failed_rewatch_recovers_and_reads_changes_from_the_gap ... ok
+test mcp::session_security::tests::periodic_authorization_keeps_polling_storage_owner_and_withholds_denied_result ... ok
+test security_events::tests::capacity_denial_can_recover_after_retention_without_sequence_gaps ... ok
+test resource_manager::tests::missing_parent_keeps_one_task_and_recovers_gap_contents ... ok
+test resource_manager::tests::stalled_http_body_times_out_and_allows_other_refreshes ... ok
+test resource_manager::tests::failed_http_refresh_retries_and_preserves_last_good_bytes ... ok
+
+test result: ok. 248 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.11s
+
+     Running tests/mcp_edge_security.rs (target/debug/deps/mcp_edge_security-409b99ce36a68dba)
+
+running 3 tests
+test capability_binding_rejects_foreign_tenant_request_and_arguments ... ok
+test high_risk_mcp_tool_without_trusted_approval_cannot_issue_a_grant ... ok
+test concurrent_capability_consumption_admits_exactly_one_operation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/cel-a2e9238ec27ab0f7)
+
+running 98 tests
+test common::types::bool::tests::test_into_inner ... ok
+test common::types::bool::tests::test_from ... ok
+test common::types::bool::tests::test_type ... ok
+test common::types::tests::parameterized_type ... ok
+test duration::tests::test_format_duration ... ok
+test duration::tests::test_durations ... ok
+test functions::tests::test_bytes ... ok
+test functions::tests::test_ends_with ... ok
+test functions::tests::test_has ... ok
+test functions::tests::test_map_with_variable ... ok
+test functions::tests::test_int ... ok
+test functions::tests::test_double ... ok
+test functions::tests::test_chrono_string ... ok
+test functions::tests::test_matches_err ... ok
+test functions::tests::test_filter ... ok
+test functions::tests::no_bool_coercion ... ok
+test json::tests::test_cel_value_to_json ... ok
+test functions::tests::test_starts_with ... ok
+test functions::tests::test_timestamp_variable ... ok
+test objects::tests::dynamic::test_dynamic_fn ... ok
+test functions::tests::test_matches ... ok
+test functions::tests::test_uint ... ok
+test objects::tests::opaque::test_json ... ok
+test objects::tests::opaque::test_opaque_fn ... ok
+test objects::tests::list_access_uint ... ok
+test objects::tests::opaque::test_value_holder_dbg ... ok
+test objects::tests::out_of_bound_list_access ... ok
+test functions::tests::test_contains ... ok
+test objects::tests::opaque::opaque_eq ... ok
+test functions::tests::test_string ... ok
+test objects::tests::out_of_bound_list_access_negative ... ok
+test functions::tests::test_exists_one ... ok
+test objects::tests::invalid_uint_math ... ok
+test functions::tests::test_all ... ok
+test objects::tests::test_and_ignores_err_when_short_circuiting ... ok
+test objects::tests::test_index_missing_map_key ... ok
+test objects::tests::test_indexed_map_access ... ok
+test objects::tests::invalid_int_math ... ok
+test objects::tests::test_invalid_add ... ok
+test objects::tests::test_function_identifier ... ok
+test objects::tests::test_invalid_div ... ok
+test objects::tests::test_invalid_compare ... ok
+test objects::tests::test_invalid_rem ... ok
+test objects::tests::test_float_compare ... ok
+test objects::tests::test_invalid_sub ... ok
+test parser::parse::tests::double_quotes_interprets_escapes ... ok
+test parser::parse::tests::parses_bytes ... ok
+test parser::parse::tests::raw_string_does_not_interpret_escapes ... ok
+test parser::parse::tests::single_quotes_interprets_escapes ... ok
+test objects::tests::test_heterogeneous_compare ... ok
+test functions::tests::test_exists ... ok
+test objects::tests::test_numeric_map_access ... ok
+test functions::tests::test_max ... ok
+test ser::tests::test_bool_true ... ok
+test ser::tests::test_bool_false ... ok
+test functions::tests::test_size ... ok
+test objects::tests::test_or_ignores_err_when_short_circuiting ... ok
+test parser::parser::tests::test_comments ... ok
+test ser::tests::test_byte_ones ... ok
+test ser::tests::test_f64_zero ... ok
+test ser::tests::test_maps ... ok
+test ser::tests::test_i64_zero ... ok
+test objects::tests::test_size_fn_var ... ok
+test functions::tests::test_min ... ok
+test ser::tests::test_time_json ... ok
+test ser::tests::test_string_non_empty ... ok
+test objects::tests::test_short_circuit_and ... ok
+test ser::tests::test_newtype ... ok
+test ser::tests::test_string_empty ... ok
+test ser::tests::test_u64_zero ... ok
+test ser::tests::test_tuples ... ok
+test ser::tests::test_time_types ... ok
+test ser::tests::test_options ... ok
+test ser::tests::test_utf8_character_as_bytes ... ok
+test optimize::test::test_optimize_function ... ok
+test ser::tests::test_json_data_conversion ... ok
+test ser::tests::test_unit ... ok
+test ser::tests::test_structs ... ok
+test test::dynamic_value_end_to_end ... ok
+test tests::from_str ... ok
+test parser::parser::tests::test_bad_input ... ok
+test test::dynamic_value_header ... ok
+test tests::parse ... ok
+test test::invalid_functions ... ok
+test test::opaque ... ok
+test tests::references ... ok
+test test::dynamic_value_complex ... ok
+test tests::test_execution_errors ... ok
+test functions::tests::test_duration ... ok
+test test::dynamic_ops ... ok
+test functions::tests::test_map ... ok
+test tests::variables ... ok
+test tests::type_values ... ok
+test functions::tests::test_timestamp ... ok
+test objects::tests::opaque::test_optional ... ok
+test parser::parser::tests::test ... ok
+test parser::parser::tests::recursion_limits ... ok
+test test::deep_arithmetic_chain ... ok
+
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/deps/cel_derive-7dc685b2e14b47b7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/expand.rs (target/debug/deps/expand-74ff50d27299279c)
+
+running 1 test
+test expand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_a2a-42a4a0ff435abe10)
+
+running 3 tests
+test tests::discovery_interfaces_keep_paths_and_queries_when_rewritten ... ok
+test tests::protected_card_clips_unsupported_capabilities_and_rewrites_origin ... ok
+test tests::request_envelope_retains_strict_validation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protected_objects.rs (target/debug/deps/protected_objects-04c1098266d925b6)
+
+running 7 tests
+test correlation_error_sanitization_and_uncommitted_push_never_create_a_task ... ok
+test cleanup_ack_is_not_a_business_grant_and_only_terminal_bound_results_confirm ... ok
+test replies_validate_before_commit_project_only_after_read_and_propagate_storage_failure ... ok
+test downloads_and_push_preserve_strict_source_binding_without_exposing_transport ... ok
+test recovery_filters_again_and_never_serializes_global_sequence_or_reopens_task ... ok
+test stream_updates_bind_task_context_and_distinguish_terminal_states ... ok
+test requests_preserve_method_limits_and_reject_bare_context_references_and_remote_inputs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_composition-eb728539d84b7edb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_contracts-f0676e03018980d2)
+
+running 9 tests
+test tests::diagnostics_track_the_issued_generation_without_changing_lease_authority ... ok
+test tests::fresh_leases_and_clones_share_revocation ... ok
+test tests::later_generations_never_revalidate_old_leases ... ok
+test tests::invalidation_before_wait_is_not_lost ... ok
+test tests::concurrent_consumers_all_observe_invalidation ... ok
+test tests::dropping_owner_keeps_lease_current_without_spurious_notification ... ok
+test tests::cancelled_wait_can_observe_a_later_invalidation ... ok
+test tests::cloned_leases_have_independent_notification_cursors ... ok
+test tests::unrelated_revisions_do_not_share_notifications_or_authority ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_llm-67346b7ee6983d7c)
+
+running 44 tests
+test catalog::tests::exact_accounting_keeps_fractional_costs_below_rate_precision ... ok
+test catalog::tests::absent_unpriced_and_exact_zero_remain_distinct ... ok
+test catalog::tests::cache_conventions_price_reads_once_with_or_without_dedicated_rate ... ok
+test catalog::tests::later_sources_replace_whole_models_and_listing_is_sorted ... ok
+test catalog::tests::usage_saturates_inconsistent_subset_counts_and_large_context_totals ... ok
+test catalog::tests::tier_threshold_is_strict_and_cache_repricing_does_not_reselect_it ... ok
+test content::request::tests::opaque_multimodal_and_remote_state_cannot_silently_skip_inspection ... ok
+test catalog::tests::modality_subsets_are_not_double_billed_and_fall_back_to_text_rates ... ok
+test content::request::tests::anthropic_system_and_nested_tools_and_responses_input_are_projected ... ok
+test catalog::tests::validates_money_and_strict_tiers_without_changing_wire_names ... ok
+test content::tests::encoded_json_arguments_are_inspected_as_decoded_content ... ok
+test content::request::tests::complete_history_and_tool_arguments_keep_their_addresses_and_json_shape ... ok
+test content::request::tests::unknown_roles_and_tool_identifiers_remain_read_only_data ... ok
+test content::request::tests::business_data_cannot_gain_control_exemption_by_reusing_field_names ... ok
+test content::tests::invalid_later_edit_cannot_publish_an_earlier_text_mask ... ok
+test content::tests::masking_cannot_corrupt_json_or_rewrite_function_identity ... ok
+test catalog::tests::catalog_schema_preserves_camel_case_and_string_money ... ok
+test provider::tests::content_controls_require_a_supported_text_adapter ... ok
+test content::tests::multiple_choices_and_refusals_are_all_inspected_and_preserved ... ok
+test content::tests::unsupported_output_families_and_malformed_tools_fail_closed ... ok
+test provider::tests::provider_model_names_cannot_change_path_or_query ... ok
+test routing::tests::conditional_selection_is_lazy_and_never_initializes_randomness ... ok
+test content::tests::text_and_function_arguments_share_inspection_and_rewrite_actual_fields ... ok
+test routing::tests::failover_is_a_host_handoff_and_empty_conditions_are_errors ... ok
+test content::request::tests::protocol_controls_do_not_become_detector_input_across_request_formats ... ok
+test routing::tests::identifiers_reject_other_snapshots_and_cloned_tables ... ok
+test routing::tests::invalid_weights_fail_without_fallback_or_conditional_evaluation ... ok
+test routing::tests::listing_filters_public_concrete_models_and_preserves_public_aliases ... ok
+test routing::tests::ordered_concrete_selection_short_circuits_host_predicates ... ok
+test routing::tests::patterns_and_configuration_order_preserve_existing_rules ... ok
+test routing::tests::prepared_weights_are_owned_by_their_configuration_snapshot ... ok
+test content::request::tests::structural_or_invalid_json_edits_are_atomic_and_rejected ... ok
+test routing::tests::weighted_draws_and_rng_advancement_match_existing_slice_algorithm ... ok
+test tests::ancillary_evaluation_does_not_replace_the_main_text_overlap ... ok
+test tests::s6_guard_evaluation_is_backpressured_and_drop_cancels_inline_future ... ok
+test tests::s6_guard_policy_failure_modes_and_logger_release_are_explicit ... ok
+test tests::truncated_event_is_not_disclosed_as_valid_output ... ok
+test tests::ancillary_content_is_checked_without_splitting_main_text_patterns ... ok
+test tests::cross_window_block_discards_pending_frames_and_releases_upstream ... ok
+test tests::initial_tool_inputs_and_partial_arguments_are_inspected ... ok
+test tests::known_content_formats_keep_metadata_out_of_adjacent_text ... ok
+test tests::unsupported_stream_content_is_blocked_before_disclosure_and_drops_upstream ... ok
+test content::request::tests::fragment_budget_counts_inspected_content_and_still_rejects_overflow ... ok
+test tests::existing_successful_conversion_frames_remain_valid_guarded_output ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/bedrock_aggregation.rs (target/debug/deps/bedrock_aggregation-622c3df60c912871)
+
+running 2 tests
+test anthropic_aggregate_preserves_original_order_signatures_tools_and_cache ... ok
+test complete_buffered_adapter_matches_original_golden_including_incomplete_output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bedrock_contracts.rs (target/debug/deps/bedrock_contracts-0038bb93d60e2818)
+
+running 2 tests
+test usage_preserves_missing_zero_cache_and_large_counts ... ok
+test decoded_values_preserve_original_fields_and_unknown_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bedrock_requests.rs (target/debug/deps/bedrock_requests-acf6c1c467157f09)
+
+running 3 tests
+test count_tokens_wraps_anthropic_payload_without_model_or_generation_side_effects ... ok
+test completions_preserve_guardrails_metadata_cache_and_request_local_tool_aliases ... ok
+test messages_beta_is_explicit_and_responses_use_the_same_converse_tool_contract ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bedrock_streaming.rs (target/debug/deps/bedrock_streaming-9e4a95fe552be848)
+
+running 4 tests
+test responses_state_keeps_tool_indices_arguments_and_terminal_usage_isolated ... ok
+test messages_state_matches_original_golden_without_host_or_ambient_identity ... ok
+test decoded_state_matches_original_stream_events_and_statistics ... ok
+test concurrent_streams_do_not_share_tool_blocks ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bedrock_tools.rs (target/debug/deps/bedrock_tools-88654a33b5370b80)
+
+running 2 tests
+test concurrent_requests_reverse_only_their_own_aliases_and_drop_clears_ownership ... ok
+test tool_names_match_original_hash_collision_and_restore_golden ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conversion_contracts.rs (target/debug/deps/conversion_contracts-363b607f08fde168)
+
+running 17 tests
+test data_urls ... ok
+test bedrock_rerank_responses ... ok
+test google_error_classification ... ok
+test system_and_developer_text ... ok
+test bedrock_embedding_requests ... ok
+test vertex_rerank_requests ... ok
+test bedrock_embedding_responses ... ok
+test vertex_embedding_requests ... ok
+test responses_raw_passthrough ... ok
+test vertex_embedding_responses ... ok
+test chat_response_to_messages ... ok
+test bedrock_rerank_requests ... ok
+test openai_compatible ... ok
+test chat_to_messages ... ok
+test messages_to_chat ... ok
+test vertex_rerank_responses ... ok
+test conversion_golden_groups_are_complete_and_frozen ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/execution.rs (target/debug/deps/execution-04bab015c35d48f7)
+
+running 6 tests
+test buffered_streaming_and_error_choices_preserve_custom_and_cloud_asymmetries ... ok
+test cloud_descriptions_preserve_native_preferences_and_cache_accounting ... ok
+test model_paths_round_trip_escaped_ids_and_leave_unrelated_routes_unchanged ... ok
+test unsupported_request_never_converts_and_conversion_failure_is_not_retried ... ok
+test endpoint_projection_preserves_provider_base_paths_overrides_and_queries ... ok
+test provider_conversion_and_vertex_versioning_follow_the_existing_wire_contract ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openai_response_state.rs (target/debug/deps/openai_response_state-6bac3a28e31e9dd7)
+
+running 4 tests
+test finishing_is_idempotent_and_concurrent_states_do_not_share_arguments ... ok
+test error_envelopes_preserve_fallbacks_status_and_structured_provider_errors ... ok
+test buffered_formats_preserve_tools_cache_usage_and_terminal_reason ... ok
+test complete_responses_state_matches_original_golden_with_ordered_observations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/provider_contracts.rs (target/debug/deps/provider_contracts-19ecbe77b003c522)
+
+running 14 tests
+test azure_resource_alias_and_errors ... ok
+test copilot_paths ... ok
+test gemini_paths ... ok
+test provider_composition_uses_frozen_supported_format_inputs ... ok
+test openai_paths ... ok
+test anthropic_paths ... ok
+test bedrock_metadata ... ok
+test azure_endpoints ... ok
+test custom_preferences_and_first_path ... ok
+test bedrock_cache_models ... ok
+test vertex_message_body ... ok
+test vertex_paths ... ok
+test vertex_count_body ... ok
+test bedrock_paths ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/response_stream_contracts.rs (target/debug/deps/response_stream_contracts-c3803d8c53cf8174)
+
+running 2 tests
+test response_builder_matches_original_created_and_terminal_objects ... ok
+test responses_terminal_state_matches_original_event_order_and_usage ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/streaming_contracts.rs (target/debug/deps/streaming_contracts-aa355b14434b72f1)
+
+running 3 tests
+test messages_to_completions_original_event_and_statistics_contract ... ok
+test concurrent_stream_states_keep_their_own_tools_and_metadata ... ok
+test completions_to_messages_original_event_and_statistics_contract ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wire_contracts.rs (target/debug/deps/wire_contracts-5544bf524ea90e93)
+
+running 12 tests
+test typed_bridge_error_retains_json_category_and_display ... ok
+test golden_inventory_is_exhaustive ... ok
+test embeddings ... ok
+test normalized_response ... ok
+test rerank ... ok
+test cache_convention ... ok
+test messages ... ok
+test vertex ... ok
+test token_counting ... ok
+test chat_completions ... ok
+test bedrock ... ok
+test responses ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_mcp-6cf94753c2a528b6)
+
+running 68 tests
+test discovery::tests::empty_success_sets_keep_existing_fallback_responses ... ok
+test discovery::tests::multiplex_initialize_negotiates_version_and_keeps_instruction_order ... ok
+test discovery::tests::multiplex_discovery_intersects_all_versions_without_synthesizing_support ... ok
+test discovery::tests::single_initialize_preserves_the_upstream_result ... ok
+test discovery::tests::single_discovery_only_clamps_versions_and_leaves_cache_policy_to_host ... ok
+test execution::tests::all_lists_preserve_method_and_rpc_id_and_run_response_protection ... ok
+test execution::tests::discovery_and_controls_use_fanout_and_preserve_host_errors ... ok
+test execution::tests::merged_terminal_message_keeps_the_client_request_id ... ok
+test execution::tests::host_errors_are_not_converted_into_success ... ok
+test capabilities::tests::protected_projection_preserves_only_admitted_base_capabilities ... ok
+test execution::tests::routing_errors_do_not_reach_the_host ... ok
+test execution::tests::unsupported_methods_do_not_call_the_host_or_mutate_routing ... ok
+test execution::tests::runs_the_host_finish_hook_after_merge ... ok
+test merge::tests::every_list_uses_the_same_admit_then_project_order ... ok
+test execution::tests::task_dispatch_uses_owner_bound_host_operation_and_never_routes_id_as_target ... ok
+test merge::tests::fail_closed_surfaces_the_upstream_error_and_stops ... ok
+test merge::tests::fail_open_skips_failed_or_ended_streams_and_still_merges ... ok
+test execution::tests::dispatches_initialize_list_and_tool_call_to_complete_host_operations ... ok
+test merge::tests::lifecycle_results_keep_protocol_shapes ... ok
+test execution::tests::every_object_propagates_host_denial_without_fallback_or_second_attempt ... ok
+test merge::tests::list_merge_admits_original_objects_before_projection_and_preserves_order ... ok
+test execution::tests::subscription_batch_projects_all_uris_and_rejects_mixed_targets_before_host ... ok
+test merge::tests::merge_stream_emits_notifications_then_one_terminal_in_upstream_order ... ok
+test openapi::tests::response_conversion_preserves_error_and_structured_content_semantics ... ok
+test reverse::tests::roots_validate_before_filtering_and_strip_untrusted_task_display_names ... ok
+test protocol::tests::initialization_only_accepts_explicit_legacy_versions ... ok
+test protocol::tests::malformed_metadata_and_unknown_versions_do_not_select_legacy_semantics ... ok
+test protocol::tests::duplicate_headers_are_rejected_even_when_values_agree ... ok
+test protocol::tests::session_endpoint_version_check_and_initialization_metadata_cannot_conflict ... ok
+test reverse::tests::sampling_response_only_allows_bounded_text_from_host_selected_models ... ok
+test reverse::tests::schema_rejects_nested_data_unbounded_fields_and_invalid_constraints ... ok
+test routing::tests::default_target_keeps_original_names_and_uris ... ok
+test protocol::tests::named_methods_validate_the_actual_name_or_uri ... ok
+test protocol::tests::modern_requires_matching_version_sources_and_routing_headers ... ok
+test routing::tests::invalid_subscription_batches_do_not_modify_the_input_or_select_another_target ... ok
+test reverse::tests::form_contract_restricts_fields_schema_size_and_response_values ... ok
+test routing::tests::multiplexed_names_and_uris_round_trip_without_losing_suffixes ... ok
+test openapi::tests::local_discovery_and_invalid_tool_never_produce_an_http_call ... ok
+test protocol::tests::header_encoding_round_trips_names_and_rejects_invalid_sentinels ... ok
+test routing::tests::completions_route_the_reference_without_modifying_argument_context ... ok
+test routing::tests::legacy_handshake_scopes_tool_and_prompt_without_widening_other_messages ... ok
+test routing::tests::subscription_batch_maps_one_target_and_preserves_order_and_duplicates ... ok
+test routing::tests::resource_updates_project_only_the_uri_and_preserve_metadata ... ok
+test routing::tests::subscription_ack_replaces_only_the_correlation_id ... ok
+test routing::tests::lifecycle_methods_and_failed_routes_do_not_get_rewritten ... ok
+test sampling::tests::executor_result_mapping_preserves_metadata_and_propagates_denial ... ok
+test streamable_http::tests::get_requires_an_sse_content_type_even_for_accepted_status ... ok
+test streamable_http::tests::post_status_precedence_and_content_type_compatibility_are_preserved ... ok
+test streamable_http::tests::session_header_projection_preserves_existing_invalid_utf8_handling ... ok
+test execution::tests::object_dispatch_projects_once_and_preserves_other_parameters ... ok
+test streamable_http::tests::json_null_and_empty_sse_events_have_distinct_existing_semantics ... ok
+test tests::discovery_requires_the_selected_server_policy ... ok
+test streamable_http::tests::post_encoding_preserves_typed_payload_and_leaves_trusted_context_to_caller ... ok
+test sampling::tests::sampling_rejects_unbounded_context_and_unsupported_execution_fields ... ok
+test sampling::tests::limits_count_utf8_bytes_and_preserve_optional_system_and_stops ... ok
+test transport::tests::endpoint_projection_preserves_origin_and_query_rules_without_panicking_on_bad_uri ... ok
+test tests::object_and_list_resources_use_the_actual_server ... ok
+test transport::tests::connection_error_without_id_cannot_complete_an_unrelated_request ... ok
+test transport::tests::duplicate_id_does_not_replace_waiter_and_connections_are_isolated ... ok
+test routing::tests::object_requests_route_in_place_without_changing_arguments_or_metadata ... ok
+test transport::tests::events_do_not_consume_reply_and_shutdown_releases_waiters ... ok
+test wire::tests::reverse_decoder_rejects_invalid_id_role_and_params ... ok
+test transport::tests::success_and_error_responses_complete_only_their_own_waiter ... ok
+test wire::tests::legacy_result_projection_drops_modern_cache_and_result_fields ... ok
+test wire::tests::reverse_decoding_preserves_security_relevant_params_without_sdk_field_loss ... ok
+test transport::tests::unresponsive_connection_has_a_fixed_correlation_capacity ... ok
+test openapi::tests::schema_dispatch_and_parameter_encoding_do_not_require_host_runtime ... ok
+test merge::tests::a_hanging_stream_keeps_the_merge_pending ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_protocol_core-74c6ba4370dff009)
+
+running 1 test
+test tests::shared_revision_invalidates_all_consumers_and_keeps_new_lease_alive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gateway_rag-2331d80c8232a412)
+
+running 6 tests
+test http::tests::caller_ids_cannot_collide_and_returned_id_matches_service ... ok
+test http::tests::trusted_context_survives_but_missing_identity_never_reaches_service ... ok
+test qdrant::tests::cancellation_during_later_embedding_sends_no_partial_request ... ok
+test qdrant::tests::preparation_failures_never_send_partial_points_and_http_failure_is_not_retried ... ok
+test http::tests::document_transport_budget_does_not_expand_query_body_limit ... ok
+test qdrant::tests::pointwise_encoding_preserves_wire_bytes_metadata_and_proofs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/awaited_authorization.rs (target/debug/deps/awaited_authorization-d3771d2eb919a1fc)
+
+running 3 tests
+test missing_tenant_and_invalid_query_budget_never_reach_remote_policy_or_backend ... ok
+test query_waits_at_retrieval_and_context_boundaries_and_denial_stops_the_chain ... ok
+test import_preflight_and_ingestion_await_before_backend_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chunking.rs (target/debug/deps/chunking-c51a8a80253b5b65)
+
+running 1 test
+test utf8_windows_preserve_legacy_content_ids_and_security_metadata ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (target/debug/deps/htpasswd_verify_fork-9586969db2ccf832)
+
+running 12 tests
+test tests::malformed_apr1_verify_returns_error ... ok
+test tests::sha1_verify_htpasswd ... ok
+test tests::user_not_found ... ok
+test tests::unix_crypt_verify_htpasswd ... ok
+test tests::apr1 ... ok
+test tests::malformed_apr1_entry_is_ignored ... ok
+test tests::md5_apr1_password_longer_than_digest ... ok
+test tests::md5_apr1 ... ok
+test tests::bcrypt_verify_htpasswd ... ok
+test tests::malformed_bcrypt_entry_is_ignored ... ok
+test tests::md5_verify_htpasswd ... ok
+test tests::bcrypt_verify_non_2y_prefixes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_celx-e5f6a79d56381dbc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_core-1ae9042719802096)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_hbone-b0df213522984d3f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_pool-8cc6cf08703a81f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/platform_protos-fe1c3f111830fdad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/regex_cache-80bde95dd420ea5c)
+
+running 5 tests
+test lazy::test::build ... ok
+test lazy::test::same ... ok
+test cache::test::respects_limit ... ok
+test cache::test::cached_regex ... ok
+test lazy::test::new ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cached_contract.rs (target/debug/deps/cached_contract-1daa4a10f607dee0)
+
+running 4 tests
+test errors_and_panics_preserve_cache_state ... ok
+test cached_methods_match_uncached_regex ... ok
+test cached_hits_preserve_capacity_and_lru_order ... ok
+test concurrent_matches_survive_cache_eviction ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.23s
+
+     Running unittests src/lib.rs (target/debug/deps/security_audit-4b02854213c9d008)
+
+running 5 tests
+test rotating::tests::export_rejects_an_archive_inside_the_source_directory ... ok
+test rotating::tests::export_does_not_create_missing_source_or_publish_a_corrupt_archive ... ok
+test rotating::tests::real_storage_failure_stays_quarantined_after_the_file_is_repaired ... ok
+test rotating::tests::capacity_preserves_evidence_and_sequence_then_recovers_only_after_retention ... ok
+test rotating::tests::export_excludes_live_writers_and_preserves_even_expired_source_bytes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+     Running unittests src/lib.rs (target/debug/deps/security_capability_broker-808120da168df4fb)
+
+running 1 test
+test approval_tests::absolute_approval_deadline_and_id_are_bound_to_single_use_capability ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_engine-1019cc5fc42836ab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_integration_runtime-9263de5a6f8484ad)
+
+running 68 tests
+test assurance::policy::tests::contracts_follow_real_request_constructors ... ok
+test assurance::tests::rule_states_distinguish_unknown_and_inapplicable ... ok
+test assurance::snapshot::tests::policy_hash_is_stable_across_keys_and_invalidated_on_mutation ... ok
+test config_identity::tests::configuration_comparison_does_not_replace_composition_validation ... ok
+test config_identity::tests::json_object_order_remains_distinct_from_binding_byte_order ... ok
+test assurance::tests::advisory_declarations_do_not_affect_required_checks ... ok
+test assurance::policy::tests::supplementary_controls_never_supply_static_coverage ... ok
+test assurance::tests::declared_model_controls_and_disabled_policy_are_distinct ... ok
+test assurance::attributes::tests::remote_pdp_is_never_reported_as_local_coverage ... ok
+test assurance::tests::multi_protocol_missing_controls_are_not_inferred ... ok
+test config_identity::tests::failed_validation_is_retryable_and_private_state_is_never_configuration_input ... ok
+test assurance::policy::tests::explicit_mismatches_are_redacted_even_with_matching_static_coverage ... ok
+test config_identity::tests::prepared_identity_survives_clone_but_not_nested_mutation_or_copy_on_write ... ok
+test assurance::attributes::tests::dynamic_coverage_requires_full_interval_and_matching_client ... ok
+test assurance::attributes::tests::invalid_attributes_intervals_and_duplicate_ids_are_redacted ... ok
+test assurance::attributes::tests::duplicates_and_strict_containment_are_advisory ... ok
+test config_identity::tests::existing_wire_bytes_and_distinct_owners_are_preserved ... ok
+test config_identity::tests::serialization_failure_is_not_configuration_equality ... ok
+test config_input::tests::duplicate_security_keys_are_rejected_before_defaulting ... ok
+test assurance::attributes::tests::equal_and_strictly_contained_conditions_have_distinct_warnings ... ok
+test cross_component::tests::applicable_levels_follow_class_and_payload_policy ... ok
+test config_identity::tests::policy_changes_are_not_hidden_by_cloning_or_previous_serialization ... ok
+test config_input::tests::nested_security_objects_are_strict_and_explicit_audit_remains_legal ... ok
+test config_identity::tests::runtime_store_preparation_keeps_declaration_identity_and_concurrent_reads ... ok
+test config_input::tests::unknown_security_keys_never_remove_mode_or_policy_conditions ... ok
+test assurance::snapshot::tests::all_protocols_share_contracts_without_exposing_values ... ok
+test cross_component::tests::restricted_egress_is_opt_in_and_legacy_serialization_is_stable ... ok
+test cross_component::tests::sqlite_selection_is_explicit_and_feature_checked ... ok
+test cross_component::tests::sqlite_declarations_must_match_context_limits_and_exclude_journals ... ok
+test assurance::policy::tests::coverage_distinguishes_deny_and_ignores_disabled_or_unrelated_rules ... ok
+test config_input::tests::flattened_dynamic_policy_accepts_known_extensions_and_rejects_unknown_conditions ... ok
+test execution_budget::tests::capacity_counts_use_the_complete_owner_and_current_limits ... ok
+test execution_tests::candidate_pass_does_not_replace_durable_audit_admission ... ok
+test execution_tests::candidate_does_not_contact_or_construct_remote_pdp_but_dispatch_fails_closed ... ok
+test execution_budget::tests::failed_persistence_never_returns_a_new_handle_or_reuses_capacity ... ok
+test execution_tests::normalized_tool_list_keeps_transport_egress_constraints ... ok
+test execution_tests::awaited_tool_requires_valid_composition_and_durable_audit ... ok
+test execution_tests::retry_charges_one_logical_call_but_each_attempt_and_releases_concurrency ... ok
+test execution_tests::budget_admission_preserves_namespace_owner_and_cancelled_capacity ... ok
+test execution_tests::cancelled_required_audit_waiter_cannot_resume_execution_after_commit ... ok
+test execution_tests::config_authorizer_awaited_mapping_matches_sync_modes_and_denials ... ok
+test pii::tests::omitted_component_rejects_active_configuration ... ok
+test execution_tests::local_blocking_audit_shares_worker_admission_and_fails_closed_when_full ... ok
+test pii::tests::security_configuration_keeps_pii_in_the_fingerprint_and_rejects_runtime_handles ... ok
+test execution_tests::awaited_evaluation_preserves_modes_and_required_audit_failure ... ok
+test execution_budget::tests::recovered_cancelled_and_exhausted_budgets_still_consume_capacity ... ok
+test prepared::tests::candidate_prefilter_does_not_prepare_or_validate_identity_sources ... ok
+test prepared::tests::prepared_rules_are_shared_and_mutation_rebuilds_without_changing_old_owners ... ok
+test lifecycle_tests::context_revocation_and_classification_remain_monotonic_after_reopen ... ok
+test remote_approval::tests::approved_receipt_preserves_id_and_deadline_and_rejects_invalid_binding ... ok
+test remote_capability::tests::capability_must_echo_approval_and_respect_its_absolute_deadline ... ok
+test output::tests::reject_invalid_declarations_before_activation ... ok
+test lifecycle_tests::revoked_document_invalidates_context_and_stays_revoked_after_reopen ... ok
+test remote_worker::tests::synchronous_confirmation_allows_the_single_executor_worker_to_progress ... ok
+test remote_worker::tests::cancelled_waiter_keeps_capacity_until_work_finishes_and_panic_releases_it ... ok
+test lifecycle_tests::a2a_event_cursors_remain_bound_to_lineage_after_reopen ... ok
+test execution_budget::tests::indexed_reaping_matches_full_scan_with_cancellation_leases_and_cleanup ... ok
+test output::tests::classification_is_monotone_and_bounded ... ok
+test lifecycle_tests::a2a_task_ownership_and_terminal_state_survive_reopen ... ok
+test execution_tests::local_durable_audit_yields_executor_and_required_allow_waits_for_commit ... ok
+test assurance::attributes::tests::bounded_scan_reports_truncation_without_skipping_id_checks ... ok
+test prepared::tests::unrepresentable_capability_ttl_is_a_configuration_error ... ok
+test prepared::tests::preparation_rejects_invalid_remote_url_and_timeout_in_every_applicable_mode ... ok
+test prepared::tests::preparation_rejects_missing_and_malformed_tls_material ... ok
+test prepared::tests::valid_preflight_does_not_contact_services_or_hide_mutated_config ... ok
+test execution_budget::tests::global_capacity_and_expired_poisoned_usage_remain_fail_closed ... ok
+test execution_budget::tests::expired_in_flight_records_release_capacity_only_after_the_lease_ends ... ok
+test prepared::tests::shared_local_registry_rechecks_current_identity_and_expiry ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/fault_recovery.rs (target/debug/deps/fault_recovery-22634364e1f47c5d)
+
+running 9 tests
+test fault_worker ... ok
+test external_truncation_permanently_quarantines_live_store ... ok
+test partial_os_write_quarantines_store_and_rejects_recovery ... ok
+test live_context_recovers_with_binding_and_classification_after_sigkill ... ok
+test real_write_failure_quarantines_current_store ... ok
+test acknowledged_revocation_survives_sigkill ... ok
+test concurrent_process_cannot_open_single_writer_state ... ok
+test torn_tail_is_rejected_without_silent_repair ... ok
+test sqlite_terminal_state_and_owner_survive_sigkill ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rag_sqlite_backend.rs (target/debug/deps/rag_sqlite_backend-dafb9544986e5372)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sqlite_state_probe.rs (target/debug/deps/sqlite_state_probe-1524bfc46f890fcf)
+
+running 15 tests
+test measure_jsonl_and_sqlite_context_use ... ignored, bounded release comparison; run explicitly with AISP_SQLITE_PROBE_ROOT on ext4
+test measure_sqlite_fixed_state_growth ... ignored, bounded fixed-state WAL measurement; run explicitly on ext4
+test sqlite_recovery_child ... ok
+test malformed_database_is_rejected_without_reinitialization ... ok
+test second_store_cannot_acquire_live_owner ... ok
+test uncommitted_revocation_is_atomic_and_cancelled_transaction_rolls_back ... ok
+test future_highwater_quarantines_current_store_and_refuses_recovery ... ok
+test combined_transaction_preserves_binding_document_acl_and_revision ... ok
+test acknowledged_revocation_and_document_authority_survive_reopen ... ok
+test cancelled_context_use_waiter_does_not_acknowledge_a_commit ... ok
+test sqlite_capacity_failure_preserves_previously_acknowledged_rows ... ok
+test sqlite_live_and_revoked_contexts_recover_after_sigkill ... ok
+test busy_database_does_not_block_tokio_and_failure_remains_closed ... ok
+test sqlite_wal_recycles_without_accumulating_one_record_per_use ... ok
+test expiry_does_not_renew_on_reopen ... ok
+
+test result: ok. 13 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running unittests src/lib.rs (target/debug/deps/security_integrity-5cc4cdf3b5b3dc59)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_pii-815b48cb517b1965)
+
+running 1 test
+test native::tests::candidate_reuse_matches_independent_regional_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.77s
+
+     Running tests/engine.rs (target/debug/deps/engine-e37bdd5d36a9a3bb)
+
+running 13 tests
+test missing_backend_is_rejected_and_disabled_backend_is_not_required ... ok
+test duplicates_and_overlapping_conflicts_never_leave_sensitive_suffixes ... ok
+test invalid_findings_cannot_disclose_a_partially_checked_text ... ok
+test unicode_offsets_are_scalars_and_ranges_must_be_valid ... ok
+test preparation_failure_rejects_readiness_in_every_mode ... ok
+test readiness_awaits_preparation_without_repeating_it_on_requests ... ok
+test block_and_detect_only_are_distinct_from_rewriting ... ok
+test observation_modes_preserve_text_and_report_failure_disabled_does_not_call_detector ... ok
+test custom_entity_and_all_limits_are_enforced ... ok
+test synchronous_detector_cannot_report_late_success ... ok
+test native_mixed_text_and_validated_phone_ip ... ok
+test only_phone_preparation_uses_the_blocking_pool_and_waits_for_it ... ok
+test native_scan_yields_without_changing_findings ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/presidio.rs (target/debug/deps/presidio-eb45ce208ba646fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_pipeline-eb2730226623abf0)
+
+running 21 tests
+test pipeline::prepared_tests::awaited_pipeline_preserves_control_order_arguments_and_one_audit_outcome ... ok
+test pipeline::prepared_tests::approval_expiring_during_later_control_cannot_authorize ... ok
+test pipeline::prepared_tests::approval_receipt_survives_authorization_and_bounds_local_capability ... ok
+test broker_limits::capacity_and_ordered_reclamation ... ok
+test pipeline::prepared_tests::excessive_cache_lifetime_does_not_panic_or_cache_an_unbounded_allow ... ok
+test pipeline::prepared_tests::disabling_cache_ignores_an_existing_cached_allow ... ok
+test pipeline::prepared_tests::local_authorizers_keep_sync_and_object_safe_awaited_compatibility ... ok
+test pipeline::prepared_tests::explicitly_cached_decision_uses_the_current_request_id_without_renewing_expiry ... ok
+test pipeline::prepared_tests::fail_closed_does_not_read_or_populate_an_enabled_cache ... ok
+test pipeline::prepared_tests::local_policy_stages_agree_on_precedence_and_default_deny ... ok
+test pipeline::prepared_tests::prepared_static_policy_keeps_default_deny_and_deny_override ... ok
+test pipeline::prepared_tests::prepared_control_order_and_approval_provider_binding_are_preserved ... ok
+test pipeline::prepared_tests::shared_rules_keep_request_arguments_audit_sinks_and_tenant_decisions_separate ... ok
+test pipeline::prepared_tests::prepared_remote_rules_keep_fail_closed_and_explicit_existing_cache_policy ... ok
+test pipeline::prepared_tests::shared_rules_do_not_freeze_approval_or_revocation_results ... ok
+test pipeline::prepared_tests::verified_attributes_and_half_open_validity_match_across_controls ... ok
+test broker_limits::concurrent_issuance_cannot_exceed_limit ... ok
+test pipeline::prepared_tests::enabled_cache_keeps_subject_action_resource_context_and_policy_version_isolated ... ok
+test pipeline::prepared_tests::cache_capacity_misses_consult_pdp_and_expiry_reclaims_space ... ok
+test pipeline::prepared_tests::cache_expiry_bound_preserves_live_results_across_replacement_reclamation_and_clones ... ok
+test pipeline::prepared_tests::prepared_local_rules_recheck_expiry_at_execution_time ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running unittests src/lib.rs (target/debug/deps/security_policy-ac74b0a707d42951)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_rag-c45b0c4df46274c1)
+
+running 5 tests
+test context::tests::explicit_patterns_keep_their_literal_behavior ... ok
+test context::tests::normalized_matches_preserve_shadow_text_and_provenance ... ok
+test lifecycle::tests::failed_batch_checkpoint_does_not_release_already_validated_candidates ... ok
+test lifecycle::tests::candidate_batch_has_one_durable_checkpoint_and_preserves_tenant_acl_and_revocation ... ok
+test lifecycle::tests::authority_failure_is_never_filtered_into_a_successful_empty_batch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audit_subject.rs (target/debug/deps/audit_subject-f20f8bc9f164ec64)
+
+running 3 tests
+test prepared_unicode_patterns_keep_labels_classification_and_quarantine_order ... ok
+test sync_and_async_context_outcomes_keep_the_authorized_subject ... ok
+test ingestion_outcomes_preserve_subject_without_filling_missing_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chunk_identity.rs (target/debug/deps/chunk_identity-50968abfb759548d)
+
+running 2 tests
+test lifecycle_chunk_ids_keep_the_existing_persisted_identity_and_version_boundaries ... ok
+test default_chunk_ids_are_stable_uuids_scoped_to_tenant_corpus_document_and_offset ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/security_types-df72b2c3cb5327c7)
+
+running 1 test
+test a2a::tests::durable_state_values_and_cursor_shape_are_stable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/xtask-4e103d338c09df71)
+
+running 2 tests
+test schema::tests::check_preserves_read_errors_instead_of_reporting_a_match ... ok
+test schema::tests::check_is_read_only_and_reports_every_stale_or_missing_schema ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ai_security_platform_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ai_security_platform_runtime
+
+running 2 tests
+test crates/gateway/runtime/src/cel/types.rs - cel::types::ExecutorSerde::as_executor (line 1942) ... ignored
+test crates/gateway/runtime/src/proxy/request_builder.rs - proxy::request_builder::RequestBuilder::form (line 234) ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+all doctests ran in 0.51s; merged doctests compilation took 0.28s
+   Doc-tests cel
+
+running 8 tests
+test crates/third-party/cel-fork/cel/src/types/opaque.rs - types::opaque::OpaqueValue (line 97) ... ok
+test crates/third-party/cel-fork/cel/src/json.rs - json::Value<'a>::json (line 28) ... ok
+test crates/third-party/cel-fork/cel/src/parser/references.rs - parser::references::ExpressionReferences<'_>::functions (line 55) ... ok
+test crates/third-party/cel-fork/cel/src/parser/references.rs - parser::references::ExpressionReferences<'_>::has_function (line 29) ... ok
+test crates/third-party/cel-fork/cel/src/lib.rs - Program::references (line 221) ... ok
+test crates/third-party/cel-fork/cel/src/parser/references.rs - parser::references::IdedExpr::references (line 71) ... ok
+test crates/third-party/cel-fork/cel/src/parser/references.rs - parser::references::ExpressionReferences<'_>::variables (line 42) ... ok
+test crates/third-party/cel-fork/cel/src/parser/references.rs - parser::references::ExpressionReferences<'_>::has_variable (line 16) ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.29s; merged doctests compilation took 0.28s
+   Doc-tests cel_derive
+
+running 6 tests
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 108) ... ignored
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 126) ... ignored
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 138) ... ignored
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 41) ... ignored
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 73) ... ignored
+test crates/third-party/cel-fork/cel-derive/src/lib.rs - derive_dynamic_type (line 88) ... ignored
+
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.11s; merged doctests compilation took 0.10s
+   Doc-tests gateway_a2a
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_composition
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_llm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_protocol_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gateway_rag
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests htpasswd_verify_fork
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests platform_celx
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests platform_core
+
+running 1 test
+test crates/platform/core/src/telemetry/nonblocking.rs - telemetry::nonblocking::WorkerGuard (line 43) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.11s; merged doctests compilation took 0.10s
+   Doc-tests platform_hbone
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests platform_pool
+
+running 10 tests
+test crates/platform/pool/src/client.rs - client::Builder (line 761) ... ignored
+test crates/platform/pool/src/client.rs - client::Builder::pool_idle_timeout (line 814) ... ignored
+test crates/platform/pool/src/client.rs - client::Client<(),PK>::builder (line 108) ... ignored
+test crates/platform/pool/src/client.rs - client::Client<C,PK>::request (line 142) ... ignored
+test crates/platform/pool/src/common/sync.rs - common::sync::SyncWrapper<T>::get_mut (line 29) ... ignored
+test crates/platform/pool/src/common/sync.rs - common::sync::SyncWrapper<T>::into_inner (line 53) ... ignored
+test crates/platform/pool/src/common/sync.rs - common::sync::SyncWrapper<T>::new (line 8) ... ignored
+test crates/platform/pool/src/connect/http.rs - connect::http::HttpInfo (line 12) ... ignored
+test crates/platform/pool/src/connect/mod.rs - connect (line 20) ... ignored
+test crates/platform/pool/src/connect/mod.rs - connect (line 28) ... ok
+
+test result: ok. 1 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.19s; merged doctests compilation took 0.19s
+   Doc-tests platform_protos
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests regex_cache
+
+running 4 tests
+test crates/third-party/regex-cache/src/cache.rs - cache::RegexCache::save (line 47) ... ok
+test crates/third-party/regex-cache/src/cache.rs - cache::RegexCache::configure (line 92) ... ok
+test crates/third-party/regex-cache/src/cache.rs - cache::RegexCache::compile (line 73) ... ok
+test crates/third-party/regex-cache/src/lazy.rs - lazy::LazyRegex (line 41) ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Doc-tests security_audit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_capability_broker
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_integration_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_integrity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_pii
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_pipeline
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_policy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_rag
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests security_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

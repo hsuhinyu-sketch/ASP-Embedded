@@ -1,0 +1,8 @@
+{"case":"explicit","protocol":"LLM","deny":"qa-deny","n":10}
+{"case":"default","protocol":"LLM","deny":null,"n":10}
+{"case":"split","protocol":"SSE","padding":0,"n":10}
+{"case":"window","protocol":"SSE","padding":1021,"n":10}
+{"case":"field","protocol":"MCP","required":"query","n":10}
+{"case":"approval","protocol":"MCP","tool":"echo","n":10}
+{"case":"artifact","protocol":"A2A","allowed":"visible","filtered":"hidden","n":10}
+{"case":"document","protocol":"RAG","allowed":["alice"],"filtered":["qa-other"],"n":10}

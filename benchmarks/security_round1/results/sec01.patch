@@ -1,0 +1,82 @@
+diff --git a/crates/gateway/runtime/src/http/jwt.rs b/crates/gateway/runtime/src/http/jwt.rs
+index 9bf1013..dd0d608 100644
+--- a/crates/gateway/runtime/src/http/jwt.rs
++++ b/crates/gateway/runtime/src/http/jwt.rs
+@@ -406,6 +406,9 @@ impl Provider {
+ 			// The new() requires 1 algorithm, so just pass the first before we override it
+ 			let mut validation = Validation::new(*supported_algorithms.first().unwrap());
+ 			validation.algorithms = supported_algorithms;
++			// Validate a supplied nbf using the same clock skew as exp. Presence
++			// remains a separate choice in required_spec_claims.
++			validation.validate_nbf = true;
+ 			// only set audience if audiences were provided
+ 			// otherwise, disable audience validation
+ 			if let Some(audiences) = &audiences {
+@@ -643,3 +646,67 @@ impl Jwt {
+ 		));
+ 	}
+ }
++
++#[cfg(test)]
++mod not_before_tests {
++	use super::{Algorithm, JWTValidationOptions, Provider};
++	use aws_lc_rs::signature::{Ed25519KeyPair, KeyPair};
++	use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
++	use jsonwebtoken::{
++		EncodingKey, Header, decode, encode, errors::ErrorKind, get_current_timestamp,
++	};
++	use serde_json::{Value, json};
++
++	// Exercise the validation object built for an actual JWK with a fresh test-only key.
++	fn check(offset: Option<i64>, required: bool) -> Result<(), ErrorKind> {
++		let der = Ed25519KeyPair::generate_pkcs8(&aws_lc_rs::rand::SystemRandom::new()).unwrap();
++		let pair = Ed25519KeyPair::from_pkcs8(der.as_ref()).unwrap();
++		let jwks = serde_json::from_value(json!({"keys":[{
++			"kty":"OKP","crv":"Ed25519","alg":"EdDSA","kid":"unit",
++			"x":URL_SAFE_NO_PAD.encode(pair.public_key().as_ref())
++		}]}))
++		.unwrap();
++		let mut options = JWTValidationOptions::default();
++		if required {
++			options.required_claims.insert("nbf".to_owned());
++		}
++		let provider = Provider::from_jwks(jwks, "unit".into(), None, options).unwrap();
++		let key = &provider.keys["unit"];
++		assert_eq!(key.validation.leeway, 60);
++		let mut header = Header::new(Algorithm::EdDSA);
++		header.kid = Some("unit".into());
++		let now = get_current_timestamp() as i64;
++		let mut claims = json!({"iss":"unit","exp":now+3600});
++		if let Some(delta) = offset {
++			claims["nbf"] = json!(now + delta);
++		}
++		let token = encode(&header, &claims, &EncodingKey::from_ed_der(der.as_ref())).unwrap();
++		decode::<Value>(&token, &key.decoding, &key.validation)
++			.map(|_| ())
++			.map_err(|e| e.kind().clone())
++	}
++
++	#[test]
++	fn past_is_valid() {
++		assert_eq!(check(Some(-300), false), Ok(()));
++	}
++	#[test]
++	fn leeway_is_inclusive() {
++		assert_eq!(check(Some(60), false), Ok(()));
++	}
++	#[test]
++	fn future_beyond_leeway_is_rejected_even_when_optional() {
++		assert_eq!(check(Some(300), false), Err(ErrorKind::ImmatureSignature));
++	}
++	#[test]
++	fn absent_is_valid_by_default() {
++		assert_eq!(check(None, false), Ok(()));
++	}
++	#[test]
++	fn absent_is_rejected_if_required() {
++		assert_eq!(
++			check(None, true),
++			Err(ErrorKind::MissingRequiredClaim("nbf".into()))
++		);
++	}
++}

@@ -1,0 +1,16 @@
+   Compiling platform-core v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/core)
+   Compiling platform-hbone v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/platform/hbone)
+   Compiling ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+warning: `ai-security-platform-runtime` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 7m 55s
+a78bcef0c98c950e57c5da1419352abbb714bc20-dirty
+    Finished `release` profile [optimized] target(s) in 0.05s

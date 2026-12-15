@@ -1,0 +1,5 @@
+jsonwebtoken v10.4.0
+├── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+│   └── ai-security-platform-app v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/app)
+└── google-cloud-auth v1.10.0 (https://github.com/googleapis/google-cloud-rust/?rev=58058110bf9a01074bf8e1fecf0f1d2b7ca831f4#58058110)
+    └── ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime) (*)
