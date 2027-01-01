@@ -135,6 +135,7 @@ pub(crate) async fn execute(
 			model: cfg.model.clone(),
 		},
 		model_execution::Binding {
+			parent_request: transport.context.security_request_id().to_owned(),
 			config: access.config.clone(),
 			allowed_models: reverse.sampling_models.clone(),
 			scope: scope.clone(),

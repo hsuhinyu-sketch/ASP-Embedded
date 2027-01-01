@@ -71,7 +71,7 @@ impl StreamingLimits {
 enum Wire {
 	#[cfg(feature = "providers-aws")]
 	Aws(EventStreamCodec),
-	Sse(tokio_sse_codec::SseDecoder<Bytes>),
+	Sse(gateway_llm::StreamEventDecoder),
 }
 #[cfg(feature = "gateway-llm")]
 impl Wire {
@@ -333,7 +333,7 @@ pub(crate) fn limited(body: Body, frame_limit: usize, aws: bool, limits: Streami
 			} else {
 				// This codec requires at least 8 internally; byte admission above
 				// still enforces smaller configured totals before buffering input.
-				Wire::Sse(tokio_sse_codec::SseDecoder::with_max_size(
+				Wire::Sse(gateway_llm::StreamEventDecoder::with_max_size(
 					frame_limit.max(8),
 				))
 			},

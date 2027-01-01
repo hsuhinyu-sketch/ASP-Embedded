@@ -1,0 +1,6 @@
+a0555801bd302681f59c60ec7bf3ac830aa7b36c
+rustc 1.96.1 (31fca3adb 2026-06-26)
+cargo 1.96.1 (356927216 2026-06-26)
+Python 3.15.2
+2df73a4a589afe3deb76676ca3e5a886297f855ba2ca40beb971ab9937e11265  benchmarks/sec3/sec31/fixtures/cases.jsonl
+75135adf3b774d4af5a4463b50778e9980119b590b4c3c5fe3c267cb6c0c7654  benchmarks/sec3/sec31/probe.py

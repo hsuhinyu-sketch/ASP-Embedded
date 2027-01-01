@@ -68,6 +68,7 @@ pub(super) struct Registry {
 	records: HashMap<String, Arc<Record>>,
 }
 struct Record {
+	journal_link: Arc<crate::execution_journal::TaskLink>,
 	interaction_active: AtomicBool,
 	interaction_ids: Mutex<std::collections::HashSet<String>>,
 	execution: Option<crate::execution_budget::ExecutionScope>,
@@ -227,7 +228,36 @@ fn operation(access: &SessionAccess, name: &str, server: &str, id: &str) -> Acti
 	action
 }
 impl Ticket {
-	pub(crate) fn before_send(&self) -> Result<(), ProxyError> {
+	pub(crate) fn journal_link(&self) -> Arc<crate::execution_journal::TaskLink> {
+		self.record.journal_link.clone()
+	}
+	// Registry membership and expiry can change during remote authorization
+	// or transport preparation. Never hold the registry lock across a wait.
+	fn check_live(&self, access: &SessionAccess) -> Result<(), ProxyError> {
+		if self.record.expired()
+			|| (self.record.cancel.load(Ordering::Acquire) && self.method == "tasks/result")
+		{
+			return Err(access.denial("task-expired-or-cancelled"));
+		}
+		let owner = access
+			.binding
+			.as_ref()
+			.ok_or_else(|| access.denial("task-requires-session"))?;
+		let registered = owner
+			.tasks
+			.lock()
+			.map_err(|_| access.denial("task-store"))?
+			.records
+			.get(&self.record.id)
+			.is_some_and(|r| Arc::ptr_eq(r, &self.record));
+		if !registered {
+			return Err(access.denial("task-unknown"));
+		}
+		Ok(())
+	}
+
+	pub(crate) fn before_send(&self, access: &SessionAccess) -> Result<(), ProxyError> {
+		self.check_live(access)?;
 		if self.method == "tasks/cancel"
 			&& self
 				.record
@@ -320,26 +350,9 @@ impl Ticket {
 		Ok(())
 	}
 	pub(crate) async fn check(&self, access: &SessionAccess) -> Result<(), ProxyError> {
-		let binding = binding(access).await?;
+		binding(access).await?;
 		self.check_execution(access)?;
-		if self.record.expired()
-			|| (self.record.cancel.load(Ordering::Acquire) && self.method == "tasks/result")
-		{
-			return Err(access.denial("task-expired-or-cancelled"));
-		}
-		{
-			let registry = binding
-				.tasks
-				.lock()
-				.map_err(|_| access.denial("task-store"))?;
-			if !registry
-				.records
-				.get(&self.record.id)
-				.is_some_and(|r| Arc::ptr_eq(r, &self.record))
-			{
-				return Err(access.denial("task-unknown"));
-			}
-		}
+		self.check_live(access)?;
 		let action = operation(access, &self.method, &self.record.server, &self.record.id);
 		// Bound the nested transport future: authorization owns its request snapshot.
 		Box::pin(access.security().authorize_async(&action, None))
@@ -383,7 +396,7 @@ impl Ticket {
 				flow
 					.check_async(
 						&self.record.business,
-						&format!("{}/{}", self.record.server, self.record.tool),
+						&crate::mcp::security::destination(&self.record.server, &self.record.business),
 					)
 					.await?;
 			}
@@ -401,12 +414,7 @@ impl Ticket {
 		}
 		access.check().await?;
 		self.check_execution(access)?;
-		if self.record.expired()
-			|| (self.record.cancel.load(Ordering::Acquire) && self.method == "tasks/result")
-		{
-			return Err(access.denial("task-expired-or-cancelled"));
-		}
-		Ok(())
+		self.check_live(access)
 	}
 	pub(super) async fn response(
 		&self,
@@ -414,6 +422,7 @@ impl Ticket {
 		result: &mut ServerResult,
 	) -> Result<(), ProxyError> {
 		self.check(access).await?;
+		let mut late = None;
 		match (self.method.as_str(), result) {
 			("tools/call", ServerResult::CreateTaskResult(created)) => {
 				self.update(access, &mut created.task, true).await?;
@@ -508,11 +517,18 @@ impl Ticket {
 				{
 					proof.finish_task(payload)?;
 				}
+				late = Some((hash.clone(), state == TaskStatus::Failed));
 				*receipt = Some((state, hash));
 			},
 			_ => return Err(access.denial("task-response-shape")),
 		}
-		self.check(access).await
+		self.check(access).await?;
+		// Only a bound tasks/result receipt can close an accepted task. Release
+		// the session, snapshot and receipt guards before waiting on the writer.
+		if let Some((digest, failed)) = late {
+			self.record.journal_link.reconcile(&digest, failed)?;
+		}
+		Ok(())
 	}
 	async fn update(
 		&self,
@@ -900,6 +916,7 @@ pub(crate) async fn prepare(
 			upstream: OnceLock::new(),
 			peer_deadline: OnceLock::new(),
 			snapshot: Mutex::new(None),
+			journal_link: Default::default(),
 			receipt: Mutex::new(None),
 			cancel: AtomicBool::new(false),
 			cancel_sent: AtomicBool::new(false),

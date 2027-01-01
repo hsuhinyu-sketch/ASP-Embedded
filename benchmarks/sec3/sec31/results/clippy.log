@@ -1,0 +1,235 @@
+    Blocking waiting for file lock on build directory
+    Checking tokio v1.53.3
+    Checking either v1.19.0
+    Checking rand v0.10.3
+    Checking thiserror v1.0.69
+    Checking http v1.5.0
+    Checking derive_builder v0.20.2
+    Checking miette v5.10.0
+    Checking async-openai v0.41.3
+    Checking itertools v0.15.0
+    Checking http-body v1.1.0
+    Checking tokio-util v0.7.20
+    Checking gateway-contracts v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/contracts)
+    Checking gateway-protocol-core v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/protocol-core)
+    Checking tokio_sse_codec v0.0.2
+    Checking gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+warning: large size difference between variants
+   --> crates/gateway/llm/src/catalog/snapshot.rs:94:1
+    |
+ 94 | /   pub enum CostProjection {
+ 95 | |       NoCatalog,
+ 96 | |       Missing,
+ 97 | | /     Unpriced {
+ 98 | | |         usage: Usage,
+ 99 | | |     },
+    | | |_____- the second-largest variant contains at least 56 bytes
+100 | | /     Exact {
+101 | | |         cost: Breakdown,
+102 | | |         rates: Rates,
+103 | | |         usage: Usage,
+104 | | |         context_tokens: u64,
+105 | | |     },
+    | | |_____- the largest variant contains at least 316 bytes
+106 | |   }
+    | |___^ the entire enum is at least 320 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#large_enum_variant
+    = note: `#[warn(clippy::large_enum_variant)]` on by default
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+102 -         rates: Rates,
+102 +         rates: Box<Rates>,
+    |
+
+warning: returning the result of a `let` binding from a block
+  --> crates/gateway/llm/src/conversion/bedrock.rs:81:3
+   |
+75 | /         let out = types::rerank::Response {
+76 | |             id: None,
+77 | |             results,
+78 | |             meta: None,
+79 | |             rest: serde_json::Value::Null,
+80 | |         };
+   | |__________- unnecessary `let` binding
+81 |           out
+   |           ^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#let_and_return
+   = note: `#[warn(clippy::let_and_return)]` on by default
+help: return the expression directly
+   |
+75 ~         
+76 ~         types::rerank::Response {
+77 ~             id: None,
+78 ~             results,
+79 ~             meta: None,
+80 ~             rest: serde_json::Value::Null,
+81 ~         }
+   |
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/azure.rs:28:19
+   |
+28 |         let effective = self.model.as_deref().or(model).unwrap_or_default();
+   |                         ^^^^^^^^^^^^^^^^^^^^^ help: try: `self.model`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+   = note: `#[warn(clippy::needless_option_as_deref)]` on by default
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/azure.rs:51:18
+   |
+51 |             let project = self.project_name.as_deref().unwrap_or(self.resource_name);
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `self.project_name`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/azure.rs:70:16
+   |
+70 |             let model = self.model.as_deref().unwrap_or(model);
+   |                         ^^^^^^^^^^^^^^^^^^^^^ help: try: `self.model`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/azure.rs:90:3
+   |
+90 |         self.api_version.as_deref().unwrap_or("v1")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `self.api_version`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/bedrock.rs:12:15
+   |
+12 |           let model = self
+   |  _____________________^
+13 | |             .model
+14 | |             .as_deref()
+   | |_______________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+help: try
+   |
+12 ~         let model = self
+13 ~             .model
+   |
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/bedrock.rs:26:15
+   |
+26 |         let model = self.model.as_deref().unwrap_or(model);
+   |                     ^^^^^^^^^^^^^^^^^^^^^ help: try: `self.model`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+
+warning: derefed type is same as origin
+  --> crates/gateway/llm/src/provider/vertex.rs:17:3
+   |
+17 |         self.model.as_deref().or(request_model)
+   |         ^^^^^^^^^^^^^^^^^^^^^ help: try: `self.model`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#needless_option_as_deref
+
+warning: redundant guard
+   --> crates/gateway/llm/src/provider/vertex.rs:118:20
+    |
+118 |             Some(region) if region == "global" => strng::literal!("aiplatform.googleapis.com"),
+    |                             ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#redundant_guards
+    = note: `#[warn(clippy::redundant_guards)]` on by default
+help: try
+    |
+118 -             Some(region) if region == "global" => strng::literal!("aiplatform.googleapis.com"),
+118 +             Some("global") => strng::literal!("aiplatform.googleapis.com"),
+    |
+
+warning: large size difference between variants
+  --> crates/gateway/llm/src/streaming/completions.rs:7:1
+   |
+ 7 | / pub enum Observation {
+ 8 | |     ProviderModel(String),
+   | |     --------------------- the second-largest variant contains at least 24 bytes
+ 9 | |     FirstToken,
+10 | |     Usage(completions::Usage),
+   | |     ------------------------- the largest variant contains at least 256 bytes
+11 | | }
+   | |_^ the entire enum is at least 256 bytes
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   |
+10 -     Usage(completions::Usage),
+10 +     Usage(Box<completions::Usage>),
+   |
+
+warning: returning the result of a `let` binding from a block
+   --> crates/gateway/llm/src/streaming/responses.rs:254:2
+    |
+232 | /     let done_event = match stop_reason {
+233 | |         Some(completions::FinishReason::Stop)
+234 | |         | Some(completions::FinishReason::ToolCalls)
+235 | |         | Some(completions::FinishReason::FunctionCall)
+...   |
+251 | |         ),
+252 | |     };
+    | |______- unnecessary `let` binding
+253 |
+254 |       done_event
+    |       ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#let_and_return
+help: return the expression directly
+    |
+232 ~     
+233 |
+234 ~     match stop_reason {
+235 ~         Some(completions::FinishReason::Stop)
+236 ~         | Some(completions::FinishReason::ToolCalls)
+237 ~         | Some(completions::FinishReason::FunctionCall)
+238 ~         | None => builder.completed_event(*sequence_number, usage_obj),
+239 ~         Some(completions::FinishReason::Length) => builder.incomplete_event(
+240 ~             *sequence_number,
+241 ~             usage_obj,
+242 ~             IncompleteDetails {
+243 ~                 reason: "max_tokens".to_string(),
+244 ~             },
+245 ~         ),
+246 ~         Some(completions::FinishReason::ContentFilter) => builder.failed_event(
+247 ~             *sequence_number,
+248 ~             usage_obj,
+249 ~             ErrorObject {
+250 ~                 code: "content_filter".to_string(),
+251 ~                 message: "Content filtered".to_string(),
+252 ~             },
+253 ~         ),
+254 ~     }
+    |
+
+warning: this `if` can be collapsed into the outer `match`
+   --> crates/gateway/llm/src/guard/projection.rs:309:6
+    |
+309 | /                     if !value.as_array().is_some_and(Vec::is_empty)
+310 | |                         && !value.as_object().is_some_and(serde_json::Map::is_empty)
+311 | |                     {
+312 | |                         self.ancillary(serde_json::to_string(value).map_err(|_| ())?);
+313 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#collapsible_match
+    = note: `#[warn(clippy::collapsible_match)]` on by default
+help: collapse nested if block
+    |
+308 ~                 "annotations" | "citations" | "logprobs"
+309 |                     if !value.as_array().is_some_and(Vec::is_empty)
+310 |                         && !value.as_object().is_some_and(serde_json::Map::is_empty)
+311 ~                     => {
+312 |                         self.ancillary(serde_json::to_string(value).map_err(|_| ())?);
+313 ~                     },
+    |
+
+warning: `gateway-llm` (lib) generated 13 warnings (run `cargo clippy --fix --lib -p gateway-llm -- ` to apply 10 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.66s

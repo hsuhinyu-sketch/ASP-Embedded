@@ -714,6 +714,18 @@ impl HTTPProxy {
 
 		// Setup ResponsePolicies outside of proxy_internal, so we have can unconditionally run them even on errors
 		// or direct responses
+		let mut delivery = match crate::execution_journal::ResponseTrace::start(&mut req) {
+			Ok(mut trace) => {
+				if let Some(t) = trace.as_mut() {
+					t.force = connection.get::<crate::execution_journal::Force>().cloned();
+				}
+				trace
+			},
+			Err(()) => {
+				return ProxyError::AuthorizationFailed
+					.into_response_with_grpc(http::is_grpc_request(&req));
+			},
+		};
 		let mut response_policies = ResponsePolicies::default();
 		let is_grpc_request = http::is_grpc_request(&req);
 		let ret = self
@@ -734,6 +746,9 @@ impl HTTPProxy {
 			Ok(_) => ProxyResponseReason::Upstream,
 			Err(e) => e.as_reason(),
 		};
+		if let (Some(t), Err(err)) = (&mut delivery, &ret) {
+			t.failure(err);
+		}
 		let mut resp = ret.unwrap_or_else(|err| match err {
 			ProxyResponse::Error(e) => e.into_response_with_grpc(is_grpc_request),
 			ProxyResponse::DirectResponse(dr) => *dr,
@@ -752,9 +767,14 @@ impl HTTPProxy {
 			.await
 		{
 			Ok(_) => resp,
-			Err(e) => match e {
-				ProxyResponse::Error(e) => e.into_response_with_grpc(is_grpc_request),
-				ProxyResponse::DirectResponse(dr) => *dr,
+			Err(e) => {
+				if let Some(t) = &mut delivery {
+					t.failure(&e);
+				}
+				match e {
+					ProxyResponse::Error(e) => e.into_response_with_grpc(is_grpc_request),
+					ProxyResponse::DirectResponse(dr) => *dr,
+				}
 			},
 		};
 		if let Some(log) = log.as_mut() {
@@ -782,7 +802,11 @@ impl HTTPProxy {
 				.await
 				.unwrap_or_else(|e| e.into_response_with_grpc(is_grpc_request))
 		} else {
-			resp.map(move |b| http::Body::new(LogBody::new(b, log)))
+			let resp = resp.map(move |b| http::Body::new(LogBody::new(b, log)));
+			match delivery {
+				Some(trace) => trace.wrap(resp),
+				None => resp,
+			}
 		}
 	}
 
@@ -1211,16 +1235,13 @@ impl HTTPProxy {
 			});
 		}
 		const MAX_BUFFERED_BYTES: usize = 64 * 1024;
-		#[cfg(feature = "gateway-a2a")]
-		let no_retry = matches!(&response_policies.a2a_type, a2a::RequestType::Call(m) if gateway_a2a::Method::parse(m).is_some_and(|method| method.push_operation().is_some()));
-		#[cfg(not(feature = "gateway-a2a"))]
+		#[cfg(not(feature = "gateway-mcp"))]
 		let no_retry = false;
 		#[cfg(feature = "gateway-mcp")]
-		let no_retry = no_retry
-			|| head
-				.extensions
-				.get::<crate::mcp::session_security::tasks::Ticket>()
-				.is_some()
+		let no_retry = head
+			.extensions
+			.get::<crate::mcp::session_security::tasks::Ticket>()
+			.is_some()
 			|| head
 				.extensions
 				.get::<crate::mcp::session_security::reverse::ResponseTicket>()
@@ -1321,6 +1342,12 @@ impl HTTPProxy {
 					req,
 				)
 				.await;
+			// A2A classification happens inside attempt_upstream. A retryable
+			// HTTP error does not prove the peer did not commit a task.
+			#[cfg(feature = "gateway-a2a")]
+			if backend_policies.a2a.is_some() && !response_policies.a2a_type.permits_retry() {
+				return res;
+			}
 			if last
 				|| !should_retry(
 					&res,
@@ -3001,11 +3028,7 @@ async fn make_backend_call(
 			if !mcp.supported {
 				return Err(ProxyResponse::from(ProxyError::AuthorizationFailed));
 			}
-			let target = if mcp.action.action.action_type == security_types::ActionType::ToolInvoke {
-				format!("{}/{}", mcp.server, mcp.action.resource.id)
-			} else {
-				mcp.server.clone()
-			};
+			let target = crate::mcp::security::destination(&mcp.server, &mcp.action);
 			flow
 				.check_async(&mcp.action, &target)
 				.await
@@ -3125,11 +3148,7 @@ async fn make_backend_call(
 			}
 			// This extension is installed only by the MCP relay after protocol authorization.
 			// Never infer a server/operation from client-provided HTTP headers.
-			let destination = if mcp.action.action.action_type == security_types::ActionType::ToolInvoke {
-				format!("{}/{}", mcp.server, mcp.action.resource.id)
-			} else {
-				mcp.server.clone()
-			};
+			let destination = crate::mcp::security::destination(&mcp.server, &mcp.action);
 			security_integration_runtime::check_data_egress(egress, &mcp.action, &destination, audit)
 				.map_err(|_| ProxyResponse::from(ProxyError::AuthorizationFailed))?;
 		}
@@ -3361,7 +3380,7 @@ async fn make_backend_call(
 	dtrace::snapshot!(Request, "final request", &req);
 	let request_body_limit = crate::http::buffer_limit(&req);
 	let req = req.map(|b| dtrace::TracingBody::maybe_wrap("final request", b, request_body_limit));
-	let call = client::Call {
+	let mut call = client::Call {
 		req,
 		target: backend_call.target,
 		transport,
@@ -3395,7 +3414,36 @@ async fn make_backend_call(
 		} else {
 			None
 		};
-	let route_dispatch = Box::pin(route_dispatch.ready()).await?;
+	let input = if crate::execution_journal::enabled() {
+		call
+			.req
+			.extensions()
+			.get::<crate::execution_journal::ModelDigest>()
+			.map(|d| d.0.clone())
+	} else {
+		None
+	};
+	let (agent, parent) = if crate::execution_journal::extended() {
+		#[cfg(feature = "gateway-a2a")]
+		let method = match &a2a_type {
+			a2a::RequestType::Call(m) => Some(m.to_string()),
+			_ => None,
+		};
+		#[cfg(not(feature = "gateway-a2a"))]
+		let method = None;
+		(
+			method,
+			call
+				.req
+				.extensions()
+				.get::<crate::execution_journal::SamplingParent>()
+				.map(|p| p.0.clone()),
+		)
+	} else {
+		(None, None)
+	};
+	let route_dispatch = route_dispatch.with_input(input, agent, parent);
+	let route_dispatch = Box::pin(route_dispatch.ready_for(&mut call.req)).await?;
 	#[cfg(feature = "gateway-mcp")]
 	crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?;
 	#[cfg(feature = "gateway-a2a")]

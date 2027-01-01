@@ -358,7 +358,7 @@ async fn cancel_dispatch_is_single_use_even_without_execution_budget() {
 	assert_eq!(route(&mut cancel, &mut ctx).await.unwrap(), "tools");
 	let cancel_ticket = ctx.extensions_mut().get::<Ticket>().unwrap().clone();
 	crate::mcp::dispatch::before_send(&ctx.as_request()).unwrap();
-	assert!(cancel_ticket.before_send().is_err());
+	assert!(cancel_ticket.before_send(&access).is_err());
 	assert!(ticket.record.cancel.load(Ordering::Acquire));
 }
 
@@ -442,4 +442,32 @@ async fn legacy_task_interaction_constraint_is_rechecked_for_the_specific_phase(
 	assert!(ticket.check(&access).await.is_ok());
 	assert!(link.check(&access, "roots/list", "request").await.is_err());
 	assert!(link.check(&access, "roots/list", "response").await.is_ok());
+}
+
+#[tokio::test]
+async fn final_send_requires_registered_task_and_live_deadline() {
+	let (_access, ctx, ticket, _, admission) = create().await;
+	let req = ctx.as_request();
+	crate::mcp::dispatch::before_send(&req).unwrap();
+	assert!(ticket.before_send(&super::super::tests::access()).is_err());
+	let mut unbound = ctx.as_request();
+	unbound.extensions_mut().remove::<SessionAccess>();
+	assert!(crate::mcp::dispatch::before_send(&unbound).is_err());
+	drop(admission);
+	assert!(crate::mcp::dispatch::before_send(&req).is_err());
+	let (_, ctx, ticket, _, _admission) = create().await;
+	ticket.record.peer_deadline.set(Instant::now()).unwrap();
+	assert!(crate::mcp::dispatch::before_send(&ctx.as_request()).is_err());
+}
+
+#[tokio::test]
+async fn cancelled_result_is_rejected_at_final_send_without_blocking_cleanup() {
+	let (access, _, mut ticket, _, _admission) = create().await;
+	ticket.method = "tasks/result".into();
+	ticket.before_send(&access).unwrap();
+	ticket.record.cancel.store(true, Ordering::Release);
+	assert!(ticket.before_send(&access).is_err());
+	ticket.method = "tasks/cancel".into();
+	ticket.before_send(&access).unwrap();
+	assert!(ticket.before_send(&access).is_err());
 }

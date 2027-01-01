@@ -423,3 +423,34 @@ async fn unavailable_aws_framing_fails_closed_without_polling_source() {
 		assert_eq!(polls.load(Ordering::SeqCst), 0);
 	}
 }
+
+#[tokio::test]
+async fn split_crlf_does_not_merge_provider_events_or_skip_tool_limits() {
+	let wire = [slot("chat", 0, "ab"), slot("chat", 0, "cd")].map(|data| {
+		String::from_utf8(data.to_vec())
+			.unwrap()
+			.replace("\n", "\r\n")
+	});
+	let chunks = || {
+		let data = wire.concat();
+		let split = wire[0].len() - 1;
+		let bytes = Bytes::from(data);
+		source(
+			vec![
+				Ok(Frame::data(bytes.slice(..split))),
+				Ok(Frame::data(bytes.slice(split..))),
+			],
+			None,
+		)
+		.0
+	};
+	let denied = limited(chunks(), 4096, false, limits(4096, 3, 2));
+	assert!(denied.collect().await.is_err());
+	let allowed = limited(chunks(), 4096, false, limits(4096, 4, 2));
+	let checked = super::super::streaming_wire::validated(allowed, 4096, false);
+	let bytes = checked.collect().await.unwrap().to_bytes();
+	assert_eq!(
+		bytes.as_ref(),
+		wire.concat().replace("\r\n", "\n").as_bytes()
+	);
+}

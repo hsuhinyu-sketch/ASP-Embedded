@@ -1,0 +1,8 @@
+single 1 ['rpcResult'] 200
+filtered 1 ['rpcResult'] 200
+lost 1 ['transportError'] 500
+model 1 ['bodyComplete'] 200
+retry 2 ['bodyComplete', 'bodyComplete'] 200
+fanout 2 ['rpcResult', 'rpcResult'] 200
+fanout-partial 2 ['rpcResult', 'rpcError'] 200
+{'write_us': [120, 25, 45, 59, 50, 25, 63, 55, 63, 26, 33, 18, 39, 15, 63, 51, 59, 27, 50, 38, 55, 49, 18, 22, 65, 25, 77, 57, 31, 68, 55, 95, 26, 52, 25, 18, 10, 17, 27, 15, 26, 14, 66, 24, 24, 65, 26, 63, 25, 33, 18, 23], 'p99_us': 120, 'calls': Counter({'tools/list': 5, 'chat': 4, 'initialize': 3, 'notifications/initialized': 3, 'tools/call': 3, 'interrupted': 1}), 'effects': Counter({'echo': 2, 'commit': 1})}

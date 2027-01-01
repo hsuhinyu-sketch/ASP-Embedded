@@ -321,3 +321,40 @@ fn expired_capability_cannot_reach_final_transport() {
 	});
 	assert!(crate::mcp::dispatch::before_send(&request).is_err());
 }
+
+#[test]
+fn branch_binding_tracks_server_and_gateway_request_identity() {
+	let rpc = call("tools/list", json!({}));
+	let mut first = context();
+	assert!(first.bound_server("alpha").is_err());
+	mark_egress(Some(&rpc), "alpha", "", &mut first);
+	let mut second = first.clone();
+	mark_egress(Some(&rpc), "beta", "", &mut second);
+	assert_eq!(first.bound_server("alpha").unwrap(), "alpha");
+	assert_eq!(second.bound_server("beta").unwrap(), "beta");
+	assert!(first.bound_server("beta").is_err());
+	assert!(second.bound_server("alpha").is_err());
+	second
+		.extensions_mut()
+		.insert(security_types::RequestContext::default());
+	assert!(second.bound_server("beta").is_err());
+}
+
+#[test]
+fn flow_destination_uses_tool_name_only_for_invocations() {
+	let ctx = context();
+	for (rpc, expected) in [
+		(call("tools/list", json!({})), "local"),
+		(
+			call("resources/read", json!({"uri":"file:///public"})),
+			"local",
+		),
+		(
+			call("tools/call", json!({"name":"db.read","arguments":{}})),
+			"local/db.read",
+		),
+	] {
+		let op = normalize(&rpc, ctx.security_request_id(), Default::default(), "local");
+		assert_eq!(destination("local", &op.action), expected);
+	}
+}

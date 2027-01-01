@@ -32,6 +32,7 @@ pub(crate) trait Guard: Send + Sync {
 }
 
 pub(crate) struct Binding {
+	pub parent_request: String,
 	pub config: Arc<security_integration_runtime::SecurityConfig>,
 	pub allowed_models: Vec<String>,
 	pub scope: ExecutionScope,
@@ -323,6 +324,14 @@ impl BoundTextGeneration for Bound {
 				.extensions_mut()
 				.insert(self.binding.scope.fork_call());
 			request.extensions_mut().insert(call.clone());
+			if crate::execution_journal::extended() {
+				request
+					.extensions_mut()
+					.insert(crate::execution_journal::SamplingParent(format!(
+						"mcp:{}",
+						self.binding.parent_request
+					)));
+			}
 			if let Some(guards) = &self.binding.guards {
 				request.extensions_mut().insert(guards.clone());
 			}

@@ -6,6 +6,7 @@ license = { workspace = true }
 publish = { workspace = true }
 
 [dependencies]
+security-content = { path = "../content" }
 async-trait.workspace = true
 security-audit = { path = "../audit" }
 chrono.workspace = true

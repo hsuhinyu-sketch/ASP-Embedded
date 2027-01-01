@@ -141,6 +141,12 @@ impl<'a> McpSecurity<'a> {
 		if self.common.is_none() && self.legacy.is_none() {
 			return Ok(());
 		}
+		if crate::execution_journal::enabled()
+			&& let Some(config) = self.configurations().next()
+			&& let Some(reference) = crate::execution_journal::ConfigRef::new(config)
+		{
+			context.extensions_mut().insert(reference);
+		}
 		context.extensions_mut().remove::<IssuedCapability>();
 		super::dispatch::current_async(&context.as_request().map(|_| ())).await?;
 		let op = normalize(
@@ -164,11 +170,7 @@ impl<'a> McpSecurity<'a> {
 					action: op.action.clone(),
 					supported: true,
 				});
-				let destination = if op.kind == OperationKind::Tool {
-					format!("{server}/{}", op.action.resource.id)
-				} else {
-					server.to_owned()
-				};
+				let destination = destination(server, &op.action);
 				flow
 					.check_async(&op.action, &destination)
 					.await
@@ -180,11 +182,7 @@ impl<'a> McpSecurity<'a> {
 			return Ok(());
 		}
 		if let Some(egress) = self.common.and_then(|config| config.data_egress.as_ref()) {
-			let destination = if op.kind == OperationKind::Tool {
-				format!("{server}/{}", op.action.resource.id)
-			} else {
-				server.to_owned()
-			};
+			let destination = destination(server, &op.action);
 			security_integration_runtime::check_data_egress(
 				egress,
 				&op.action,
@@ -243,6 +241,19 @@ pub(crate) use gateway_mcp::{OperationKind, is_discovery_list, normalize, notifi
 use crate::mcp::upstream::{IncomingRequestContext, IssuedCapability, UpstreamError};
 
 pub(crate) use super::McpEgressContext;
+
+/// Only normalized tool invocations select a tool-specific IFC destination.
+/// All other operations are constrained by the relay-owned server name.
+pub(crate) fn destination<'a>(
+	server: &'a str,
+	action: &security_types::ActionRequest,
+) -> std::borrow::Cow<'a, str> {
+	if action.action.action_type == security_types::ActionType::ToolInvoke {
+		std::borrow::Cow::Owned(format!("{server}/{}", action.resource.id))
+	} else {
+		std::borrow::Cow::Borrowed(server)
+	}
+}
 
 pub(crate) fn mark_egress(
 	request: Option<&JsonRpcRequest<ClientRequest>>,

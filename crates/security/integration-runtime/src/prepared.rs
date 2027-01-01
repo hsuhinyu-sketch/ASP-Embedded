@@ -1,5 +1,5 @@
 //! Prepared static rules and local identity data; provider calls and decisions remain live.
-use super::{AgentIdentityRegistry, SecurityConfig};
+use super::{AgentIdentityRegistry, SecurityConfig, a2a_objects};
 use security_pipeline::PreparedSecurityPipeline;
 use std::sync::Arc;
 
@@ -288,5 +288,35 @@ mod tests {
 			.unwrap_err();
 			assert!(error.contains("ttlSeconds"), "{error}");
 		}
+	}
+}
+
+impl SecurityConfig {
+	/// Explicit startup/embedding initialization; never silently fall back on storage errors.
+	pub fn prepare_a2a_store(&mut self) -> Result<(), String> {
+		self.prepare_runtime_stores()
+	}
+	/// Initialize all configured security stores; the older name remains an embedding alias.
+	pub fn prepare_runtime_stores(&mut self) -> Result<(), String> {
+		self.validate_composition()?;
+		// Only skipped runtime handles change here; the declaration and its identity stay intact.
+		let data = &mut self.data;
+		if let Some(budget) = &mut data.execution_budget {
+			budget.prepare_store()?;
+		}
+		if let Some(flow) = &mut data.cross_component {
+			flow.prepare_store()?;
+		}
+		if let Some(objects) = &mut data.a2a_objects {
+			data.a2a_task_store = a2a_objects::TaskStoreHandle::from_config(objects)?;
+			if let Some(events) = &mut objects.event_recovery {
+				events.prepare_store()?;
+			}
+			data
+				.a2a_task_store
+				.drain_push(objects)
+				.map_err(|e| format!("Push outbox recovery refused: {}", e.rule()))?;
+		}
+		Ok(())
 	}
 }

@@ -1,0 +1,114 @@
+[
+  {
+    "case": "Agent",
+    "id": 1,
+    "method": "message/send",
+    "action": "agentInvoke",
+    "session": null
+  },
+  {
+    "case": "Agent",
+    "id": 2,
+    "method": "tasks/get",
+    "action": "agentInvoke",
+    "session": null
+  },
+  {
+    "case": "Agent",
+    "id": 3,
+    "method": "tasks/cancel",
+    "action": "agentInvoke",
+    "session": null
+  },
+  {
+    "case": "Retrieval",
+    "id": 1,
+    "method": "embedding",
+    "action": "knowledgeRetrieve",
+    "session": null
+  },
+  {
+    "case": "Retrieval",
+    "id": 2,
+    "method": "query",
+    "action": "knowledgeRetrieve",
+    "session": null
+  },
+  {
+    "case": "Sampling",
+    "id": 1,
+    "method": "initialize",
+    "action": null,
+    "session": "sessions"
+  },
+  {
+    "case": "Sampling",
+    "id": 2,
+    "method": "notifications/initialized",
+    "action": null,
+    "session": "sessions"
+  },
+  {
+    "case": "Sampling",
+    "id": 3,
+    "method": "tools/list",
+    "action": "discovery",
+    "session": "sessions"
+  },
+  {
+    "case": "Sampling",
+    "id": 4,
+    "method": "tools/call",
+    "action": "echo",
+    "session": "sessions"
+  },
+  {
+    "case": "Sampling",
+    "id": 5,
+    "method": "tasks/result",
+    "action": "source",
+    "session": "sessions"
+  },
+  {
+    "case": "Sampling",
+    "id": 6,
+    "method": "chat",
+    "action": "model",
+    "session": null
+  },
+  {
+    "case": "Sampling",
+    "id": 7,
+    "method": "answers",
+    "action": "source",
+    "session": "sessions"
+  },
+  {
+    "case": "Lifecycle",
+    "id": 1,
+    "method": "initialize",
+    "action": null,
+    "session": "sessions"
+  },
+  {
+    "case": "Lifecycle",
+    "id": 2,
+    "method": "notifications/initialized",
+    "action": null,
+    "session": "sessions"
+  },
+  {
+    "case": "Lifecycle",
+    "id": 3,
+    "method": "GET",
+    "action": null,
+    "session": "sessions"
+  },
+  {
+    "case": "Lifecycle",
+    "id": 4,
+    "method": "DELETE",
+    "action": null,
+    "session": "sessions"
+  }
+]

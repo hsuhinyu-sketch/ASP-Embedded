@@ -84,7 +84,7 @@ impl Inspection {
 			]),
 		};
 		let store = crate::security_events::store();
-		if self
+		let accepted = if self
 			.config
 			.required_audit
 			.as_ref()
@@ -94,7 +94,11 @@ impl Inspection {
 		} else {
 			store.record(event);
 			allowed
+		};
+		if !accepted {
+			crate::execution_journal::blocked(&self.request_id);
 		}
+		accepted
 	}
 }
 

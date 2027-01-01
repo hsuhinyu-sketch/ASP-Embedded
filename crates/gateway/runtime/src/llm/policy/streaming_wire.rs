@@ -39,7 +39,7 @@ pub(crate) fn validated(body: Body, limit: usize, aws_event_stream: bool) -> Bod
 	} else {
 		let frames = FramedRead::new(
 			reader,
-			tokio_sse_codec::SseDecoder::<Bytes>::with_max_size(limit),
+			gateway_llm::StreamEventDecoder::with_max_size(limit),
 		);
 		Body::from_stream(frames.map(|frame| {
 			let frame = frame.map_err(std::io::Error::other)?;

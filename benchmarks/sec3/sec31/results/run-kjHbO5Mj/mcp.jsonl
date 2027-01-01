@@ -1,0 +1,2 @@
+{"version": 2, "effects": {"echo": 1, "commit": 1}, "selected": {"3": "mcp", "4": "mcp"}, "ends": {"3": "taskAccepted", "4": "transportError"}}
+{"version": 3, "effects": {"echo": 1, "commit": 1}, "selected": {"4": "mcpTask", "5": "mcp"}, "ends": {"4": "taskAccepted", "5": "transportError"}}

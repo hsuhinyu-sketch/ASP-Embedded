@@ -1,0 +1,47 @@
+   Compiling gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.45s
+     Running unittests src/lib.rs (target/debug/deps/gateway_llm-a40081d88cc9f64c)
+
+running 4 tests
+test tests::projection::done_and_finished_choices_reject_more_business_content ... FAILED
+test tests::projection::interleaved_deltas_retain_each_independent_overlap ... FAILED
+test tests::projection::distinct_answers_and_tool_slots_never_form_a_match ... FAILED
+test tests::projection::responses_snapshot_is_not_an_extra_delta ... FAILED
+
+failures:
+
+---- tests::projection::done_and_finished_choices_reject_more_business_content stdout ----
+
+thread 'tests::projection::done_and_finished_choices_reject_more_business_content' (99) panicked at crates/gateway/llm/src/guard/tests.rs:83:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::projection::interleaved_deltas_retain_each_independent_overlap stdout ----
+
+thread 'tests::projection::interleaved_deltas_retain_each_independent_overlap' (100) panicked at crates/gateway/llm/src/guard/tests.rs:58:13:
+["sec", "secother", "secotherret"]
+
+---- tests::projection::distinct_answers_and_tool_slots_never_form_a_match stdout ----
+
+thread 'tests::projection::distinct_answers_and_tool_slots_never_form_a_match' (98) panicked at crates/gateway/llm/src/guard/tests.rs:46:13:
+["sec", "secret"]
+
+---- tests::projection::responses_snapshot_is_not_an_extra_delta stdout ----
+
+thread 'tests::projection::responses_snapshot_is_not_an_extra_delta' (101) panicked at crates/gateway/llm/src/guard/tests.rs:73:5:
+assertion `left == right` failed
+  left: ["hellohellohello"]
+ right: ["hello"]
+
+
+failures:
+    tests::projection::distinct_answers_and_tool_slots_never_form_a_match
+    tests::projection::done_and_finished_choices_reject_more_business_content
+    tests::projection::interleaved_deltas_retain_each_independent_overlap
+    tests::projection::responses_snapshot_is_not_an_extra_delta
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p gateway-llm --lib`

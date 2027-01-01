@@ -1247,6 +1247,7 @@ impl Policy {
 			match r {
 				RegexRule::Builtin { builtin } => {
 					let rec: &dyn pii::Recognizer = match builtin {
+						Builtin::Structured => &pii::Structured,
 						Builtin::Ssn => &*pii::SSN,
 						Builtin::CreditCard => &*pii::CC,
 						Builtin::PhoneNumber => &pii::PHONE,
@@ -1260,6 +1261,13 @@ impl Policy {
 					match &rgx.action {
 						Action::Reject => return Some(RegexResult::Reject),
 						Action::Mask => {
+							if matches!(builtin, Builtin::Structured) {
+								let buf = working.get_or_insert_with(|| original_content.to_string());
+								for hit in results.into_iter().rev() {
+									buf.replace_range(hit.start..hit.end, &format!("<{}>", hit.entity_type));
+								}
+								continue;
+							}
 							let replacement = format!("<{}>", results[0].entity_type);
 							let buf = working.get_or_insert_with(|| original_content.to_string());
 							// Replace in reverse order to avoid index shifting, coalescing overlaps
@@ -1477,6 +1485,7 @@ impl RequestRejection {
 
 #[apply(schema!)]
 pub enum Builtin {
+	Structured,
 	/// U.S. Social Security number pattern.
 	#[serde(rename = "ssn")]
 	Ssn,

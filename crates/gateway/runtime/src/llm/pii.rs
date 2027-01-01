@@ -1,6 +1,7 @@
 //! One request inspection point after enrichment/guards, before provider encoding.
 //! Sampling re-enters this path. Authorization and final-send checks remain Host-owned.
 use super::{AIError, InputFormat, RouteType, types::RequestType};
+use crate::content_inspection::{Inspection, Surface, Verdict};
 use crate::{http::Request, proxy::ProxyError, store::BackendPolicies};
 use security_integration_runtime::SecurityConfig;
 use security_pii::{PiiError, PiiMode};
@@ -13,6 +14,7 @@ mod tests;
 
 #[derive(Clone)]
 struct Bindings {
+	request_id: String,
 	configs: Vec<Arc<SecurityConfig>>,
 	model: String,
 }
@@ -47,6 +49,7 @@ pub(crate) fn install(
 	if configs.is_empty() {
 		return Ok(());
 	}
+	let request_id = crate::security::request_id(req.extensions_mut());
 	if let Some(flow) = flow {
 		req
 			.extensions_mut()
@@ -61,6 +64,7 @@ pub(crate) fn install(
 			record(
 				config,
 				req.extensions(),
+				&request_id,
 				&model,
 				&BTreeMap::new(),
 				false,
@@ -77,7 +81,11 @@ pub(crate) fn install(
 		}
 		return Ok(());
 	}
-	req.extensions_mut().insert(Bindings { configs, model });
+	req.extensions_mut().insert(Bindings {
+		configs,
+		model,
+		request_id,
+	});
 	Ok(())
 }
 
@@ -91,12 +99,11 @@ pub(super) async fn inspect<R: RequestType>(
 		return Ok(false);
 	};
 	for config in &binding.configs {
-		let pii = config.pii.as_ref().ok_or(AIError::PiiInspection)?;
-		let engine = config.pii_runtime.get(pii).ok_or(AIError::PiiInspection)?;
+		let mut inspection = Inspection::bind(config, Surface::Prompt).ok_or(AIError::PiiInspection)?;
+		let pii = inspection.config;
 		// Never disclose a prompt to the detector on an unauthorized model operation.
-		let mut extensions = parts.extensions.clone();
 		let action = security_pipeline::model_invoke_for_identity(
-			crate::security::request_id(&mut extensions),
+			binding.request_id.clone(),
 			crate::security::identity_from_extensions(&parts.extensions),
 			binding.model.clone(),
 		);
@@ -111,13 +118,23 @@ pub(super) async fn inspect<R: RequestType>(
 			let projection = gateway_llm::content::project_request(&body, format)
 				.map_err(|_| PiiError::InvalidResponse)?;
 			let mut replacements = Vec::new();
-			let mut total = 0usize;
+
 			for text in projection.texts() {
-				let outcome = engine.inspect(text).await?;
-				total = total.saturating_add(outcome.findings.len());
-				if total > pii.max_findings {
-					return Err(PiiError::FindingLimit);
-				}
+				let outcome = match inspection.text(text).await? {
+					Verdict::Denied(rule) => {
+						entities.insert(rule.to_owned(), 1);
+						return Ok(None);
+					},
+					Verdict::Inspected {
+						outcome,
+						observed_rule,
+					} => {
+						if let Some(rule) = observed_rule {
+							entities.insert(rule.to_owned(), 1);
+						}
+						outcome
+					},
+				};
 				for finding in outcome.findings {
 					*entities.entry(finding.entity_type).or_default() += 1;
 				}
@@ -154,6 +171,7 @@ pub(super) async fn inspect<R: RequestType>(
 		record(
 			config,
 			&parts.extensions,
+			&binding.request_id,
 			&binding.model,
 			&entities,
 			modified && body.is_some(),
@@ -176,19 +194,20 @@ pub(super) async fn inspect<R: RequestType>(
 fn record(
 	config: &SecurityConfig,
 	extensions: &http::Extensions,
+	request_id: &str,
 	model: &str,
 	entities: &BTreeMap<String, usize>,
 	modified: bool,
 	failure: Option<&str>,
 ) -> Result<(), String> {
 	use crate::security_events::{SecurityEventKind, SecurityTimelineEvent};
-	let mut extensions = extensions.clone();
+
 	let pii = config.pii.as_ref().ok_or("PII configuration missing")?;
 	let denied = pii.mode == PiiMode::Enforce && failure.is_some();
 	let event = SecurityTimelineEvent {
 		sequence: 0,
 		kind: SecurityEventKind::PiiInspection,
-		request_id: crate::security::request_id(&mut extensions),
+		request_id: request_id.to_owned(),
 		timestamp: chrono::Utc::now(),
 		user_id: None,
 		agent_id: None,
@@ -197,7 +216,10 @@ fn record(
 		action: "ModelInvoke:invoke".into(),
 		resource_type: "Model".into(),
 		resource_id: model.into(),
-		policy_id: None,
+		policy_id: entities
+			.keys()
+			.find(|k| k.starts_with("instruction."))
+			.cloned(),
 		policy_version: None,
 		decision: Some(if denied {
 			security_types::DecisionEffect::Deny

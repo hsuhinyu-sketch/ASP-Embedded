@@ -9,13 +9,14 @@ use std::io;
 pub(crate) use client::McpHttpClient;
 pub use openapi::ParseError as OpenAPIParseError;
 use platform_core::prelude::AssertSize;
-use rmcp::model::{ClientNotification, ClientRequest, JsonRpcRequest};
+use rmcp::model::{ClientNotification, ClientRequest};
 use rmcp::transport::TokioChildProcess;
 use rmcp::transport::common::http_header::HEADER_SESSION_ID;
 use security_capability_broker::{CAPABILITY_CONTEXT_HEADER, CAPABILITY_HEADER};
 use thiserror::Error;
 use tokio::process::Command;
 
+use crate::execution_journal::{Evidence, Protocol};
 use crate::mcp::ClientError;
 use crate::mcp::mergestream::Messages;
 use crate::mcp::router::{McpBackendGroup, McpTarget};
@@ -66,6 +67,14 @@ impl IncomingRequestContext {
 			.get::<security_types::RequestContext>()
 			.expect("initialized at MCP ingress")
 			.request_id()
+	}
+	pub(super) fn bound_server(&self, selected: &str) -> Result<&str, UpstreamError> {
+		self
+			.ext
+			.get::<super::McpEgressContext>()
+			.filter(|e| e.server == selected && e.action.request_id == self.security_request_id())
+			.map(|e| e.server.as_str())
+			.ok_or_else(|| UpstreamError::Proxy(ProxyError::AuthorizationFailed))
 	}
 	pub fn extensions_mut(&mut self) -> &mut ::http::Extensions {
 		&mut self.ext
@@ -207,6 +216,49 @@ impl Upstream {
 		}
 	}
 
+	// Observe only adapter handoffs. Local no-ops and session cleanup do not create attempts.
+	async fn auxiliary<T, E: Into<UpstreamError>>(
+		ctx: &IncomingRequestContext,
+		protocol: Protocol,
+		input: Option<String>,
+		work: impl Future<Output = Result<T, E>>,
+	) -> Result<T, UpstreamError> {
+		if !crate::execution_journal::extended() {
+			return work.await.map_err(Into::into);
+		}
+		let head = ctx.as_request();
+		let egress = head
+			.extensions()
+			.get::<super::McpEgressContext>()
+			.ok_or(ProxyError::AuthorizationFailed)?;
+		let mut action = egress.action.clone();
+		action.request_id = ctx.security_request_id().to_owned();
+		let refs = crate::execution_journal::References {
+			config: head
+				.extensions()
+				.get::<crate::execution_journal::ConfigRef>()
+				.cloned(),
+			budget: head
+				.extensions()
+				.get::<crate::execution_budget::ExecutionScope>()
+				.map(|s| s.operation),
+			..Default::default()
+		};
+		let mut ticket =
+			crate::execution_journal::begin(refs, &action, protocol, &egress.server, 0, input)?
+				.ok_or(ProxyError::AuthorizationFailed)?;
+		super::dispatch::current(&head)?;
+		ticket.start()?;
+		super::dispatch::current(&head)?;
+		ticket.evidence = Evidence::Unknown;
+		let result = work.await.map_err(Into::into);
+		ticket.evidence = match &result {
+			Ok(_) if matches!(protocol, Protocol::McpGet) => Evidence::StreamOpened,
+			Ok(_) => Evidence::AdapterReturned,
+			Err(_) => Evidence::TransportError,
+		};
+		result
+	}
 	pub(crate) async fn delete(&self, ctx: &IncomingRequestContext) -> Result<(), UpstreamError> {
 		match &self {
 			Upstream::McpStdio(c) => {
@@ -214,7 +266,7 @@ impl Upstream {
 			},
 			Upstream::McpStreamable(c) => {
 				if c.has_session_id() {
-					c.send_delete(ctx).await?;
+					Self::auxiliary(ctx, Protocol::McpDelete, None, c.send_delete(ctx)).await?;
 				}
 			},
 			Upstream::McpSSE(c) => {
@@ -232,56 +284,159 @@ impl Upstream {
 	) -> Result<mergestream::Messages, UpstreamError> {
 		match &self {
 			Upstream::McpStdio(c) => Ok(c.get_event_stream().await?),
-			Upstream::McpSSE(c) => c.connect_to_event_stream(ctx).await,
-			Upstream::McpStreamable(c) => {
-				mergestream::from_post_response(c.get_event_stream(ctx).await?).map_err(Into::into)
+			Upstream::McpSSE(c) => {
+				Self::auxiliary(ctx, Protocol::McpGet, None, c.connect_to_event_stream(ctx)).await
 			},
+			Upstream::McpStreamable(c) => mergestream::from_post_response(
+				Self::auxiliary(ctx, Protocol::McpGet, None, c.get_event_stream(ctx)).await?,
+			)
+			.map_err(Into::into),
 			Upstream::OpenAPI(_m) => Ok(Messages::pending()),
 		}
 	}
-	pub(crate) async fn generic_stream(
-		&self,
-		request: JsonRpcRequest<ClientRequest>,
-		ctx: &IncomingRequestContext,
+	pub(super) async fn generic_stream(
+		dispatch: super::handler::StreamDispatch<'_>,
 	) -> Result<mergestream::Messages, UpstreamError> {
-		super::dispatch::current(&ctx.as_request())?;
-		if ctx
-			.as_request()
+		let (upstream, request, ctx) = dispatch.into_parts();
+		let head = ctx.as_request();
+		super::dispatch::current(&head)?;
+		if head
 			.extensions()
 			.get::<crate::execution_budget::ExecutionScope>()
 			.is_some()
-			&& matches!(self, Upstream::McpStdio(_))
+			&& matches!(upstream, Upstream::McpStdio(_))
 		{
 			return Err(UpstreamError::InvalidRequest(
 				"executionBudget currently requires HTTP MCP transport".into(),
 			));
 		}
-		match &self {
-			Upstream::McpStdio(c) => Ok(mergestream::Messages::from(
-				Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?,
-			)),
-			Upstream::McpSSE(c) => Ok(mergestream::Messages::from(
-				Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?,
-			)),
-			Upstream::McpStreamable(c) => {
-				let is_init = matches!(&request.request, &ClientRequest::InitializeRequest(_));
-				let res = Box::pin(c.send_request(request, ctx).assert_size::<{ 6 * 1024 }>()).await?;
-				if is_init {
-					let sid = match &res {
-						StreamableHttpPostResponse::Accepted => None,
-						StreamableHttpPostResponse::Json(_, sid) => sid.as_ref(),
-						StreamableHttpPostResponse::Sse(_, sid) => sid.as_ref(),
-					};
-					c.set_session_id(sid.map(|s| s.as_str()), None);
-				}
-				mergestream::from_post_response(res).map_err(Into::into)
-			},
-			Upstream::OpenAPI(c) => {
-				Ok(Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?)
-			},
+		use crate::execution_journal::{self, Evidence, Protocol};
+		use rmcp::model::{ServerJsonRpcMessage as Rpc, ServerResult};
+		let mut pending = if execution_journal::enabled() {
+			let egress = head
+				.extensions()
+				.get::<super::McpEgressContext>()
+				.ok_or(ProxyError::AuthorizationFailed)?;
+			let input =
+				serde_json::to_string(&request.request).map_err(|_| ProxyError::AuthorizationFailed)?;
+			let mut ticket = execution_journal::begin(
+				execution_journal::References {
+					sampling_parent: None,
+					config: head
+						.extensions()
+						.get::<execution_journal::ConfigRef>()
+						.cloned(),
+					budget: head
+						.extensions()
+						.get::<crate::execution_budget::ExecutionScope>()
+						.map(|s| s.operation),
+					credential: head
+						.extensions()
+						.get::<IssuedCapability>()
+						.and_then(|g| g.capability.to_str().ok())
+						.map(crate::security::digest),
+				},
+				&egress.action,
+				if execution_journal::extended()
+					&& head
+						.extensions()
+						.get::<super::session_security::tasks::Ticket>()
+						.is_some()
+				{
+					Protocol::McpTask
+				} else {
+					Protocol::Mcp
+				},
+				&egress.server,
+				0,
+				Some(crate::security::digest(&input)),
+			)?;
+			super::dispatch::current(&head)?;
+			if let Some(t) = &mut ticket {
+				t.start()?;
+				super::dispatch::current(&head)?;
+			}
+			ticket.map(|mut t| {
+				t.evidence = Evidence::Unknown;
+				// A status lookup can deserialize to the same wire shape as a creation.
+				let can_accept = !execution_journal::extended()
+					|| matches!(&request.request, ClientRequest::CallToolRequest(_));
+				(t, request.id.clone(), can_accept)
+			})
+		} else {
+			None
+		};
+		let result: Result<Messages, UpstreamError> = async {
+			match upstream {
+				Upstream::McpStdio(c) => Ok(mergestream::Messages::from(
+					Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?,
+				)),
+				Upstream::McpSSE(c) => Ok(mergestream::Messages::from(
+					Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?,
+				)),
+				Upstream::McpStreamable(c) => {
+					let is_init = matches!(&request.request, &ClientRequest::InitializeRequest(_));
+					let res = Box::pin(c.send_request(request, ctx).assert_size::<{ 6 * 1024 }>()).await?;
+					if is_init {
+						let sid = match &res {
+							StreamableHttpPostResponse::Accepted => None,
+							StreamableHttpPostResponse::Json(_, sid) => sid.as_ref(),
+							StreamableHttpPostResponse::Sse(_, sid) => sid.as_ref(),
+						};
+						c.set_session_id(sid.map(|s| s.as_str()), None);
+					}
+					mergestream::from_post_response(res).map_err(Into::into)
+				},
+				Upstream::OpenAPI(c) => {
+					Ok(Box::pin(c.send_message(request, ctx).assert_size::<{ 6 * 1024 }>()).await?)
+				},
+			}
 		}
+		.await;
+		let Some((mut ticket, id, can_accept)) = pending.take() else {
+			return result;
+		};
+		let stream = result.inspect_err(|_| ticket.evidence = Evidence::TransportError)?;
+		let task_link = if can_accept && execution_journal::extended() {
+			head
+				.extensions()
+				.get::<super::session_security::tasks::Ticket>()
+				.map(|t| t.journal_link())
+		} else {
+			None
+		};
+		let mut active = Some(ticket);
+		Ok(stream.map_server_messages(move |message| {
+			let evidence = match &message {
+				Rpc::Response(resp) if resp.id == id => Some(match &resp.result {
+					ServerResult::CreateTaskResult(_) if can_accept => Evidence::TaskAccepted,
+					ServerResult::CallToolResult(r) if r.is_error == Some(true) => Evidence::ToolError,
+					_ => Evidence::RpcResult,
+				}),
+				Rpc::Error(err) if err.id.as_ref() == Some(&id) => Some(Evidence::RpcError),
+				_ => None,
+			};
+			if let Some(e) = evidence
+				&& let Some(mut t) = active.take()
+			{
+				if matches!(e, Evidence::TaskAccepted)
+					&& let Some(link) = &task_link
+				{
+					t.bind_task(link);
+				}
+				t.evidence = e;
+			}
+			message
+		}))
 	}
 
+	fn aux_digest(input: &impl serde::Serialize) -> Result<Option<String>, ProxyError> {
+		if !crate::execution_journal::extended() {
+			return Ok(None);
+		}
+		let encoded = serde_json::to_string(input).map_err(|_| ProxyError::AuthorizationFailed)?;
+		Ok(Some(crate::security::digest(&encoded)))
+	}
 	pub(crate) async fn generic_notification(
 		&self,
 		request: ClientNotification,
@@ -289,13 +444,31 @@ impl Upstream {
 	) -> Result<(), UpstreamError> {
 		match &self {
 			Upstream::McpStdio(c) => {
-				c.send_notification(request, ctx).await?;
+				Self::auxiliary(
+					ctx,
+					Protocol::McpNotification,
+					Self::aux_digest(&request)?,
+					c.send_notification(request, ctx),
+				)
+				.await?;
 			},
 			Upstream::McpSSE(c) => {
-				c.send_notification(request, ctx).await?;
+				Self::auxiliary(
+					ctx,
+					Protocol::McpNotification,
+					Self::aux_digest(&request)?,
+					c.send_notification(request, ctx),
+				)
+				.await?;
 			},
 			Upstream::McpStreamable(c) => {
-				c.send_notification(request, ctx).await?;
+				Self::auxiliary(
+					ctx,
+					Protocol::McpNotification,
+					Self::aux_digest(&request)?,
+					c.send_notification(request, ctx),
+				)
+				.await?;
 			},
 			Upstream::OpenAPI(_) => {},
 		}
@@ -320,7 +493,14 @@ impl Upstream {
 				"not a reverse response".into(),
 			));
 		}
-		match Box::pin(client.send_message(message, ctx)).await? {
+		match Self::auxiliary(
+			ctx,
+			Protocol::McpReverse,
+			Self::aux_digest(&message)?,
+			Box::pin(client.send_message(message, ctx)),
+		)
+		.await?
+		{
 			StreamableHttpPostResponse::Accepted => Ok(()),
 			_ => Err(UpstreamError::InvalidRequest(
 				"unexpected reverse response acknowledgement".into(),
@@ -400,6 +580,9 @@ impl UpstreamGroup {
 		Ok(())
 	}
 
+	pub(super) fn names(&self) -> impl Iterator<Item = &Strng> {
+		self.by_name.keys()
+	}
 	pub(crate) fn iter_named(&self) -> impl Iterator<Item = (Strng, Arc<upstream::Upstream>)> {
 		self.by_name.iter().map(|(k, v)| (k.clone(), v.clone()))
 	}

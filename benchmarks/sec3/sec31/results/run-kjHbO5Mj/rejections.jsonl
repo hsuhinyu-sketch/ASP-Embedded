@@ -1,0 +1,5 @@
+{"name": "duplicate-end", "rejected": true, "unchanged": true, "sha256": "c2f5830520ad0efd8459aead1f5e229641cc362a5999ce5ea77bd9cc93a60273"}
+{"name": "non-mcp-acceptance", "rejected": true, "unchanged": true, "sha256": "a5bd97fb42b4c47102aeeae4612f772bdbb90aea146d207bfe871858254eac20"}
+{"name": "wrong-initial-end", "rejected": true, "unchanged": true, "sha256": "81f60e5f382c7ed5c207dad38fa2f71fdbacc4cc1787ccf5474a01223032e766"}
+{"name": "without-acceptance", "rejected": true, "unchanged": true, "sha256": "34a2aeba7f8a550f84e575f2d653bccb8da13403ad231ac6c7f7d4e003910556"}
+{"name": "invalid-digest", "rejected": true, "unchanged": true, "sha256": "897f00d522e0d2e078e69864a62e84ef3ed0d3a5f5dc9cc2a05a95b352ab4bb5"}

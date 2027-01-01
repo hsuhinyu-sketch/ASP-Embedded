@@ -22,6 +22,7 @@ pub async fn run(config: Arc<Config>) -> anyhow::Result<Bound> {
 	}
 
 	crate::transport::tls::warn_if_key_log_enabled();
+	crate::execution_journal::initialize()?;
 	// Keep a bounded, redacted projection of security decisions for the administrative API.
 	if let Some(audit) = &config.security_audit {
 		crate::security_events::initialize_managed(10_000, audit.clone())?;
@@ -245,7 +246,19 @@ fn new_data_plane_pool(
 	let span = tracing::span::Span::current();
 	thread::spawn(move || {
 		let _span = span.enter();
-		let runtime = tokio::runtime::Builder::new_multi_thread()
+		let mut builder = tokio::runtime::Builder::new_multi_thread();
+		// Managed Sampling polls a second HTTP proxy inside the MCP response
+		// stream. Unoptimized frames can exhaust the default worker stack.
+		// Keep the nested future cancellation-bound to its parent.
+		#[cfg(all(debug_assertions, feature = "gateway-mcp", feature = "gateway-llm"))]
+		{
+			let minimum = std::env::var("RUST_MIN_STACK")
+				.ok()
+				.and_then(|value| value.parse::<usize>().ok())
+				.unwrap_or_default();
+			builder.thread_stack_size(minimum.max(4 * 1024 * 1024));
+		}
+		let runtime = builder
 			.worker_threads(num_worker_threads)
 			.thread_name_fn(|| {
 				static ATOMIC_ID: AtomicUsize = AtomicUsize::new(0);

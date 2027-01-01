@@ -11,8 +11,8 @@ default = []
 presidio = ["dep:reqwest", "dep:serde_json"]
 
 [dependencies]
+security-pii-patterns = { path = "../pii-patterns" }
 async-trait.workspace = true
-phonenumber.workspace = true
 regex.workspace = true
 serde.workspace = true
 thiserror.workspace = true

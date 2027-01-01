@@ -19,7 +19,7 @@ class DeploymentReport(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temporary.cleanup)
         state = Path(cls.temporary.name)
-        for profile in ("model-gateway", "multi-agent-workflow"):
+        for profile in ("model-gateway", "multi-agent-workflow", "device-assistant"):
             (state / profile).mkdir(mode=0o700)
             (state / profile / "audit").mkdir(mode=0o700)
         jwks = state / "test.json"
@@ -163,6 +163,19 @@ class DeploymentReport(unittest.TestCase):
         self.assertEqual(controls["outputControl"], {"modelResponse": True, "agentArtifact": False, "toolResult": False})
         for bad in (config.replace("private-marker", "["), config.replace("modelResponse", "toolResult")):
             self.invoke(1, "--config", bad, "--validate-only")
+
+    def test_device_content_controls(self):
+        if not PII:
+            self.skipTest("device assistant requires security-pii")
+        example = (ROOT / "examples/profiles/device-assistant.yaml").read_text()
+        enabled = example.replace("mcpTools: false", "mcpTools: true").replace(
+            "instructionGuard: false", "instructionGuard: true")
+        self.assertIn("mcpTools: true", enabled)
+        self.assertIn("instructionGuard: true", enabled)
+        for config in (example, enabled):
+            self.invoke(0, "--config", config, "--validate-only")
+        self.invoke(1, "--config", enabled.replace("backend: native", "backend: presidio"),
+                    "--validate-only")
 
     def test_optional_pii(self):
         config = self.model.replace("mode: enforce", "mode: enforce\n      pii: {mode: enforce}")

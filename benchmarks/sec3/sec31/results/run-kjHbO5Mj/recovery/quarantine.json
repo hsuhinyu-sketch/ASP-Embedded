@@ -1,0 +1,64 @@
+{
+  "case": "quarantine",
+  "reject": [
+    403,
+    403,
+    403
+  ],
+  "rows": [
+    {
+      "kind": "intent",
+      "id": 1,
+      "millis": 1798799345108,
+      "requestId": "2a113a64-bec4-4a5c-b981-c09f100037ff",
+      "operationId": "llm:2a113a64-bec4-4a5c-b981-c09f100037ff",
+      "parentOperationId": null,
+      "attempt": 0,
+      "protocol": "llm",
+      "targetDigest": "dUR1f79MbYfXwVeclQa1SmKk4sCv3Djn5KuPiOeF2bg",
+      "inputDigest": "p8keYDqmx3o2bOq16seiyM5MNmZF0_AljgNRFO0VlwQ",
+      "inputKind": "body",
+      "binding": {
+        "config": {
+          "configDigest": "crjG7NCh9hO5JBv_sb7UtKiivcxuA5dwJ2MqVCgeS9I",
+          "policyDigest": "0603c5535c8f7bea8653544536b28b674e859fb24c0a624a057a7181dff1492d",
+          "mode": "Enforce"
+        },
+        "budgetDigest": null,
+        "credentialDigest": null,
+        "subjectDigest": "jlSz8QO5W7J5IxAZ9HAU_7Zl_YsQGsyg1GMitQTWI8k",
+        "action": "modelInvoke",
+        "resourceDigest": "xWCDcb7Uz2XZ7q8EVfSCq135o2Mt7rn0P6knODIrQWo",
+        "contextDigest": "k5vxtGrwskSZEG5fS6xBNy3ApLbv_fGz5mA7xSZVUSk",
+        "decision": {
+          "policyId": "model",
+          "policyVersion": null,
+          "effect": "allow",
+          "approvalDigest": null,
+          "expires": null
+        }
+      },
+      "trackDelivery": true
+    },
+    {
+      "kind": "end",
+      "id": 1,
+      "millis": 1798799345109,
+      "evidence": "bodyComplete",
+      "status": 200
+    },
+    {
+      "kind": "delivery",
+      "requestId": "2a113a64-bec4-4a5c-b981-c09f100037ff",
+      "millis": 1798799345109,
+      "state": "complete",
+      "status": 200,
+      "bodyBytes": 176,
+      "businessBodyBytes": 176,
+      "responseBodyBytes": 176,
+      "deliveryState": "complete",
+      "terminationReason": "normal"
+    }
+  ],
+  "completed_mock_calls": 1
+}

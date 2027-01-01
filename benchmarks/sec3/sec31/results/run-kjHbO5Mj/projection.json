@@ -1,0 +1,46 @@
+{
+  "release": {
+    "sha256": "454af23261939e8af0d6c029078419b71fa8b018d42ad141e7e1b97db578bd06",
+    "cases": 69,
+    "scenarios": 22,
+    "verified": {
+      "pass": 35,
+      "block": 22,
+      "reject": 9,
+      "partial": 3
+    },
+    "delivery": 69,
+    "modes": {
+      "event": 22,
+      "joined": 22,
+      "crlf": 22,
+      "bytes": 3
+    },
+    "upstreamEvidence": {
+      "bodyComplete": 60,
+      "unknown": 9
+    }
+  },
+  "debug": {
+    "sha256": "d5c79df247faa90190f698826b730c80856a89fb8695229baf6018a51093a422",
+    "cases": 69,
+    "scenarios": 22,
+    "verified": {
+      "pass": 35,
+      "block": 22,
+      "reject": 9,
+      "partial": 3
+    },
+    "delivery": 69,
+    "modes": {
+      "event": 22,
+      "joined": 22,
+      "crlf": 22,
+      "bytes": 3
+    },
+    "upstreamEvidence": {
+      "bodyComplete": 60,
+      "unknown": 9
+    }
+  }
+}

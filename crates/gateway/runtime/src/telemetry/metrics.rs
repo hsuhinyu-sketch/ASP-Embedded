@@ -308,6 +308,13 @@ impl<'a> FilteredRegistry<'a> {
 impl Metrics {
 	pub fn new(registry: &mut Registry, removes: FzHashSet<String>) -> Self {
 		let mut registry = FilteredRegistry { registry, removes };
+		if crate::execution_journal::enabled() {
+			registry.register(
+				"execution_journal_failures",
+				"Execution journal failures by reason, including writer incidents and unconfirmed submissions",
+				crate::execution_journal::failures::FAILURES.clone(),
+			);
+		}
 		registry.register(
 			"build",
 			"Agentgateway build information",

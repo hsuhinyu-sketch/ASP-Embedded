@@ -27,13 +27,13 @@ runtime-base = [
 	"database",
 	"telemetry-otlp",
 ]
-gateway-llm = ["gateway-composition/gateway-llm", "dep:tiktoken-rs", "gateway-llm/protocol", "dep:async-openai"]
+gateway-llm = ["dep:security-pii-patterns", "gateway-composition/gateway-llm", "dep:tiktoken-rs", "gateway-llm/protocol", "dep:async-openai"]
 gateway-a2a = ["gateway-composition/gateway-a2a", "dep:gateway-a2a"]
 gateway-mcp = ["gateway-composition/gateway-mcp", "dep:gateway-mcp", "dep:rmcp"]
 inference-routing = ["gateway-composition/inference-routing", "gateway-llm"]
 security-s1 = ["gateway-composition/security-s1"]
 gateway-rag = ["gateway-composition/gateway-rag", "dep:gateway-rag", "dep:security-rag"]
-security-pii = ["dep:security-pii", "security-integration-runtime/pii"]
+security-pii = ["dep:security-content", "dep:security-pii", "security-integration-runtime/pii"]
 security-pii-presidio = ["security-pii", "security-pii/presidio"]
 gateway-full = [
 	"gateway-llm",
@@ -160,7 +160,8 @@ opentelemetry_sdk = { workspace = true, optional = true }
 parking_lot.workspace = true
 pem.workspace = true
 percent-encoding.workspace = true
-phonenumber.workspace = true
+security-pii-patterns = { path = "../../security/pii-patterns", optional = true }
+security-content = { path = "../../security/content", optional = true }
 pin-project-lite.workspace = true
 ppp.workspace = true
 prometheus-client.workspace = true

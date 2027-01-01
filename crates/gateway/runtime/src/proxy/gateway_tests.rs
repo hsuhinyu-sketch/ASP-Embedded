@@ -52,7 +52,9 @@ fn socket(address: SocketAddr, reuse: bool) -> TcpListener {
 	#[cfg(unix)]
 	socket.set_reuse_port(reuse).unwrap();
 	socket.set_reuse_address(true).unwrap();
-	socket.bind(&address.into()).unwrap();
+	socket
+		.bind(&address.into())
+		.unwrap_or_else(|error| panic!("bind {address} with reuse_port={reuse}: {error}"));
 	socket.listen(32).unwrap();
 	socket.set_nonblocking(true).unwrap();
 	socket.into()
@@ -89,6 +91,25 @@ fn lifecycle_address(id: u8) -> SocketAddr {
 
 #[tokio::test]
 async fn single_listener_removal_releases_port() {
+	// The immediate rebind assertion needs exclusive ownership of the listener.
+	// A concurrent process launch can retain an fd between fork and exec even
+	// with CLOEXEC. Keep this check out of the shared descriptor table.
+	const CHILD: &str = "ASP_LISTENER_REBIND_CHILD";
+	if std::env::var_os(CHILD).is_none() {
+		let name = "proxy::gateway::tests::single_listener_removal_releases_port";
+		let output = std::process::Command::new(std::env::current_exe().unwrap())
+			.args(["--exact", name, "--nocapture"])
+			.env(CHILD, "1")
+			.output()
+			.unwrap();
+		let stdout = String::from_utf8_lossy(&output.stdout);
+		assert!(
+			output.status.success() && stdout.contains("1 passed"),
+			"{stdout}\n{}",
+			String::from_utf8_lossy(&output.stderr)
+		);
+		return;
+	}
 	let pi = context();
 	let services = services(&pi);
 	let (_trigger, drain) = drain::new();

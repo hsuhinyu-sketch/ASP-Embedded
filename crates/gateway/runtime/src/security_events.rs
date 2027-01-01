@@ -339,9 +339,11 @@ impl SecurityEventStore {
 	}
 
 	pub fn record_authorization(&self, event: SecurityEvent) {
+		crate::execution_journal::observe(&event);
 		self.record(Self::authorization_event(event));
 	}
 	pub fn record_authorization_required(&self, event: SecurityEvent) -> Result<(), String> {
+		crate::execution_journal::observe(&event);
 		self.record_checked(Self::authorization_event(event), true)
 	}
 	pub(crate) fn record_content_required(&self, event: SecurityTimelineEvent) -> Result<(), String> {
@@ -915,4 +917,26 @@ mod tests {
 		drop(store);
 		std::fs::remove_dir_all(directory).unwrap();
 	}
+}
+
+/// Rejections before an action exists, or during tool result delivery. No untrusted claims.
+pub(crate) fn gate(request_id: String, rule: &str, action: &str) {
+	let Some(store) = STORE.get() else { return };
+	store.record(SecurityTimelineEvent {
+		sequence: 0,
+		kind: SecurityEventKind::Authorization,
+		request_id,
+		timestamp: Utc::now(),
+		user_id: None,
+		agent_id: None,
+		tenant_id: None,
+		delegation_id: None,
+		action: action.into(),
+		resource_type: "Gateway".into(),
+		resource_id: "local".into(),
+		policy_id: Some(rule.into()),
+		policy_version: None,
+		decision: Some(DecisionEffect::Deny),
+		details: BTreeMap::new(),
+	});
 }

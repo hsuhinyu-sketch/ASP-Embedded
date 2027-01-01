@@ -57,7 +57,9 @@ async fn writeback_requires_an_actual_enforced_mutation() {
 			.await
 			.unwrap();
 		let mut parts = http::Request::new(()).into_parts().0;
+		let request_id = crate::security::request_id(&mut parts.extensions);
 		parts.extensions.insert(Bindings {
+			request_id,
 			configs: vec![Arc::new(config)],
 			model: "local".into(),
 		});

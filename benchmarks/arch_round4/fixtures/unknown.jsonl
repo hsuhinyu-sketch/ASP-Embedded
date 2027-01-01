@@ -1,0 +1,8 @@
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":0,"fact":{"kind":"authorized","binding":7}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":1,"fact":{"kind":"intentCommitted","binding":7}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":2,"fact":{"kind":"sendStarted"}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":3,"fact":{"kind":"headers","status":202}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":4,"fact":{"kind":"accepted"}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":5,"fact":{"kind":"outcomeUnknown","reason":"disconnected"}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":6,"fact":{"kind":"delivery","state":"partial","bytes":12}}
+{"version":1,"key":{"requestId":"req","operationId":"child","parentOperationId":"root","attempt":0},"sequence":7,"fact":{"kind":"reconciled","terminal":5,"result":"succeeded","receipt":8}}

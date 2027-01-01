@@ -12,7 +12,7 @@ use futures_util::FutureExt;
 use http::StatusCode;
 use hyper_util::rt::TokioIo;
 use hyper_util::server::conn::auto;
-use platform_core::drain::{DrainUpgrader, DrainWatcher};
+use platform_core::drain::DrainWatcher;
 use platform_core::prelude::AssertSize;
 use platform_core::readiness::{BlockReady, Ready};
 use platform_core::{drain, strng, telemetry};
@@ -436,45 +436,32 @@ impl Gateway {
 		let _ = started.send(());
 		let component = format!("bind {name}");
 
-		// Desired drain semantics:
-		// A drain will start when SIGTERM is sent.
-		// On drain start, we will want to immediately start suggesting to clients to go away. This is done
-		//  by sending a GOAWAY for HTTP2 and setting `connection: close` for HTTP1.
-		// However, this is race-y. Clients will not know immediately to stop connecting, so we need to continue
-		//  to serve new clients.
-		// Therefor, we should have a minimum drain time and a maximum drain time.
-		// No matter what, we will continue accepting connections for <min time>. Any new connections will
-		// be "discouraged" via disabling keepalive.
-		// After that, we will continue processing connections as long as there are any remaining open.
-		// This handles gracefully serving any long-running requests.
-		// New connections may still be made during this time which we will attempt to serve, though they
-		// are at increased risk of early termination.
+		// run_with_drain owns the minimum grace period and the hard deadline.
+		// Each accepted connection blocks the same drain until its task returns.
 		let mut accept_result = Ok(());
 		let result = &mut accept_result;
+		let force = crate::execution_journal::Force::default();
+		let observer = force.clone();
 		let accept = move |drain: DrainWatcher, force_shutdown: watch::Receiver<()>| async move {
 			// We will need to be able to watch for drains, so take a copy
 			let drain_watch = drain.clone();
-			// Subtle but important: we need to be able to create drain-blockers for each accepted connection.
-			// However, we don't want to block from our listen() loop, or we would never finish.
-			// Having a weak reference allows us to listen() forever without blocking, but create blockers for accepted connections.
-			let (mut upgrader, weak) = drain.into_weak();
-			let (inner_trigger, inner_drain) = drain::new();
-			drop(inner_drain);
-			let handle_stream = |stream: TcpStream, upgrader: &DrainUpgrader| {
+			let handle_stream = |stream: TcpStream, drain: DrainWatcher| {
 				let Ok(mut stream) = Socket::from_tcp(stream) else {
 					// Can fail if they immediately disconnected; not much we can do.
 					return;
 				};
 				stream.with_logging(LoggingMode::Downstream);
 				stream.ext_mut().insert(services.clone());
+				if crate::execution_journal::enabled() {
+					stream.ext_mut().insert(force.clone());
+				}
 				let pi = pi.clone();
-				// We got the connection; make a strong drain blocker.
-				let drain = upgrader.upgrade(weak.clone());
 				let start = Instant::now();
 				let mut force_shutdown = force_shutdown.clone();
 				let name = name.clone();
 				tokio::spawn(telemetry::connection_scope(async move {
 					debug!(bind=?name, "connection started");
+					let _guard = drain.clone();
 					tokio::select! {
 						// We took too long; shutdown now.
 						_ = force_shutdown.changed() => {
@@ -496,10 +483,12 @@ impl Gateway {
 			// hanging the loop. Match on the full Result instead.
 			let drain_mode = loop {
 				tokio::select! {
+					biased;
+					res = &mut wait => break res,
 					res = listener.accept() => match res {
 						Ok((stream, _peer)) => {
 							backoff = BACKOFF_INITIAL;
-							handle_stream(stream, &upgrader);
+							handle_stream(stream, drain.clone());
 						}
 						Err(e) => {
 							if is_accept_error_permanent(&e) {
@@ -523,64 +512,26 @@ impl Gateway {
 							continue;
 						}
 					},
-					res = &mut wait => {
-						break res;
-					}
 				}
 			};
-			upgrader.disable();
-			// Now we are draining. We need to immediately start draining the inner requests
-			// Wait for Min_duration complete AND inner join complete
-			let mode = drain_mode.mode(); // TODO: handle mode differently?
+			// Returning here makes run_with_drain force-close active connections.
+			// Stop accepting, release the listener's own blockers, then let the
+			// outer watcher finish on the last connection or the hard deadline.
+			drop(listener);
 			drop(drain_mode);
-			let drained_for_minimum = async move {
-				tokio::join!(
-					inner_trigger.start_drain_and_wait(mode),
-					tokio::time::sleep(min_deadline)
-				);
-			};
-			tokio::pin!(drained_for_minimum);
-			// We still need to accept new connections during this time though, so race them
-			backoff = BACKOFF_INITIAL;
-			loop {
-				tokio::select! {
-					res = listener.accept() => match res {
-						Ok((stream, _peer)) => {
-							backoff = BACKOFF_INITIAL;
-							handle_stream(stream, &upgrader);
-						}
-						Err(e) => {
-							if is_accept_error_permanent(&e) {
-								error!(bind=?name, "fatal accept error during drain, stopping listener: {e}");
-								*result = Err(e.into());
-								return;
-							}
-							if is_accept_error_per_connection(&e) {
-								debug!(bind=?name, "per-connection accept error during drain: {e}");
-								continue;
-							}
-							warn!(bind=?name, "accept error during drain: {e}");
-							let jittered = Duration::from_millis(
-								rand::rng().random_range(0..=backoff.as_millis() as u64)
-							);
-							tokio::select! {
-								_ = tokio::time::sleep(jittered) => {},
-								_ = &mut drained_for_minimum => { return; }
-							}
-							backoff = (backoff * 2).min(BACKOFF_MAX);
-							continue;
-						}
-					},
-					_ = &mut drained_for_minimum => {
-						// We are done! exit.
-						// This will stop accepting new connections
-						return;
-					}
-				}
-			}
+			drop(drain);
+			std::future::pending::<()>().await;
 		};
 
-		drain::run_with_drain(component, drain, max_deadline, min_deadline, accept).await;
+		drain::run_with_drain_observed(
+			component,
+			drain,
+			max_deadline,
+			min_deadline,
+			move |reason| observer.signal(reason),
+			accept,
+		)
+		.await;
 		accept_result
 	}
 

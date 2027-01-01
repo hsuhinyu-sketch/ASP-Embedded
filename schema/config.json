@@ -4179,6 +4179,12 @@
     "Builtin": {
       "oneOf": [
         {
+          "type": "string",
+          "enum": [
+            "structured"
+          ]
+        },
+        {
           "description": "U.S. Social Security number pattern.",
           "type": "string",
           "const": "ssn"
@@ -10306,6 +10312,62 @@
         "security": {
           "description": "Common security controls applied to every enabled gateway in this AI system.",
           "properties": {
+            "pii": {
+              "description": "Optional text inspection. Requires the security-pii build feature when active.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "mode": {
+                  "enum": [
+                    "disabled",
+                    "audit",
+                    "shadow",
+                    "enforce"
+                  ],
+                  "default": "enforce"
+                },
+                "backend": {
+                  "enum": [
+                    "native",
+                    "presidio"
+                  ],
+                  "default": "native"
+                },
+                "mcpTools": {
+                  "description": "Inspect tool argument values and tool results with the native detector.",
+                  "type": "boolean",
+                  "default": false
+                },
+                "instructionGuard": {
+                  "description": "Check model request text and opted-in tool output for conflicting instructions.",
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "if": {
+                "properties": {
+                  "mcpTools": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "mcpTools"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "backend": {
+                    "const": "native"
+                  }
+                }
+              }
+            },
             "crossComponent": {
               "properties": {
                 "restrictUntrustedPayloads": {
@@ -10367,7 +10429,8 @@
                   "description": "Built-in rules used when indirectInstructionPatterns is omitted.",
                   "enum": [
                     "legacy",
-                    "contextual"
+                    "contextual",
+                    "signals"
                   ],
                   "default": "legacy"
                 }

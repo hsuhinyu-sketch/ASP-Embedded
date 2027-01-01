@@ -246,7 +246,7 @@ fn ai_system_rag_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
 				"properties": {
 					"ruleSet": {
 						"description": "Built-in rules used when indirectInstructionPatterns is omitted.",
-						"enum": ["legacy", "contextual"],
+						"enum": ["legacy", "contextual", "signals"],
 						"default": "legacy"
 					}
 				}
@@ -259,6 +259,19 @@ fn ai_system_rag_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
 fn ai_system_security_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
 	schemars::json_schema!({
 		"properties": {
+			"pii": {
+				"description": "Optional text inspection. Requires the security-pii build feature when active.",
+				"type": ["object", "null"],
+				"properties": {
+					"enabled": {"type":"boolean","default":true},
+					"mode": {"enum":["disabled","audit","shadow","enforce"],"default":"enforce"},
+					"backend": {"enum":["native","presidio"],"default":"native"},
+					"mcpTools": {"type":"boolean","default":false,"description":"Inspect tool argument values and tool results with the native detector."},
+					"instructionGuard": {"type":"boolean","default":false,"description":"Check model request text and opted-in tool output for conflicting instructions."}
+				},
+				"if": {"required":["mcpTools"],"properties":{"mcpTools":{"const":true}}},
+				"then": {"properties":{"backend":{"const":"native"}}}
+			},
 			"crossComponent": {
 				"properties": {
 					"restrictUntrustedPayloads": {
@@ -2196,7 +2209,11 @@ fn validate_gateway_capabilities_for_profile(
 			{
 				bail!("{prefix}.security.outputControl requires each selected gateway");
 			}
-			if security_integration_runtime::pii::active(security.pii.as_ref()) && system.llm.is_none() {
+			if security_integration_runtime::pii::active(security.pii.as_ref())
+				&& system.llm.is_none()
+				&& !(system.mcp.is_some()
+					&& security_integration_runtime::pii::tools(security.pii.as_ref()))
+			{
 				bail!("{prefix}.security.pii requires the LLM gateway");
 			}
 			crate::capabilities::validate_security(security, profile).map_err(anyhow::Error::msg)?;

@@ -19,6 +19,8 @@ pub(crate) fn validate_security(
 		return Err("PII support is not compiled; enable security-pii".into());
 	}
 	if security_integration_runtime::pii::active(config.pii.as_ref())
+		&& !(profile.supports(GatewayCapability::Mcp)
+			&& security_integration_runtime::pii::tools(config.pii.as_ref()))
 		&& !profile.supports(GatewayCapability::Llm)
 	{
 		return Err("PII model egress requires LLM support; enable gateway-llm".into());

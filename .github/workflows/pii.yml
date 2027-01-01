@@ -38,6 +38,7 @@ jobs:
           key: pii
       - name: Native component and feature-disabled configuration
         run: |
+          cargo test --locked -p security-content -p security-pii-patterns -p security-pipeline
           cargo test --locked -p security-pii --no-default-features
           cargo test --locked -p gateway-rag --no-default-features
           cargo test --locked -p security-integration-runtime --no-default-features --lib pii::tests
@@ -48,6 +49,7 @@ jobs:
       - name: Native PII without Analyzer support
         run: |
           cargo build --locked -p ai-security-platform-app --no-default-features --features gateway-full,security-a2a-sqlite,security-pii,tls-aws-lc --bin ai-security-platform
+          python3 tests/protocol/check_security_report.py --binary target/debug/ai-security-platform --pii
           python3 tests/protocol/run_full_tcp.py --launcher sudo --profile pii-native --rounds 3 --binary target/debug/ai-security-platform --report target/pii-evidence/pii-native.json
       - name: Build selected gateway
         run: cargo build --locked -p ai-security-platform-app --no-default-features --features gateway-rag,gateway-llm,gateway-mcp,security-s1,security-pii-presidio,tls-aws-lc --bin ai-security-platform

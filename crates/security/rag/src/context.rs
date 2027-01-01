@@ -39,6 +39,7 @@ pub enum ContextGuardRuleSet {
 	#[default]
 	Legacy,
 	Contextual,
+	Signals,
 }
 
 impl ContextGuardRuleSet {
@@ -177,6 +178,7 @@ pub struct ContextGuard {
 }
 
 enum InstructionRules {
+	Signals,
 	Literal(Vec<String>),
 	Contextual,
 }
@@ -197,6 +199,7 @@ impl ContextGuard {
 						.collect(),
 				)
 			},
+			None if config.rule_set == ContextGuardRuleSet::Signals => InstructionRules::Signals,
 			None if config.rule_set == ContextGuardRuleSet::Contextual => InstructionRules::Contextual,
 			None => InstructionRules::Literal(DEFAULT_INDIRECT_INSTRUCTIONS.map(str::to_owned).into()),
 		};
@@ -357,6 +360,10 @@ impl ContextGuard {
 
 	fn indirect_instruction_rule(&self, content: &str) -> Option<String> {
 		let matched = match &self.instructions {
+			InstructionRules::Signals => {
+				return security_content::detect(content, security_content::Source::RetrievedDocument)
+					.map(String::from);
+			},
 			InstructionRules::Literal(patterns) if patterns.is_empty() => None,
 			InstructionRules::Literal(patterns) => {
 				let normalized = content.to_lowercase();

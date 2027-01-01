@@ -1,0 +1,19 @@
+test_cancelled_execution_stops_pending_model_and_parallel_result (__main__.Sampling.test_cancelled_execution_stops_pending_model_and_parallel_result) ... ok
+test_configuration_revocation_stops_pending_model (__main__.Sampling.test_configuration_revocation_stops_pending_model) ... ok
+test_different_allowing_model_configuration_never_dispatches_sampling (__main__.Sampling.test_different_allowing_model_configuration_never_dispatches_sampling) ... ok
+test_disabled_sampling_and_cross_tenant_never_dispatch (__main__.Sampling.test_disabled_sampling_and_cross_tenant_never_dispatch) ... ok
+test_equal_configuration_in_distinct_protocol_systems_allows_sampling (__main__.Sampling.test_equal_configuration_in_distinct_protocol_systems_allows_sampling) ... ok
+test_excessive_tokens_never_call_model (__main__.Sampling.test_excessive_tokens_never_call_model) ... ok
+test_failed_and_lost_model_responses_never_retry_or_replay (__main__.Sampling.test_failed_and_lost_model_responses_never_retry_or_replay) ... ok
+test_foreign_model_never_calls_model (__main__.Sampling.test_foreign_model_never_calls_model) ... ok
+test_managed_sampling_round_trip_once (__main__.Sampling.test_managed_sampling_round_trip_once) ... ok
+test_model_policy_denial_never_calls_model (__main__.Sampling.test_model_policy_denial_never_calls_model) ... ok
+test_remote_pdp_failure_is_fail_closed_for_model_dispatch (__main__.Sampling.test_remote_pdp_failure_is_fail_closed_for_model_dispatch) ... ok
+test_required_audit_quarantine_denies_model_dispatch (__main__.Sampling.test_required_audit_quarantine_denies_model_dispatch) ... ok
+test_timeout_drops_model_without_reply (__main__.Sampling.test_timeout_drops_model_without_reply) ... ok
+test_unregistered_local_port_never_becomes_a_network_destination (__main__.Sampling.test_unregistered_local_port_never_becomes_a_network_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 11.799s
+
+OK

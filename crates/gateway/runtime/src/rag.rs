@@ -249,18 +249,34 @@ async fn build_router(
 			.await
 			.map_err(|error| anyhow::anyhow!("RAG JWT configuration for '{}': {error}", system.name))?,
 	);
-	let backend = Arc::new(
-		system
-			.gateway
-			.build_qdrant_backend(
-				reqwest::Client::builder()
-					.redirect(reqwest::redirect::Policy::none())
-					.no_proxy()
-					.timeout(std::time::Duration::from_secs(30))
-					.build()?,
-			)
-			.map_err(|error| anyhow::anyhow!("RAG backend for '{}': {error}", system.name))?,
-	);
+	let backend = system
+		.gateway
+		.build_qdrant_backend(
+			reqwest::Client::builder()
+				.redirect(reqwest::redirect::Policy::none())
+				.no_proxy()
+				.timeout(std::time::Duration::from_secs(30))
+				.build()?,
+		)
+		.map_err(|error| anyhow::anyhow!("RAG backend for '{}': {error}", system.name))?;
+	let backend = if crate::execution_journal::extended() {
+		let embedding = system.gateway.embedding.endpoint.clone();
+		let database = system.gateway.qdrant.endpoint.clone();
+		backend.with_retrieval_observer(Arc::new(move |stage, filter, hash| {
+			use crate::execution_journal::Protocol;
+			use gateway_rag::qdrant::RetrievalStage;
+			let (protocol, target) = match stage {
+				RetrievalStage::Embedding => (Protocol::RagEmbedding, &embedding),
+				RetrievalStage::Query => (Protocol::RagQuery, &database),
+			};
+			RETRIEVAL
+				.try_with(|scope| scope.begin(protocol, target, &filter.corpus_id, hash))
+				.map_err(|_| "missing retrieval scope".to_string())?
+		}))
+	} else {
+		backend
+	};
+	let backend = Arc::new(backend);
 	let lifecycle: Option<Arc<dyn security_rag::lifecycle::DocumentLifecycle>> = {
 		#[cfg(feature = "security-rag-sqlite")]
 		let sqlite = system
@@ -371,6 +387,62 @@ struct RagAuthState {
 	security: Arc<security_integration_runtime::SecurityConfig>,
 	lease: gateway_contracts::ConfigLease,
 }
+struct RetrievalScope {
+	request_id: String,
+	identity: GatewayIdentity,
+	security: Arc<security_integration_runtime::SecurityConfig>,
+	lease: gateway_contracts::ConfigLease,
+	expires: Option<i64>,
+}
+tokio::task_local! {static RETRIEVAL:RetrievalScope;}
+impl RetrievalScope {
+	fn begin(
+		&self,
+		protocol: crate::execution_journal::Protocol,
+		target: &str,
+		corpus: &str,
+		hash: &str,
+	) -> Result<gateway_rag::qdrant::Completion, String> {
+		use crate::execution_journal::{self, Evidence};
+		let action = security_pipeline::knowledge_retrieve_for_identity(
+			&self.request_id,
+			self.identity.clone(),
+			corpus,
+		);
+		let mut ticket = execution_journal::begin(
+			execution_journal::References {
+				config: execution_journal::ConfigRef::new(&self.security),
+				..Default::default()
+			},
+			&action,
+			protocol,
+			target,
+			0,
+			Some(hash.to_owned()),
+		)
+		.map_err(|_| "retrieval intent unavailable".to_string())?
+		.ok_or("missing execution journal")?;
+		if !self.lease.is_current() || credential_is_expired(self.expires) {
+			return Err("retrieval scope expired".into());
+		}
+		ticket
+			.start()
+			.map_err(|_| "retrieval send unavailable".to_string())?;
+		if !self.lease.is_current() || credential_is_expired(self.expires) {
+			return Err("retrieval scope expired".into());
+		}
+		ticket.evidence = Evidence::Unknown;
+		Ok(Box::new(move |ok| {
+			let mut ticket = ticket;
+			ticket.evidence = if ok {
+				Evidence::Retrieved
+			} else {
+				Evidence::Unknown
+			};
+			drop(ticket);
+		}))
+	}
+}
 async fn verify_rag_jwt(
 	State(state): State<Arc<RagAuthState>>,
 	mut request: Request,
@@ -403,25 +475,53 @@ async fn verify_rag_jwt(
 		.insert(gateway_rag::VerifiedGatewayIdentity(identity_from_claims(
 			&claims,
 		)));
+	let (trace, scope) =
+		if crate::execution_journal::extended() && request.uri().path() == "/v1/rag/query" {
+			let Ok(trace) = crate::execution_journal::ResponseTrace::start(&mut request) else {
+				return StatusCode::SERVICE_UNAVAILABLE.into_response();
+			};
+			(
+				trace,
+				Some(RetrievalScope {
+					request_id: crate::security::request_id(request.extensions_mut()),
+					identity: identity_from_claims(&claims),
+					security: state.security.clone(),
+					lease: state.lease.clone(),
+					expires,
+				}),
+			)
+		} else {
+			(None, None)
+		};
+	let work = async move {
+		match scope {
+			Some(scope) => RETRIEVAL.scope(scope, next.run(request)).await,
+			None => next.run(request).await,
+		}
+	};
 	let mut lease = state.lease.clone();
 	let response = tokio::select! {
 		biased;
 		_ = lease.changed() => return StatusCode::FORBIDDEN.into_response(),
 		_ = credential_expired(expires) => return StatusCode::FORBIDDEN.into_response(),
-		response = next.run(request) => response,
+		response = work => response,
 	};
 	if !state.lease.is_current() || credential_is_expired(expires) {
 		return StatusCode::FORBIDDEN.into_response();
 	}
 	let (parts, body) = response.into_parts();
-	Response::from_parts(
+	let response = Response::from_parts(
 		parts,
 		axum::body::Body::new(service::RevocableBody::new(
 			body,
 			state.lease.clone(),
 			expires,
 		)),
-	)
+	);
+	match trace {
+		Some(t) => t.wrap(response),
+		None => response,
+	}
 }
 
 fn credential_is_expired(expires: Option<i64>) -> bool {

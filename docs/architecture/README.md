@@ -22,6 +22,36 @@ MCP 的 `securityPipeline` 兼容声明在 Host 装配时归一成固定 Enforce
 
 Host 的 [LLM 请求准备阶段](../../crates/gateway/runtime/src/proxy/llm_request.rs)集中处理 Provider 请求转换、连接路径设置、Token 限流和响应控制准备。PII 与内容控制共用协议组件的路由支持判断；不支持的控制保持原拒绝和审计语义。准备结果只描述请求适配，最终授权、预算、配置失效检查和模型请求发送继续由共享 Host 执行链负责。
 
+### 运行时职责与执行顺序
+
+- 配置声明位于 `security/integration-runtime/src/declaration.rs`，组合和依赖端点检查位于 `validation.rs`，运行时存储与执行准备位于 `prepared.rs`。公开的 `SecurityConfigData` 仍保留跳过序列化的兼容句柄，配置身份及失效逻辑沿用原实现。
+- LLM 与 MCP 在 `gateway/runtime/src/content_inspection.rs` 绑定已就绪引擎。每次投影独立累计发现数，LLM 按请求、MCP 按参数对象或单个返回文本项及结构化内容分别计算。协议层负责超时、写回和审计。MCP 参数不启用指令信号，工具结果仅在强制模式启用该信号。RAG 继续按检索来源调用同步检测器。
+- LLM 安装内容检查时将网关请求 ID 绑定到检查配置，模型检查前授权与检查事件复用该 ID。最终发送仍独立授权。请求 ID 只做关联，不能代替身份、预算、配置版本或一次性凭证。
+- MCP 单目标路径在 `gateway/runtime/src/mcp/single.rs` 完成参数处理、任务接纳、授权、目标过滤、车辆控制和预算绑定。私有的 `Admitted` 持有原目标、请求和上下文，按值消费后执行订阅准备、发送及响应保护。任务接纳句柄由响应流持有。反向调用、HTTP 和 stdio 的最终检查继续由各自原路径执行。
+
+### MCP 发送、信息流与任务有效期
+
+1. 单目标及扇出 JSON-RPC 请求均经 Relay 创建 `StreamDispatch`。绑定核对目标名和网关请求 ID，按值传给上游。扇出仅接纳协议组件声明的扇出方法，逐目标授权的候选上下文相互隔离。共享请求钩子完成后，所有分支先完成绑定，再并行发送。每个响应使用对应分支的上下文。上游传输失败策略仍按原配置执行。
+2. `mcp/security.rs::destination` 为已有信息流策略生成目标。调用工具取服务名和工具名组成的路径，其余操作取服务名。模型、检索、工具与代理的访问权限仍由各自策略判定。这里沿用已有 RAG 上下文分类，没有新增自由文本来源推断。
+3. 异步工具任务在远程授权前后及最终 HTTP 发送前复核有效期、取消状态和当前会话登记。登记按原记录引用核对，锁只覆盖查表，不跨异步等待。取消后禁止读取结果，清理取消继续受原有一次发送约束。最终检查结束后与远端执行之间没有跨进程事务保证。
+
+该发送接口覆盖单目标和扇出请求。通知、反向响应、GET/DELETE 和 A2A 使用原有执行路径。
+
+## 安全领域依赖边界
+
+| 组件 | 职责 | 按需装配 |
+| --- | --- | --- |
+| `security-types` | 身份、动作、资源和共享值 | 无检测器依赖 |
+| `security-pii-patterns` | 同步格式识别、校验和电话元数据准备 | LLM 内置正则守卫或 Native 引擎 |
+| `security-pii` | 检测器选择、限制、结果归一化和脱敏策略 | `security-pii`，Presidio 另选 |
+| `security-content` | 接收调用方指定的来源，返回稳定的指令信号 ID | RAG 或 `security-pii` |
+| `security-pipeline::capability` | 进程内签发、绑定、消费及容量回收 | 通过原有 crate 根路径导出 |
+| `security-capability-broker` | 独立服务的线协议、主体和存储接口 | 与进程内状态机不共享令牌表 |
+
+同步识别器不执行网络请求。Legacy 守卫和 Native 共享格式与校验，保留原有电话候选、地区及自定义表达式语义。协议适配器负责选择送检文本和处理拒止。运行时保留授权、审计、最终目标及派发检查。新增内容来源应显式选择 `security_content::Source`，不得直接信任报文内的来源声明。
+
+运行 `python3 tests/protocol/check_boundaries.py` 检查工作区依赖方向和各场景的实际 Cargo 依赖。新算法不应进入基础值类型或引入协议实现间的反向依赖。
+
 ## Schema 维护
 
 Rust 类型及其序列化声明是配置和 Admin Schema 的来源。修改字段、校验范围或序列化契约后运行 `cargo xtask schema`，再运行只读的 `cargo xtask schema --check`；后者在文件缺失或过期时失败并列出文件，不改写产物。生成器使用完整默认能力组合，配置采用反序列化契约，Admin dump 采用序列化契约；单场景构建仍由 Host 验证实际编译能力。

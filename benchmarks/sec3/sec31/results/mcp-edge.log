@@ -1,0 +1,264 @@
+warning: methods `check_push_checkpoint` and `check_push_size` are never used
+   --> crates/security/integration-runtime/src/a2a_objects/events.rs:249:16
+    |
+248 | impl EventStore {
+    | --------------- methods in this implementation
+249 |     pub(super) fn check_push_checkpoint(&self, source: &str, serial: u64) -> Result<(), ObjectError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+261 |     pub(super) fn check_push_size(&self, delivery: &PushDelivery) -> Result<(), ObjectError> {
+    |                   ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `security-integration-runtime` (lib) generated 1 warning
+    Checking gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+    Checking ai-security-platform-runtime v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/runtime)
+warning: variable does not need to be mutable
+   --> crates/gateway/runtime/src/mcp/session_security.rs:605:11
+    |
+605 |                         let mut message = message?;
+    |                             ----^^^^^^^
+    |                             |
+    |                             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/gateway/runtime/src/proxy/route_dispatch.rs:66:3
+   |
+66 |         mut self,
+   |         ----^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `realtime_guard_context`
+    --> crates/gateway/runtime/src/proxy/httpproxy.rs:1836:2
+     |
+1836 |     realtime_guard_context: Option<RealtimeGuardContext>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_realtime_guard_context`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `route_policies`
+    --> crates/gateway/runtime/src/proxy/httpproxy.rs:2404:2
+     |
+2404 |     route_policies: Arc<store::LLMRequestPolicies>,
+     |     ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_route_policies`
+
+warning: unused variable: `route_path`
+    --> crates/gateway/runtime/src/proxy/httpproxy.rs:2407:2
+     |
+2407 |     route_path: Option<RoutePath<'_>>,
+     |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_route_path`
+
+warning: method `fork_call` is never used
+   --> crates/gateway/runtime/src/execution_budget.rs:286:16
+    |
+284 | impl ExecutionScope {
+    | ------------------- method in this implementation
+285 |     /// Same ledger/owner/config/deadline; a distinct nested logical model invocation.
+286 |     pub(crate) fn fork_call(&self) -> Self {
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `binding`, `task`, `rpc_id`, `ledger`, `authorize`, and `receipt` are never used
+   --> crates/gateway/runtime/src/execution_budget/cleanup.rs:179:9
+    |
+158 | impl CleanupScope {
+    | ----------------- methods in this implementation
+...
+179 |     pub fn binding(&self) -> String {
+    |            ^^^^^^^
+...
+184 |     pub fn task(&self) -> &str {
+    |            ^^^^
+...
+187 |     pub fn rpc_id(&self) -> &str {
+    |            ^^^^^^
+...
+193 |     pub fn ledger(&self) -> Result<Arc<dyn CleanupLedger>, ProxyError> {
+    |            ^^^^^^
+...
+196 |     pub fn authorize(&self, config: &SecurityConfig) -> Result<(), ProxyError> {
+    |            ^^^^^^^^^
+...
+229 |     pub fn receipt(&self, result: CleanupResult) -> Response {
+    |            ^^^^^^^
+
+warning: associated function `unpriced` is never used
+  --> crates/gateway/runtime/src/llm/cost/mod.rs:41:5
+   |
+40 | impl CostProjection {
+   | ------------------- associated function in this implementation
+41 |     fn unpriced(status: CostLookupStatus) -> Self {
+   |        ^^^^^^^^
+
+warning: variants `Model` and `Artifact` are never constructed
+  --> crates/gateway/runtime/src/output_control.rs:10:2
+   |
+ 9 | pub(crate) enum Scope {
+   |                 ----- variants in this enum
+10 |     Model,
+   |     ^^^^^
+11 |     Tool,
+12 |     Artifact,
+   |     ^^^^^^^^
+   |
+   = note: `Scope` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `LlmRouteResolved`, `LlmRequestDetected`, and `LlmStreamingTranslation` are never constructed
+   --> crates/gateway/runtime/src/proxy/dtrace.rs:362:2
+    |
+313 | pub enum MessageType {
+    |          ----------- variants in this enum
+...
+362 |     LlmRouteResolved {
+    |     ^^^^^^^^^^^^^^^^
+...
+366 |     LlmRequestDetected {
+    |     ^^^^^^^^^^^^^^^^^^
+...
+373 |     LlmStreamingTranslation {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `MessageType` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: methods `llm_route_resolved`, `llm_request_detected`, and `llm_streaming_translation` are never used
+   --> crates/gateway/runtime/src/proxy/dtrace.rs:739:9
+    |
+559 | impl DebugTracer {
+    | ---------------- methods in this implementation
+...
+739 |     pub fn llm_route_resolved(&self, provider: String, route_type: String) {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+745 |     pub fn llm_request_detected(
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+761 |     pub fn llm_streaming_translation(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `prompt_guard`, `policy_client`, and `req_headers` are never read
+    --> crates/gateway/runtime/src/proxy/httpproxy.rs:4212:2
+     |
+4211 | struct RealtimeGuardContext {
+     |        -------------------- fields in this struct
+4212 |     prompt_guard: crate::llm::policy::PromptGuard,
+     |     ^^^^^^^^^^^^
+4213 |     policy_client: PolicyClient,
+     |     ^^^^^^^^^^^^^
+4214 |     req_headers: ::http::HeaderMap,
+     |     ^^^^^^^^^^^
+     |
+     = note: `RealtimeGuardContext` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: field `metrics` is never read
+  --> crates/gateway/runtime/src/proxy/policy_client.rs:72:2
+   |
+70 | struct PolicyClientState {
+   |        ----------------- field in this struct
+71 |     execution: Arc<dyn PolicyExecution>,
+72 |     metrics: Arc<Metrics>,
+   |     ^^^^^^^
+
+warning: method `record_guardrail_check` is never used
+   --> crates/gateway/runtime/src/proxy/policy_client.rs:119:16
+    |
+ 86 | impl PolicyClient {
+    | ----------------- method in this implementation
+...
+119 |     pub(crate) fn record_guardrail_check(&self, phase: GuardrailPhase, action: GuardrailAction) {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `authorize_a2a_push`, `context_bindings`, `a2a_recovery_binding`, `artifact_visible`, and `authorize_artifact_download` are never used
+   --> crates/gateway/runtime/src/proxy/routing_security.rs:37:15
+    |
+ 35 | impl Guards {
+    | ----------- methods in this implementation
+ 36 |     /// A child cannot silently replace a declared async protocol contract.
+ 37 |     pub async fn authorize_a2a_push(
+    |                  ^^^^^^^^^^^^^^^^^^
+...
+ 99 |     pub fn context_bindings(&self) -> Result<Vec<String>, ProxyError> {
+    |            ^^^^^^^^^^^^^^^^
+...
+109 |     pub fn a2a_recovery_binding(&self) -> Result<String, ProxyError> {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+158 |     pub(crate) fn artifact_visible(
+    |                   ^^^^^^^^^^^^^^^^
+...
+176 |     pub async fn authorize_artifact_download(
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `prefilter_async` and `candidate_error` are never used
+   --> crates/gateway/runtime/src/proxy/routing_security.rs:436:15
+    |
+377 | impl Guard {
+    | ---------- methods in this implementation
+...
+436 |     pub async fn prefilter_async(&self, target: Option<&Target>) -> Result<(), CandidateDenial> {
+    |                  ^^^^^^^^^^^^^^^
+...
+451 |     fn candidate_error(&self, target: Option<&Target>, error: ProxyError) -> CandidateDenial {
+    |        ^^^^^^^^^^^^^^^
+
+warning: method `record_rag_stage` is never used
+   --> crates/gateway/runtime/src/security_events.rs:381:9
+    |
+107 | impl SecurityEventStore {
+    | ----------------------- method in this implementation
+...
+381 |     pub fn record_rag_stage(
+    |            ^^^^^^^^^^^^^^^^
+
+warning: methods `recovery_binding`, `current`, and `classification` are never used
+  --> crates/gateway/runtime/src/security_flow.rs:37:9
+   |
+29 | impl FlowAccess {
+   | --------------- methods in this implementation
+...
+37 |     pub fn recovery_binding(&self) -> Result<String, ProxyError> {
+   |            ^^^^^^^^^^^^^^^^
+...
+45 |     pub fn current(&self) -> Result<(), ProxyError> {
+   |            ^^^^^^^
+...
+66 |     pub(crate) fn classification(&self) -> Result<DataClassification, ProxyError> {
+   |                   ^^^^^^^^^^^^^^
+
+warning: function `resolve` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:189:4
+    |
+189 | fn resolve(
+    |    ^^^^^^^
+
+warning: function `prepare` is never used
+   --> crates/gateway/runtime/src/security_flow.rs:312:15
+    |
+312 | pub(crate) fn prepare(
+    |               ^^^^^^^
+
+warning: field `output` is never read
+   --> crates/gateway/runtime/src/store/binds.rs:604:13
+    |
+603 | pub struct LLMResponsePolicies {
+    |            ------------------- field in this struct
+604 |     pub(crate) output: Vec<crate::output_control::Inspection>,
+    |                ^^^^^^
+    |
+    = note: `LLMResponsePolicies` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: variant `AIProviderPolicies` is never constructed
+    --> crates/gateway/runtime/src/types/local.rs:1507:2
+     |
+1503 | enum InferenceRoutingScope {
+     |      --------------------- variant in this enum
+...
+1507 |     AIProviderPolicies,
+     |     ^^^^^^^^^^^^^^^^^^
+
+warning: `ai-security-platform-runtime` (lib) generated 22 warnings (run `cargo fix --lib -p ai-security-platform-runtime` to apply 5 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.48s

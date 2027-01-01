@@ -53,6 +53,10 @@ pub struct PiiConfig {
 	#[serde(default = "yes")]
 	pub enabled: bool,
 	#[serde(default)]
+	pub mcp_tools: bool,
+	#[serde(default)]
+	pub instruction_guard: bool,
+	#[serde(default)]
 	pub mode: PiiMode,
 	#[serde(default)]
 	pub backend: DetectorBackend,
@@ -80,7 +84,8 @@ impl PiiConfig {
 		self.enabled && self.mode != PiiMode::Disabled
 	}
 	pub fn validate(&self) -> Result<(), PiiError> {
-		if self.language.is_empty()
+		if (self.mcp_tools && self.backend != DetectorBackend::Native)
+			|| self.language.is_empty()
 			|| self.language.len() > 16
 			|| !self
 				.language

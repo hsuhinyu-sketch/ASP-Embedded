@@ -15,8 +15,15 @@ impl Recognizer for PhoneRecognizer {
 
 		for caps in CANDIDATE_RE.captures_iter(text) {
 			let m = caps.get(2).unwrap();
-			let candidate = m.as_str();
+			let candidate = m.as_str().trim_end_matches(|c: char| !c.is_ascii_digit());
+			let end = m.start() + candidate.len();
+			if candidate.matches('.').count() >= 3
+				|| !crate::sensitive::valid("PHONE_NUMBER", text, m.start(), end)
+			{
+				continue;
+			}
 			let valid = [
+				country::CN,
 				country::US,
 				country::GB,
 				country::DE,
@@ -33,7 +40,7 @@ impl Recognizer for PhoneRecognizer {
 					entity_type: "PHONE_NUMBER".to_string(),
 					matched: candidate.to_string(),
 					start: m.start(),
-					end: m.end(),
+					end,
 					score: 0.6_f32 + (digit_count.min(15) as f32) / 100.0,
 				});
 			}

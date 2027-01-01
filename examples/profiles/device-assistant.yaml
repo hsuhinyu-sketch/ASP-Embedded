@@ -62,6 +62,9 @@ aiSystems:
         enabled: true
         mode: enforce
         backend: native
+        # Opt in only if tools can accept masked argument values.
+        mcpTools: false
+        instructionGuard: false
         policy:
           entities:
             EMAIL_ADDRESS:

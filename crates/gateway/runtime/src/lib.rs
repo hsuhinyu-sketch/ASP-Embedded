@@ -34,8 +34,14 @@ pub mod cel;
 pub mod circuit;
 pub mod client;
 pub mod config;
+#[cfg(all(
+	feature = "security-pii",
+	any(feature = "gateway-llm", feature = "gateway-mcp")
+))]
+mod content_inspection;
 pub mod control;
 pub(crate) mod execution_budget;
+pub(crate) mod execution_journal;
 pub mod guardrails;
 pub mod http;
 pub mod json;

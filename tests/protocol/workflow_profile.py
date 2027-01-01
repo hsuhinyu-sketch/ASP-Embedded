@@ -15,6 +15,7 @@ import socket
 import ssl
 import subprocess
 import threading
+import time
 import unittest
 
 import a2a_profile
@@ -67,6 +68,20 @@ class Agent(a2a_profile.Agent):
 
 
 class WorkflowFixture(RagLlmFixture):
+    def wait_for_journal(self, audit, predicate, description, count=1):
+        # Observation records may be in group commit after the HTTP reply.
+        # Do not retry business requests or ignore corrupt completed lines.
+        deadline = time.monotonic() + 2
+        while True:
+            data = b''.join(path.read_bytes() for path in sorted(audit.glob('segment-*.jsonl')))
+            if data.endswith(b'\n'):
+                events = [json.loads(line)['event'] for line in data.splitlines()]
+                if sum(predicate(event) for event in events) >= count:
+                    return events
+            if time.monotonic() >= deadline:
+                self.fail(f'expected {count} persisted {description} records within 2s')
+            time.sleep(.01)
+
     evidence = {}
 
     def serve(self, handler):
@@ -207,8 +222,11 @@ class Workflow(WorkflowFixture):
         self.assertIn(answer, json.loads(wire)['result']['artifacts'][0]['parts'][0]['text'])
         self.assertEqual(self.revoke(context)[0], 200)
         digest = base64.urlsafe_b64encode(hashlib.sha256(context.encode()).digest()).decode().rstrip('=')
-        events = [json.loads(line)['event'] for path in sorted(audit.glob('segment-*.jsonl'))
-                  for line in path.read_text().splitlines()]
+
+        def revoked(event):
+            details = event.get('details', {}).get('context', {})
+            return details.get('digest') == digest and details.get('phase') == 'revoke'
+        events = self.wait_for_journal(audit, revoked, 'context revocation')
         linked = [e for e in events if e.get('details', {}).get('context', {}).get('digest') == digest]
         self.assertTrue(linked)
         self.assertEqual(linked[0]['details']['context']['phase'], 'issue')
@@ -462,11 +480,11 @@ class OutputControl(WorkflowFixture):
                 {'pattern': 'PRIVATE_RECORD|FRAME_0FRAME_1', 'classification': 'restricted'}]}
             for scope in ('toolResult', 'agentArtifact', 'modelResponse')}
 
-    def decisions(self, scope):
-        events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
-                  for line in path.read_text().splitlines()]
-        selected = [e for e in events if e['kind'] == 'outputInspection' and e['details']['scope'] == scope]
-        self.assertTrue(selected)
+    def decisions(self, scope, count=1):
+        def matches(event):
+            return event['kind'] == 'outputInspection' and event['details']['scope'] == scope
+        events = self.wait_for_journal(self.audit, matches, scope, count)
+        selected = [e for e in events if matches(e)]
         self.assertNotIn('PRIVATE_RECORD', json.dumps(selected))
         self.assertTrue(all(e['requestId'] for e in selected))
         return [(e['decision'], e['details']['classification']) for e in selected]
@@ -481,7 +499,7 @@ class OutputControl(WorkflowFixture):
         self.assertTrue(any('error' in e for e in denied), denied)
         self.assertNotIn('PRIVATE_RECORD', json.dumps(denied))
         self.assertEqual(self.tool.effects, {'echo': 2})
-        self.assertEqual(self.decisions('toolResult'), [('allow','internal'), ('deny','restricted')])
+        self.assertEqual(self.decisions('toolResult', count=2), [('allow','internal'), ('deny','restricted')])
 
     def test_agent_artifact_hidden_on_create_and_read(self):
         context, _ = self.begin()
@@ -492,7 +510,7 @@ class OutputControl(WorkflowFixture):
         self.assertEqual(status, 200)
         self.assertNotIn(b'PRIVATE_RECORD', body)
         self.assertFalse(json.loads(body)['result'].get('artifacts'))
-        self.assertEqual(self.decisions('agentArtifact'), [('deny','restricted')]*2)
+        self.assertEqual(self.decisions('agentArtifact', count=2), [('deny','restricted')]*2)
 
     def test_agent_permitted_artifact_preserves_visibility(self):
         context, _ = self.begin()
@@ -518,7 +536,7 @@ class OutputControl(WorkflowFixture):
         self.assertIn(b'completed', data)
         self.assertNotIn(b'PRIVATE_RECORD', data)
         self.assertNotIn(b'AFTER-REVOKE-MARKER', data)
-        self.assertEqual(self.decisions('agentArtifact'), [('deny', 'restricted'), ('deny', None)])
+        self.assertEqual(self.decisions('agentArtifact', count=2), [('deny', 'restricted'), ('deny', None)])
 
     def test_required_output_audit_failure_after_model_execution(self):
         self.system['security']['requiredAudit'] = {'actionTypes': ['modelInvoke']}
@@ -538,7 +556,7 @@ class OutputControl(WorkflowFixture):
         status, _, body = self.generate(context, result)
         self.assertEqual(status, 403, body)
         self.assertNotIn(b'PRIVATE_RECORD', body)
-        self.assertEqual(self.decisions('modelResponse'), [('allow','internal'), ('deny','restricted')])
+        self.assertEqual(self.decisions('modelResponse', count=2), [('allow','internal'), ('deny','restricted')])
 
     def test_stream_window_classifies_across_frames(self):
         context, result = self.begin()

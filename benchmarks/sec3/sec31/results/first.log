@@ -1,0 +1,73 @@
+   Compiling gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+error[E0106]: missing lifetime specifier
+   --> crates/gateway/llm/src/guard.rs:114:15
+    |
+114 |         projection: Projection,
+    |                     ^^^^^^^^^^ expected named lifetime parameter
+    |
+help: consider using the `'__pin` lifetime
+    |
+114 |         projection: Projection<'__pin>,
+    |                               ++++++++
+
+warning: unused import: `Event`
+  --> crates/gateway/llm/src/guard.rs:15:23
+   |
+15 | use tokio_sse_codec::{Event, Frame as SseFrame, SseDecoder};
+   |                       ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0107]: missing generics for struct `guard::_::Projection`
+   --> crates/gateway/llm/src/guard.rs:114:15
+    |
+114 |         projection: Projection,
+    |                     ^^^^^^^^^^ expected 2 generic arguments
+    |
+note: struct defined here, with 2 generic parameters: `B`, `L`
+   --> crates/gateway/llm/src/guard.rs:103:1
+    |
+103 | / pin_project! {
+104 | |     // An `http_body::Body` wrapper that implements windowed guardrail evaluation.
+105 | |     pub struct GuardedSseBody<B, L = ()> {
+    | |                               -  -
+106 | |         #[pin]
+...   |
+123 | | }
+    | |_^
+    = note: this error originates in the macro `$crate::__pin_project_constant` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: add missing generic arguments
+    |
+114 |         projection: Projection<B, L>,
+    |                               ++++++
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/gateway/llm/src/guard.rs:372:11
+    |
+372 |                         for window in windows {
+    |                             ^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `str`
+    = note: all local variables must have a statically known size
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/gateway/llm/src/guard.rs:372:7
+    |
+372 | /                         for window in windows {
+373 | |                             if let Some(body) = evaluate_window(&mut evaluators, &window).await {
+374 | |                                 return (evaluators, Some(body));
+375 | |                             }
+376 | |                         }
+    | |_________________________^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `str`
+note: required by an implicit `Sized` bound in `std::option::Option`
+   --> /home/hsuhsinyu/.rustup/toolchains/1.96-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:600:17
+    |
+600 | pub enum Option<T> {
+    |                 ^ required by the implicit `Sized` requirement on this type parameter in `Option`
+
+Some errors have detailed explanations: E0106, E0107, E0277.
+For more information about an error, try `rustc --explain E0106`.
+warning: `gateway-llm` (lib test) generated 1 warning
+error: could not compile `gateway-llm` (lib test) due to 4 previous errors; 1 warning emitted

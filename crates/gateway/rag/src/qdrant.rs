@@ -132,6 +132,17 @@ pub struct MetadataIntegrityConfig {
 	pub key_env_var: String,
 }
 
+/// Per-retrieval external calls. The host can require a durable intent before each
+/// call. A dropped completion reports uncertainty, never remote rollback.
+#[derive(Clone, Copy)]
+pub enum RetrievalStage {
+	Embedding,
+	Query,
+}
+pub type Completion = Box<dyn FnOnce(bool) + Send>;
+pub type RetrievalObserver =
+	Arc<dyn Fn(RetrievalStage, &RetrievalFilter, &str) -> Result<Completion, String> + Send + Sync>;
+
 /// Async REST backend using Qdrant's points upsert and query endpoints.
 pub struct QdrantBackend<E, C> {
 	client: Client,
@@ -139,6 +150,7 @@ pub struct QdrantBackend<E, C> {
 	embeddings: E,
 	chunker: C,
 	integrity: Option<IntegrityKey>,
+	observer: Option<RetrievalObserver>,
 }
 
 impl<E, C> QdrantBackend<E, C> {
@@ -183,8 +195,14 @@ impl<E, C> QdrantBackend<E, C> {
 			config,
 			embeddings,
 			chunker,
+			observer: None,
 			integrity,
 		})
+	}
+
+	pub fn with_retrieval_observer(mut self, observer: RetrievalObserver) -> Self {
+		self.observer = Some(observer);
+		self
 	}
 
 	fn endpoint(&self, collection: &str, suffix: &str) -> String {
@@ -299,7 +317,16 @@ where
 		query: &RetrievalQuery,
 		filter: &RetrievalFilter,
 	) -> Result<Vec<KnowledgeChunk>, String> {
-		let vector = self.embeddings.embed(query.text()).await?;
+		let embedding = self
+			.observer
+			.as_ref()
+			.map(|f| f(RetrievalStage::Embedding, filter, query.query_hash()))
+			.transpose()?;
+		let vector = self.embeddings.embed(query.text()).await;
+		if let Some(finish) = embedding {
+			finish(vector.as_ref().is_ok_and(|v| !v.is_empty()));
+		}
+		let vector = vector?;
 		if vector.is_empty() {
 			return Err("embedding provider returned an empty vector".into());
 		}
@@ -315,31 +342,43 @@ where
 		}
 		let body = serde_json::to_vec(&body)
 			.map_err(|error| format!("failed to serialize Qdrant query request: {error}"))?;
-		let response = self
-			.request(
-				reqwest::Method::POST,
-				self.endpoint(&self.config.collection, "/query"),
-			)
-			.header(reqwest::header::CONTENT_TYPE, "application/json")
-			.body(body)
-			.send()
-			.await
-			.map_err(|error| format!("Qdrant query request failed: {error}"))?;
-		if !response.status().is_success() {
-			return Err(format!(
-				"Qdrant query failed with HTTP {}",
-				response.status()
-			));
+		let pending = self
+			.observer
+			.as_ref()
+			.map(|f| f(RetrievalStage::Query, filter, query.query_hash()))
+			.transpose()?;
+		let result: Result<Vec<KnowledgeChunk>, String> = async {
+			let response = self
+				.request(
+					reqwest::Method::POST,
+					self.endpoint(&self.config.collection, "/query"),
+				)
+				.header(reqwest::header::CONTENT_TYPE, "application/json")
+				.body(body)
+				.send()
+				.await
+				.map_err(|error| format!("Qdrant query request failed: {error}"))?;
+			if !response.status().is_success() {
+				return Err(format!(
+					"Qdrant query failed with HTTP {}",
+					response.status()
+				));
+			}
+			let response_body = crate::config::read_bounded_response(response, 4 * 1024 * 1024).await?;
+			let response: QdrantQueryResponse = serde_json::from_slice(&response_body)
+				.map_err(|error| format!("invalid Qdrant query response: {error}"))?;
+			response
+				.result
+				.points
+				.into_iter()
+				.map(|point| verified_chunk_from_payload(point.id, point.payload, self.integrity.as_ref()))
+				.collect()
 		}
-		let response_body = crate::config::read_bounded_response(response, 4 * 1024 * 1024).await?;
-		let response: QdrantQueryResponse = serde_json::from_slice(&response_body)
-			.map_err(|error| format!("invalid Qdrant query response: {error}"))?;
-		response
-			.result
-			.points
-			.into_iter()
-			.map(|point| verified_chunk_from_payload(point.id, point.payload, self.integrity.as_ref()))
-			.collect()
+		.await;
+		if let Some(finish) = pending {
+			finish(result.is_ok());
+		}
+		result
 	}
 }
 

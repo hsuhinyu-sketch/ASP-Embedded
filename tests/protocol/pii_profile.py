@@ -11,6 +11,7 @@ import http.server
 import json
 from pathlib import Path
 import threading
+import time
 import unittest
 
 import gateway_faults
@@ -108,10 +109,23 @@ class Pii(RagLlmFixture):
         self.assertNotIn(b'alice@example.com', body)
         self.assertFalse(self.model.requests)
 
+    def inspection_journal(self, count=1):
+        # Observation events are group-committed after the HTTP reply. Wait for
+        # complete JSONL records, never retry a request or ignore a corrupt line.
+        deadline = time.monotonic() + 2
+        while True:
+            data = b''.join(path.read_bytes() for path in sorted(self.audit.glob('segment-*.jsonl')))
+            if data.endswith(b'\n'):
+                events = [json.loads(line)['event'] for line in data.splitlines()]
+                if sum(event.get('kind') == 'piiInspection' for event in events) >= count:
+                    return data.decode()
+            if time.monotonic() >= deadline:
+                self.fail(f'expected {count} persisted PII inspection records within 2s')
+            time.sleep(.01)
+
     def assert_inspection(self, context, backend):
         digest = base64.urlsafe_b64encode(hashlib.sha256(context.encode()).digest()).decode().rstrip('=')
-        events = [json.loads(line)['event'] for path in sorted(self.audit.glob('segment-*.jsonl'))
-                  for line in path.read_text().splitlines()]
+        events = [json.loads(line)['event'] for line in self.inspection_journal().splitlines()]
         inspections = [e for e in events if e.get('kind') == 'piiInspection']
         self.assertTrue(inspections)
         routes = {e['requestId'] for e in events if e.get('details', {}).get('routing', {}).get('contextDigest') == digest}
@@ -131,7 +145,7 @@ class Pii(RagLlmFixture):
         self.assertTrue(all(chunk['sourceOrigin']['kind'] == 'lifecycle' for chunk in result['chunks']))
         self.assertEqual(self.generate(context, result)[0], 200)
         self.assertEqual(self.model.requests[-1][2]['messages'][-1]['content'], self.masked())
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal()
         self.assertIn('piiInspection', audit)
         self.assert_inspection(context, 'native')
         self.assertNotIn('alice@example.com', audit + (self.directory / 'gateway.log').read_text())
@@ -152,7 +166,7 @@ class Pii(RagLlmFixture):
         self.assertEqual(result['chunks'][0]['content'], SENSITIVE)
         self.assertEqual(self.generate(context, result)[0], 200)
         self.assertEqual(self.model.requests[-1][2]['messages'][-1]['content'], SENSITIVE)
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal()
         self.assertIn('EMAIL_ADDRESS', audit)
         self.assertNotIn('alice@example.com', audit)
 
@@ -220,7 +234,7 @@ class Pii(RagLlmFixture):
         reply = self.call(self.gateway.model_port, '/v1/chat/completions', body, context)
         self.assert_model_denied(reply)
         self.assertEqual(reply[0], 503, reply)
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal()
         self.assertIn('Timeout', audit)
 
     @requires_analyzer
@@ -397,7 +411,7 @@ class Pii(RagLlmFixture):
                 body = {'model': 'local', 'messages': [{'role': role, 'content': 'safe'}], **extra}
                 reply = self.call(self.gateway.model_port, '/v1/chat/completions', body)
                 self.assert_model_denied(reply)
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal(8)
         events = [json.loads(line)['event'] for line in audit.splitlines()]
         inspections = [event for event in events if event.get('kind') == 'piiInspection']
         self.assertEqual(len(inspections), 8)
@@ -410,12 +424,12 @@ class Pii(RagLlmFixture):
         self.start()
         body = {'model': 'local', 'stream': False, 'messages': [{'role': 'user', 'content': 'x'}]}
         self.assert_model_denied(self.call(self.gateway.model_port, '/v1/chat/completions', body))
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal()
         self.assertIn('InputLimit', audit)
         self.pii.update(maxTextBytes=4096, maxOutputBytes=64)
         self.reload()
         self.assert_model_denied(self.call(self.gateway.model_port, '/v1/chat/completions', body))
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal(2)
         self.assertIn('OutputLimit', audit)
 
     def test_enrichment_is_checked_after_it_is_added_to_the_request(self):
@@ -474,7 +488,7 @@ class Pii(RagLlmFixture):
         server.mode = 'status'
         self.assertEqual(self.generate(*self.context())[0], 200)
         self.assertEqual(self.model.requests[-1][2]['messages'][-1]['content'], SENSITIVE)
-        audit = ''.join(p.read_text() for p in self.audit.glob('segment-*.jsonl'))
+        audit = self.inspection_journal()
         self.assertIn('UpstreamStatus', audit)
 
     def test_legacy_rag_configuration_is_rejected_instead_of_ignored(self):

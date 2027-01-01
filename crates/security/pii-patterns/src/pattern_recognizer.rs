@@ -33,11 +33,23 @@ impl Recognizer for PatternRecognizer {
 		let mut results = Vec::new();
 		for pattern in &self.patterns {
 			for matched in pattern.regex.find_iter(text) {
+				let value = if self.entity_type == "IP_ADDRESS" {
+					matched.as_str().trim_end_matches('.')
+				} else {
+					matched.as_str()
+				};
+				let end = matched.start() + value.len();
+				if !crate::sensitive::valid(self.entity_type, text, matched.start(), end)
+					|| (matches!(self.entity_type, "SSN" | "CA_SIN")
+						&& crate::sensitive::uuid_overlap(text, matched.start(), end))
+				{
+					continue;
+				}
 				results.push(RecognizerResult {
 					entity_type: self.entity_type.to_string(),
-					matched: matched.as_str().to_string(),
+					matched: value.to_string(),
 					start: matched.start(),
-					end: matched.end(),
+					end,
 					score: pattern.score,
 				});
 			}

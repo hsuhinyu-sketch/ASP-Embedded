@@ -262,6 +262,22 @@ impl StateJournal {
 		}
 		Ok(())
 	}
+	/// Append bounded, independently replayable JSONL rows with one durability barrier.
+	pub fn append_group<T: Serialize>(&mut self, rows: &[T]) -> io::Result<()> {
+		if rows.is_empty() {
+			return Ok(());
+		}
+		self.check()?;
+		let mut bytes = Vec::new();
+		for row in rows {
+			let line = Self::encode_record(row)?;
+			if line.len() > Self::MAX_RECORD - bytes.len() {
+				return Err(io::Error::other("state batch too large"));
+			}
+			bytes.extend_from_slice(&line);
+		}
+		self.append_encoded(&bytes)
+	}
 	pub fn append<T: Serialize>(&mut self, event: &T) -> io::Result<()> {
 		self.check()?;
 		let bytes = Self::encode_record(event).inspect_err(|_| self.healthy = false)?;

@@ -1,0 +1,10 @@
+    Blocking waiting for file lock on build directory
+    Checking memchr v2.8.3
+    Checking serde v1.0.229
+    Checking num-traits v0.2.19
+    Checking serde_json v1.0.154
+    Checking arcstr v1.2.0
+    Checking bytes v1.12.1
+    Checking rust_decimal v1.43.0
+    Checking gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.24s

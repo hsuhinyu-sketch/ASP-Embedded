@@ -221,3 +221,13 @@ mod tests {
 		));
 	}
 }
+
+pub fn tools(config: Option<&PiiConfiguration>) -> bool {
+	#[cfg(feature = "pii")]
+	return config.is_some_and(|p| p.active() && p.mcp_tools);
+	#[cfg(not(feature = "pii"))]
+	{
+		let _ = config;
+		false
+	}
+}

@@ -86,3 +86,17 @@ fn multiple_builtin_rules_apply_to_the_previously_masked_text() {
 	};
 	assert_eq!(masked, "联系 <EMAIL_ADDRESS>, <PHONE_NUMBER>");
 }
+
+#[test]
+fn structured_mixed_output_and_numeric_controls() {
+	use super::Recognizer;
+	let s = "1M8GDM9AXKP042788 / 192.0.2.4 / version 1.2.3.4 / 4111111111111112";
+	let labels: Vec<_> = super::Structured
+		.recognize(s)
+		.into_iter()
+		.map(|r| r.entity_type)
+		.collect();
+	assert_eq!(labels, ["VIN", "IP_ADDRESS"]);
+	assert_eq!(super::EMAIL.recognize("a@qa.org.")[0].matched, "a@qa.org");
+	assert!(super::PHONE.recognize("1700000000").is_empty());
+}

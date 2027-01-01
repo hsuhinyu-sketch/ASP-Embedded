@@ -1,0 +1,49 @@
+ M Cargo.lock
+ M Cargo.toml
+ M crates/gateway/runtime/Cargo.toml
+ M crates/gateway/runtime/src/capabilities.rs
+ M crates/gateway/runtime/src/http/jwt.rs
+ M crates/gateway/runtime/src/lib.rs
+ M crates/gateway/runtime/src/llm/pii.rs
+ M crates/gateway/runtime/src/llm/pii_tests.rs
+ M crates/gateway/runtime/src/llm/policy/mod.rs
+ M crates/gateway/runtime/src/llm/policy/pii/mod.rs
+ D crates/gateway/runtime/src/llm/policy/pii/pattern_recognizer.rs
+ D crates/gateway/runtime/src/llm/policy/pii/phone_recognizer.rs
+ M crates/gateway/runtime/src/llm/policy/pii/tests.rs
+ M crates/gateway/runtime/src/mcp/dispatch.rs
+ M crates/gateway/runtime/src/mcp/handler.rs
+ M crates/gateway/runtime/src/mcp/reverse.rs
+ M crates/gateway/runtime/src/mcp/security.rs
+ M crates/gateway/runtime/src/mcp/security_tests.rs
+ M crates/gateway/runtime/src/mcp/session_security.rs
+ M crates/gateway/runtime/src/mcp/task_tests.rs
+ M crates/gateway/runtime/src/mcp/tasks.rs
+ M crates/gateway/runtime/src/mcp/upstream/mod.rs
+ M crates/gateway/runtime/src/proxy/httpproxy.rs
+ M crates/gateway/runtime/src/security_events.rs
+ M crates/gateway/runtime/src/types/local.rs
+ M crates/security/integration-runtime/src/lib.rs
+ M crates/security/integration-runtime/src/pii.rs
+ M crates/security/integration-runtime/src/prepared.rs
+ M crates/security/pii/Cargo.toml
+ M crates/security/pii/src/config.rs
+ M crates/security/pii/src/native.rs
+ M crates/security/pipeline/src/lib.rs
+ M crates/security/rag/Cargo.toml
+ M crates/security/rag/src/context.rs
+ M examples/profiles/device-assistant.yaml
+ M schema/config.json
+ M tests/protocol/check_boundaries.py
+ M tests/protocol/check_security_report.py
+ M tests/protocol/pii_profile.py
+ M tests/protocol/workflow_profile.py
+?? crates/gateway/runtime/src/content_inspection.rs
+?? crates/gateway/runtime/src/mcp/content.rs
+?? crates/gateway/runtime/src/mcp/fanout.rs
+?? crates/gateway/runtime/src/mcp/single.rs
+?? crates/security/content/
+?? crates/security/integration-runtime/src/declaration.rs
+?? crates/security/integration-runtime/src/validation.rs
+?? crates/security/pii-patterns/
+?? crates/security/pipeline/src/capability.rs

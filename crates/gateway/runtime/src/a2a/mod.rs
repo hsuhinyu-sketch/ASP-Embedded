@@ -75,6 +75,40 @@ pub enum RequestType {
 }
 
 #[cfg(feature = "gateway-a2a")]
+impl RequestType {
+	pub(crate) fn permits_retry(&self) -> bool {
+		match self {
+			Self::AgentCard(_) => true,
+			Self::Call(m) => gateway_a2a::Method::parse(m) == Some(gateway_a2a::Method::Get),
+			Self::Invalid | Self::Unknown => false,
+		}
+	}
+}
+
+#[cfg(all(test, feature = "gateway-a2a"))]
+#[test]
+fn automatic_retry_requires_a_known_read() {
+	assert!(RequestType::AgentCard("/".parse().unwrap()).permits_retry());
+	assert!(RequestType::Call("tasks/get".into()).permits_retry());
+	assert!(!RequestType::Unknown.permits_retry());
+	assert!(!RequestType::Invalid.permits_retry());
+	for name in [
+		"message/send",
+		"message/stream",
+		"tasks/cancel",
+		"tasks/resubscribe",
+		"tasks/pushNotificationConfig/set",
+		"tasks/pushNotificationConfig/delete",
+		"tasks/pushNotificationConfig/get",
+		"tasks/pushNotificationConfig/list",
+		gateway_a2a::EVENT_READ_METHOD,
+		"new-method",
+	] {
+		assert!(!RequestType::Call(name.into()).permits_retry(), "{name}");
+	}
+}
+
+#[cfg(feature = "gateway-a2a")]
 pub async fn apply_to_response(
 	pol: Option<&A2aPolicy>,
 	a2a_type: RequestType,

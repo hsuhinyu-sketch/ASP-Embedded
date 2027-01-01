@@ -1,0 +1,46 @@
+Security: domain direction, detector isolation and broker separation checked
+gateway-a2a: no transitive host or sibling protocol dependency
+gateway-contracts: no transitive host or sibling protocol dependency
+gateway-llm: no transitive host or sibling protocol dependency
+gateway-mcp: no transitive host or sibling protocol dependency
+gateway-protocol-core: no transitive host or sibling protocol dependency
+gateway-rag: no transitive host or sibling protocol dependency
+A2A: real request/reply/event flows own protocol rules; canonical lifecycle types shared; no Host/Store/client dependency
+LLM: normal transitive Cargo graph excludes Host and HTTP transports; SDK data features only
+Contracts: sole direct production dependency is Tokio sync
+Sampling: independent wire mapping consumes bounded text execution; Host owns model dispatch
+MCP routing/discovery/capability/merge projection: pure protocol rules; Host retains authorization and execution
+MCP: component dispatches all existing request families; Host preserves protected operations and Task tickets
+MCP Session: no direct connection execution; Relay owns object authorization and reverse-response tickets
+MCP transport: pure HTTP/message rules in protocol crate; bounded I/O and subscription authorization remain Host
+MCP merge: protocol stream state and list projection in component; Host supplies CEL-bound admission plans
+MCP wire: independent version/header/result rules; no SDK transport features or duplicated Host implementation
+RAG disabled: gateway-rag and security-rag absent from production dependency tree
+RuntimeContext: no owned protocol state; policy client capabilities and shared execution contract remain narrow
+Bound consumers use the execution contract; final MCP hooks retain budget/send ordering
+Conversion: data only; no clocks, log execution, Host state or dispatch interfaces
+Provider: pure parameters, paths and payloads; no cloud authentication or execution capability
+Provider: cloud SDKs absent; protocol dispatch/endpoint tags owned by component, Host configuration remains outside
+Streaming: parsed protocol data and explicit state only; no Host lifecycle or execution capability
+Responses Host: received Usage retained before buffering; terminal clock remains after Usage conversion
+Bedrock decoded contract: original unknown variant retained, AWS Message decoding remains Host
+Bedrock tools: single request-local data owner; original hashing and Host ownership retained
+Bedrock Host: observation/log/output and aggregate/ID order retained; errors do not append success DONE
+S5/S6 ownership: transport and actual per-attempt authorization/budget/accounting remain Host; pure state has no grants
+S6 semantic cancellation regression remains active and is assessed by cargo tests separately
+LLM edge: MCP/A2A/RAG and cloud SDKs absent; shared security, contracts and execution retained
+MCP edge: MCP/shared security enabled; LLM execution/routing features, tokenizer, A2A/RAG/cloud SDKs absent; LLM data dependency retained
+Scenario infrastructure: disabled SQL/OTLP absent from transitive production graphs
+Joint RAG state: SQLite-only storage composes with LLM or RAG without sibling protocol adapters
+RAG: independent protocol/security adapters; Host owns tracked preparation, atomic publication and revocation
+Public config: LLM definitions/assembly selected by feature; obsolete Route slot removed; final execution checks retained
+B4: non-LLM scenarios share only LLM values; protocol feature and OpenAI SDK absent; shared security retained
+PII: independent core; model egress selection; no implicit protocol or disabled component dependencies
+gateway-mcp: []
+gateway-a2a: []
+gateway-llm: ['security-pii-patterns']
+gateway-rag: ['security-content']
+gateway-mcp,security-pii: ['security-content', 'security-pii', 'security-pii-patterns']
+gateway-llm,security-pii: ['security-content', 'security-pii', 'security-pii-patterns']
+Host: single-target MCP admission precedes dispatch and delivery; shared content checks cannot grant execution
+MCP: bound single/fanout streams, shared IFC destinations, local task check before cancellation claim

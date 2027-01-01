@@ -1,0 +1,45 @@
+{
+  "multi": {
+    "body": 6,
+    "intent": 6,
+    "sendStarted": 6,
+    "end": 6,
+    "reconciled": 0
+  },
+  "single": {
+    "body": 8,
+    "intent": 8,
+    "sendStarted": 8,
+    "end": 8,
+    "reconciled": 0
+  },
+  "Agent": {
+    "body": 3,
+    "intent": 3,
+    "sendStarted": 3,
+    "end": 3,
+    "reconciled": 0
+  },
+  "Lifecycle": {
+    "body": 2,
+    "noBody": 2,
+    "intent": 4,
+    "sendStarted": 4,
+    "end": 4,
+    "reconciled": 0
+  },
+  "Retrieval": {
+    "retrievalQuery": 2,
+    "intent": 2,
+    "sendStarted": 2,
+    "end": 2,
+    "reconciled": 0
+  },
+  "Sampling": {
+    "body": 7,
+    "intent": 7,
+    "sendStarted": 7,
+    "end": 7,
+    "reconciled": 1
+  }
+}

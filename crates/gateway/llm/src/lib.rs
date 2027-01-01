@@ -6,17 +6,11 @@
 //!
 //! `GuardedSseBody` implements **windowed guardrail evaluation**:
 //!
-//! 1. Incoming SSE byte frames are held (not forwarded) while text deltas are
-//!    accumulated into a pending batch.
-//! 2. When the batch reaches `eval_threshold` bytes of text (or the stream ends),
-//!    all `StreamingEvaluator`s are run against a window consisting of an
-//!    *overlap tail* from previously evaluated text plus the pending batch. The
-//!    overlap ensures patterns spanning a batch boundary are still seen
-//!    contiguously by at least one evaluation.
-//! 3. **Pass** → the held frames are flushed to the client and buffering resumes.
-//!    **Block** → the held (never-forwarded) frames are discarded and a synthetic
-//!    SSE error event is emitted. Content flushed by earlier passing windows
-//!    cannot be retracted — an accepted accuracy/latency tradeoff.
+//! 1. Decode complete events independently of HTTP chunk boundaries.
+//! 2. Accumulate deltas by answer, content block, tool slot and field. Each
+//!    logical stream has its own UTF-8 overlap. Check snapshots separately.
+//! 3. Release the original event sequence only after the entire pending batch
+//!    passes. A rejection discards the batch, but cannot retract earlier output.
 //!
 //! This is not 100% accurate: a guard that needs full-response context, or a
 //! pattern spanning more than the overlap window, can be missed.
@@ -43,7 +37,8 @@ use bytes::Bytes;
 mod guard;
 #[cfg(feature = "protocol")]
 pub use guard::{
-	DEFAULT_EVAL_THRESHOLD, GuardedSseBody, OVERLAP_BYTES, evaluate_window, tail_chars,
+	DEFAULT_EVAL_THRESHOLD, GuardedSseBody, OVERLAP_BYTES, StreamEventDecoder, evaluate_window,
+	tail_chars,
 };
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

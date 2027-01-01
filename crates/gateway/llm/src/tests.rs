@@ -425,3 +425,6 @@ async fn s6_guard_policy_failure_modes_and_logger_release_are_explicit() {
 		assert!(released.load(Ordering::SeqCst));
 	}
 }
+
+#[path = "guard/tests.rs"]
+mod projection;

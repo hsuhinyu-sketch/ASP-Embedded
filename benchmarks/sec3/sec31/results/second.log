@@ -1,0 +1,55 @@
+   Compiling gateway-llm v0.0.0 (/home/hsuhsinyu/Projects/ASP-Embedded/crates/gateway/llm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.15s
+     Running unittests src/lib.rs (target/debug/deps/gateway_llm-a40081d88cc9f64c)
+
+running 47 tests
+test catalog::tests::exact_accounting_keeps_fractional_costs_below_rate_precision ... ok
+test catalog::tests::absent_unpriced_and_exact_zero_remain_distinct ... ok
+test catalog::tests::modality_subsets_are_not_double_billed_and_fall_back_to_text_rates ... ok
+test catalog::tests::cache_conventions_price_reads_once_with_or_without_dedicated_rate ... ok
+test catalog::tests::later_sources_replace_whole_models_and_listing_is_sorted ... ok
+test catalog::tests::usage_saturates_inconsistent_subset_counts_and_large_context_totals ... ok
+test catalog::tests::validates_money_and_strict_tiers_without_changing_wire_names ... ok
+test content::request::tests::opaque_multimodal_and_remote_state_cannot_silently_skip_inspection ... ok
+test content::request::tests::anthropic_system_and_nested_tools_and_responses_input_are_projected ... ok
+test content::request::tests::complete_history_and_tool_arguments_keep_their_addresses_and_json_shape ... ok
+test content::tests::encoded_json_arguments_are_inspected_as_decoded_content ... ok
+test content::request::tests::business_data_cannot_gain_control_exemption_by_reusing_field_names ... ok
+test content::tests::invalid_later_edit_cannot_publish_an_earlier_text_mask ... ok
+test content::request::tests::unknown_roles_and_tool_identifiers_remain_read_only_data ... ok
+test content::tests::masking_cannot_corrupt_json_or_rewrite_function_identity ... ok
+test catalog::tests::tier_threshold_is_strict_and_cache_repricing_does_not_reselect_it ... ok
+test content::tests::multiple_choices_and_refusals_are_all_inspected_and_preserved ... ok
+test content::request::tests::protocol_controls_do_not_become_detector_input_across_request_formats ... ok
+test provider::tests::content_controls_require_a_supported_text_adapter ... ok
+test content::request::tests::structural_or_invalid_json_edits_are_atomic_and_rejected ... ok
+test content::tests::unsupported_output_families_and_malformed_tools_fail_closed ... ok
+test routing::tests::failover_is_a_host_handoff_and_empty_conditions_are_errors ... ok
+test routing::tests::conditional_selection_is_lazy_and_never_initializes_randomness ... ok
+test provider::tests::provider_model_names_cannot_change_path_or_query ... ok
+test content::tests::text_and_function_arguments_share_inspection_and_rewrite_actual_fields ... ok
+test routing::tests::identifiers_reject_other_snapshots_and_cloned_tables ... ok
+test routing::tests::invalid_weights_fail_without_fallback_or_conditional_evaluation ... ok
+test routing::tests::listing_filters_public_concrete_models_and_preserves_public_aliases ... ok
+test routing::tests::ordered_concrete_selection_short_circuits_host_predicates ... ok
+test routing::tests::patterns_and_configuration_order_preserve_existing_rules ... ok
+test routing::tests::prepared_weights_are_owned_by_their_configuration_snapshot ... ok
+test routing::tests::weighted_draws_and_rng_advancement_match_existing_slice_algorithm ... ok
+test tests::ancillary_evaluation_does_not_replace_the_main_text_overlap ... ok
+test tests::truncated_event_is_not_disclosed_as_valid_output ... ok
+test tests::s6_guard_evaluation_is_backpressured_and_drop_cancels_inline_future ... ok
+test tests::cross_window_block_discards_pending_frames_and_releases_upstream ... ok
+test tests::projection::done_and_finished_choices_reject_more_business_content ... ok
+test tests::s6_guard_policy_failure_modes_and_logger_release_are_explicit ... ok
+test tests::projection::responses_snapshot_is_not_an_extra_delta ... ok
+test tests::ancillary_content_is_checked_without_splitting_main_text_patterns ... ok
+test tests::initial_tool_inputs_and_partial_arguments_are_inspected ... ok
+test tests::projection::interleaved_deltas_retain_each_independent_overlap ... ok
+test tests::known_content_formats_keep_metadata_out_of_adjacent_text ... ok
+test tests::projection::distinct_answers_and_tool_slots_never_form_a_match ... ok
+test content::request::tests::fragment_budget_counts_inspected_content_and_still_rejects_overflow ... ok
+test tests::unsupported_stream_content_is_blocked_before_disclosure_and_drops_upstream ... ok
+test tests::existing_successful_conversion_frames_remain_valid_guarded_output ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

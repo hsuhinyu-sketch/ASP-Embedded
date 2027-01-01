@@ -1,23 +1,33 @@
 //! Single-use state transitions for an HTTP upstream attempt. Candidate filtering
 //! cannot construct a ready call. Protocol-specific gates retain their own ordering.
 use super::{CheckStage, Guard, Guards, ProxyError, Target};
+use crate::execution_journal::{self, Evidence, Protocol, Ticket};
 use crate::{client, http::Response};
 
 #[must_use]
 pub(in crate::proxy) struct AuthorizedRoute<'a> {
 	guards: Option<&'a Guards>,
 	target: &'a Target,
+	input: Option<String>,
+	agent_method: Option<String>,
+	sampling_parent: Option<String>,
 }
 
 #[must_use]
-pub(in crate::proxy) struct ReadyRoute<'a>(AuthorizedRoute<'a>);
+pub(in crate::proxy) struct ReadyRoute<'a>(AuthorizedRoute<'a>, Option<Ticket>);
 
 impl<'a> AuthorizedRoute<'a> {
 	pub(in crate::proxy) async fn authorize(
 		guards: Option<&'a Guards>,
 		target: &'a Target,
 	) -> Result<Self, ProxyError> {
-		let route = Self { guards, target };
+		let route = Self {
+			guards,
+			target,
+			input: None,
+			agent_method: None,
+			sampling_parent: None,
+		};
 		for guard in route.iter() {
 			Box::pin(guard.dispatch(target)).await?;
 		}
@@ -25,7 +35,7 @@ impl<'a> AuthorizedRoute<'a> {
 		Ok(route)
 	}
 
-	fn iter(&self) -> impl Iterator<Item = &Guard> {
+	fn iter(&self) -> impl DoubleEndedIterator<Item = &Guard> {
 		self
 			.guards
 			.into_iter()
@@ -41,10 +51,104 @@ impl<'a> AuthorizedRoute<'a> {
 		Ok(())
 	}
 
-	/// Recheck the full inherited set after asynchronous protocol and transport preparation.
-	pub(in crate::proxy) async fn ready(self) -> Result<ReadyRoute<'a>, ProxyError> {
+	pub(in crate::proxy) fn with_input(
+		mut self,
+		input: Option<String>,
+		agent: Option<String>,
+		sampling_parent: Option<String>,
+	) -> Self {
+		self.input = input;
+		self.agent_method = agent;
+		self.sampling_parent = sampling_parent;
+		self
+	}
+	pub(in crate::proxy) async fn ready_for(
+		mut self,
+		req: &mut crate::http::Request,
+	) -> Result<ReadyRoute<'a>, ProxyError> {
+		// Hash the final A2A envelope, after object rewriting. Never hash a truncated prefix.
+		#[cfg(feature = "gateway-a2a")]
+		if self.agent_method.is_some() {
+			let request_body_limit = crate::http::buffer_limit(req);
+			let bytes =
+				crate::http::inspect_body_with_limit(req.body_mut(), request_body_limit.saturating_add(1))
+					.await
+					.map_err(|_| ProxyError::AuthorizationFailed)?;
+			if bytes.len() > request_body_limit {
+				return Err(ProxyError::AuthorizationFailed);
+			}
+			use base64::Engine;
+			use sha2::Digest;
+			let digest =
+				base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(&bytes));
+			self.input = Some(digest);
+		}
+		#[cfg(not(feature = "gateway-a2a"))]
+		let _ = req;
+		self.ready().await
+	}
+	/// Recheck after the durable intent and all asynchronous preparation.
+	pub(in crate::proxy) async fn ready(mut self) -> Result<ReadyRoute<'a>, ProxyError> {
+		let input = self.input.take();
+		let agent = self.agent_method.take();
+		let sampling_parent = self.sampling_parent.take();
+		let ticket = if execution_journal::enabled()
+			&& let Some(guard) = if execution_journal::extended() {
+				self.iter().rev().find(|g| {
+					if agent.is_some() {
+						g.agent
+					} else {
+						g.model.is_some() || g.inference
+					}
+				})
+			} else {
+				self.iter().find(|g| g.model.is_some() || g.inference)
+			} {
+			let destination = self.target.to_string();
+			let (action, protocol) = if let Some(method) = agent {
+				(
+					security_pipeline::agent_action_for_identity(
+						&guard.request_id,
+						guard.identity.clone(),
+						&destination,
+						method,
+					),
+					Protocol::A2a,
+				)
+			} else {
+				let (action, _) = guard
+					.actions(&destination, true)
+					.into_iter()
+					.flatten()
+					.next()
+					.ok_or(ProxyError::AuthorizationFailed)?;
+				(
+					action,
+					if sampling_parent.is_some() {
+						Protocol::Sampling
+					} else {
+						Protocol::Llm
+					},
+				)
+			};
+			execution_journal::begin(
+				execution_journal::References {
+					config: execution_journal::ConfigRef::new(&guard.config),
+					budget: guard.operation,
+					credential: None,
+					sampling_parent,
+				},
+				&action,
+				protocol,
+				&destination,
+				guard.attempt,
+				input,
+			)?
+		} else {
+			None
+		};
 		self.recheck().await?;
-		Ok(ReadyRoute(self))
+		Ok(ReadyRoute(self, ticket))
 	}
 }
 
@@ -80,12 +184,74 @@ impl ReadyRoute<'_> {
 			guard: first,
 			outcome: Outcome::Cancelled,
 		};
-		let result = send(call).await;
+		let mut ticket = self.1;
+		if let Some(t) = &mut ticket {
+			t.start()?;
+			for guard in route.iter() {
+				guard
+					.runtime_current()
+					.inspect_err(|_| guard.record_stale(route.target, CheckStage::Dispatch))?;
+			}
+			t.evidence = Evidence::Unknown;
+		}
+		let mut result = send(call).await;
+		if let Some(mut t) = ticket {
+			match &mut result {
+				Ok(response) => {
+					t.status = Some(response.status().as_u16());
+					let body = std::mem::take(response.body_mut());
+					if http_body::Body::is_end_stream(&body) {
+						t.evidence = Evidence::BodyComplete;
+					} else {
+						*response.body_mut() = crate::http::Body::new(ObservedBody {
+							body,
+							ticket: Some(t),
+						});
+					}
+				},
+				Err(_) => t.evidence = Evidence::TransportError,
+			}
+		}
 		observation.outcome = match &result {
 			Ok(response) => Outcome::Headers(response.status().as_u16()),
 			Err(_) => Outcome::TransportError,
 		};
 		result
+	}
+}
+
+// Observe upstream frames without consuming, buffering or changing trailers.
+struct ObservedBody {
+	body: crate::http::Body,
+	ticket: Option<Ticket>,
+}
+impl http_body::Body for ObservedBody {
+	type Data = bytes::Bytes;
+	type Error = axum_core::Error;
+	fn poll_frame(
+		mut self: std::pin::Pin<&mut Self>,
+		cx: &mut std::task::Context<'_>,
+	) -> std::task::Poll<Option<Result<http_body::Frame<Self::Data>, Self::Error>>> {
+		use std::task::Poll;
+		let frame = std::pin::Pin::new(&mut self.body).poll_frame(cx);
+		let evidence = match &frame {
+			Poll::Ready(Some(Err(_))) => Some(Evidence::BodyError),
+			Poll::Ready(None) => Some(Evidence::BodyComplete),
+			Poll::Ready(Some(Ok(_))) if self.body.is_end_stream() => Some(Evidence::BodyComplete),
+			_ => None,
+		};
+		if let Some(e) = evidence
+			&& let Some(mut ticket) = self.ticket.take()
+		{
+			ticket.evidence = e;
+		}
+		frame
+	}
+	fn is_end_stream(&self) -> bool {
+		self.body.is_end_stream()
+	}
+	fn size_hint(&self) -> http_body::SizeHint {
+		self.body.size_hint()
 	}
 }
 

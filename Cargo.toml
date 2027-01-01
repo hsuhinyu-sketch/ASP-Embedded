@@ -18,6 +18,8 @@ members = [
     "crates/security/rag",
     "crates/security/integrity",
     "crates/security/pii",
+    "crates/security/pii-patterns",
+    "crates/security/content",
     # First-party AI Gateway Platform
     "crates/gateway/llm",
     "crates/gateway/contracts",

@@ -340,11 +340,7 @@ async fn check_business(access: &SessionAccess, parent: &Parent) -> Result<(), P
 	if !access.policies.validate(&parent.rbac, &cel) {
 		return Err(access.denial("reverse-parent-rbac"));
 	}
-	let destination = if action.action.action_type == security_types::ActionType::ToolInvoke {
-		format!("{}/{}", parent.server, action.resource.id)
-	} else {
-		parent.server.clone()
-	};
+	let destination = crate::mcp::security::destination(&parent.server, action);
 	if let Some(flow) = &access.flow {
 		flow.check_async(action, &destination).await?;
 	}

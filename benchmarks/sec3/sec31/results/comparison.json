@@ -1,0 +1,50 @@
+{
+  "baselineOutcomes": {
+    "pass": {
+      "matched": 8,
+      "currentMatched": 35,
+      "incomplete": 11,
+      "unexpectedBlock": 16
+    },
+    "block": {
+      "matched": 8,
+      "currentMatched": 22,
+      "incomplete": 7,
+      "missingBlock": 7
+    },
+    "reject": {
+      "missingBlock": 6,
+      "currentMatched": 9,
+      "incomplete": 3
+    },
+    "partial": {
+      "missingBlock": 2,
+      "currentMatched": 3,
+      "incomplete": 1
+    }
+  },
+  "byTransport": {
+    "event": {
+      "matched": 7,
+      "currentMatched": 22,
+      "unexpectedBlock": 8,
+      "missingBlock": 7
+    },
+    "joined": {
+      "matched": 7,
+      "currentMatched": 22,
+      "unexpectedBlock": 8,
+      "missingBlock": 7
+    },
+    "crlf": {
+      "incomplete": 22,
+      "currentMatched": 22
+    },
+    "bytes": {
+      "matched": 2,
+      "currentMatched": 3,
+      "missingBlock": 1
+    }
+  },
+  "paired": 69
+}

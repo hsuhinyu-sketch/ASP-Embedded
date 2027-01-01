@@ -325,7 +325,10 @@ normalize case and whitespace and drop a small, fixed set of invisible formattin
 the matching view. The generic English role terms `system message` and `developer message` also
 need an adjacent command signal to match. The remaining built-in phrases still match directly,
 including when quoted. Retained chunks keep their original content, classification, and provenance.
-An explicit `indirectInstructionPatterns` list replaces either built-in set with the existing
+Use `ruleSet: signals` to opt into the local instruction detector shared with LLM and MCP.
+Retrieval and tool results use the indirect context rules. Model requests use direct rules.
+The detector returns an `instruction.*` rule ID. RAG records findings against the corresponding chunk.
+An explicit `indirectInstructionPatterns` list replaces any built-in set with the existing
 case-insensitive literal matcher. An empty list disables indirect-instruction matching.
 
 The rules inspect individual RAG chunks. They cover a limited set of English signals and still
@@ -1122,9 +1125,9 @@ cargo build --locked -p ai-security-platform-app --no-default-features \
   --bin ai-security-platform
 ```
 
-需要 Analyzer 时，将 `security-pii` 替换为 `security-pii-presidio`。该 feature 保留原生检测，不自动选择外部后端，也不隐式编译 LLM/RAG 协议。现有五种候选发布 profile 默认不启用 PII；未编译相关能力或未选择 LLM 时，启用配置明确拒绝。缺省 `security.pii`、`enabled: false` 或 `mode: disabled` 不创建检测组件；旧 LLM regex guardrails 配置保持。原先未发布的 `rag.pii` 已移除，Host 会明确报错并要求迁移。
+需要 Analyzer 时，将 `security-pii` 替换为 `security-pii-presidio`。该 feature 保留原生检测，不自动选择外部后端，也不隐式编译 LLM/RAG 协议。现有五种候选发布 profile 默认不启用 PII；启用时须编译相应组件，且系统有 LLM 入口或显式开启下述 MCP 工具检查。缺省 `security.pii`、`enabled: false` 或 `mode: disabled` 不创建检测组件；旧 LLM regex guardrails 配置保持。原先未发布的 `rag.pii` 已移除，Host 会明确报错并要求迁移。
 
-在现有 `aiSystems[].security` 内增加下列配置；该 aiSystem 必须包含 LLM。可信模型路由/后端也可使用已有 `securityAudit` 安全配置入口；继承的 PII 要求不会被子策略省略而消除。完整身份与模型配置见[RAG→LLM 示例](../examples/rag-llm-poc.md)：
+以下模型请求示例放在包含 LLM 的 `aiSystems[].security` 内。可信模型路由/后端也可使用已有 `securityAudit` 安全配置入口；继承的 PII 要求不会被子策略省略而消除。完整身份与模型配置见[RAG→LLM 示例](../examples/rag-llm-poc.md)：
 
 ```yaml
 pii:
@@ -1144,11 +1147,18 @@ pii:
       IP_ADDRESS: { action: redact }
 ```
 
-`mode` 为独立内容控制模式，不能代替原安全配置：PII 不授予模型调用权限，身份、ModelInvoke 授权及其他既有安全要求仍需配置。`audit`/`shadow` 产生检测/错误审计，不改写也不阻断正文；`enforce` 执行策略，检测异常拒绝模型出站，禁止静默转为未检测透传。V0.1 没有 Enforce fail-open 开关。`enabled` 在提供配置对象时默认 true，`mode` 默认 enforce，`backend` 默认 native。
+`mode` 为独立内容控制模式，不能代替原安全配置：PII 不授予模型调用权限，身份、ModelInvoke 授权及其他既有安全要求仍需配置。模型入口的 `audit`/`shadow` 产生检测/错误审计，不改写也不阻断正文；`enforce` 执行策略，检测异常拒绝模型出站，禁止静默转为未检测透传。V0.1 没有 Enforce fail-open 开关。`enabled` 在提供配置对象时默认 true，`mode` 默认 enforce，`backend` 默认 native。
 
 动作支持 `detectOnly`、`replace`、`mask`、`redact`、`block`。Mask 替换每个敏感 Unicode 字符为 `*`，Redact 删除对应片段，Block 阻止整个模型请求出站，返回固定 403。重叠改写合并其覆盖范围，冲突采用 Redact > Mask > Replace；任何 Block 优先阻断。未命中的正文保持。配置可按不同 aiSystem/模型安全域分别选择实体及动作，不根据用户文本猜测是否允许外传。
 
-原生后端提供 Email 格式检测、由 phonenumber 元数据校验的有限区域 Phone 检测，以及由 Rust IpAddr 校验的 IPv4/IPv6；它们是确定性信号，不是身份真实性证明。可用 `customRules: { EMPLOYEE_ID: 'EMP-[0-9]{4}' }` 配置其他规则，并在 `policy.entities` 指定相应动作。`customRules` 仅适用于 Native；Presidio 配置非空 customRules 会拒绝，额外识别器应部署到 Sidecar。未知原生实体、非法/空规则、超限参数和未知 PII 字段拒绝配置；没有可靠姓名识别器时，不声称姓名已脱敏。旧 SSN/银行卡 regex 配置没有被替换或升级为可靠校验器。
+原生后端提供 Email 格式检测、由 phonenumber 元数据校验的有限区域 Phone 检测，以及由 Rust IpAddr 校验的 IPv4/IPv6；它们是确定性信号，不是身份真实性证明。可用 `customRules: { EMPLOYEE_ID: 'EMP-[0-9]{4}' }` 配置其他规则，并在 `policy.entities` 指定相应动作。`customRules` 仅适用于 Native；Presidio 配置非空 customRules 会拒绝，额外识别器应部署到 Sidecar。未知原生实体、非法/空规则、超限参数和未知 PII 字段拒绝配置；没有可靠姓名识别器时，不声称姓名已脱敏。银行卡使用长度、前缀和 Luhn 约束。SSN 仍为格式匹配。
+
+在 `policy.entities` 中可显式加入 `CREDIT_CARD`、`CN_ID`、`PLATE`、`VIN`、`SK`、`GHP`、`AKIA`、`JWT`、`PEM` 和 `DSN`。默认仍为邮箱、电话和 IP。模型请求与响应正则守卫可单独使用 `builtin: structured`，覆盖这些扩展类别及 IP。各守卫按声明顺序处理，前一条改写会影响后续可见文本。流式阻断无法撤回已发送的前缀。
+
+两个开关均位于 `security.pii` 内，默认关闭。
+
+- `mcpTools: true` 要求 Native 和 MCP 工具入口。在直接工具调用中，先处理参数的字符串值，再授权和绑定最终参数。工具结果检查覆盖文本项和 `structuredContent` 的字符串值，不覆盖键名、二进制或所有异步任务。结果阻断不能撤销已执行的动作。仅有 MCP 的系统也可启用此路径。
+- `instructionGuard: true` 在模型请求启用直接指令信号。在启用 `mcpTools` 的 Enforce 模式下也检查工具返回的间接信号。RAG 使用独立的 `rag.contextGuard.ruleSet: signals`。识别只覆盖单段文本，无法保证理解语义或跨片段意图。
 
 PII Core 的 Finding 使用 UTF-8 字节范围 `[start,end)`；Presidio Adapter 将 Python Unicode 字符下标转换为字节边界。重复结果规范化，无效范围/置信度/未知实体拒绝。请求投影保留消息角色和工具关联；工具参数修改后必须仍是合法 JSON。
 
@@ -1207,7 +1217,7 @@ python3 tests/protocol/run_full_tcp.py --profile pii --rounds 3 \
 
 后一个命令需使用已经编译 LLM、MCP、RAG 与 `security-pii-presidio` 的网关；驱动在隔离 loopback 验证直接模型请求、RAG→LLM、MCP Sampling 和可控 Analyzer HTTP 契约，不需要 Python NLP 包、云模型或权重。首次失败和固定轮次均保留。
 
-V0.1 只覆盖经本网关受控模型入口的请求文本；响应/SSE 输出、HTTP headers、多模态、直接 RAG 返回、入库/Embedding 原文、MCP 工具和 A2A 对外载荷不覆盖。外部 Agent 绕过本网关调用模型也不在保护范围。`stream: true` 的完整请求仍可检查，但不表示 SSE 响应已做实体脱敏。检测按结构化片段执行，不保证识别跨字段拼接、编码或其他混淆实体。Context ID 继续是身份/策略/文档凭证，不是正文净化证明；现在 `security.pii` 参与原安全配置指纹，变更会沿原机制使相关旧 Context 和请求失效，未新增第二套撤销系统。
+`security.pii` 默认检查受控模型入口的请求文本。MCP 直接工具文本需要另开 `mcpTools`。响应与 SSE 由独立的模型守卫处理。HTTP headers、多模态、直接 RAG 返回、入库/Embedding 原文和 A2A 对外载荷不属于该 PII 组件的覆盖范围。外部 Agent 绕过本网关调用模型也不在保护范围。`stream: true` 的完整请求仍可检查，但不表示 SSE 响应已做实体脱敏。检测按结构化片段执行，不保证识别跨字段拼接、编码或其他混淆实体。Context ID 继续是身份/策略/文档凭证，不是正文净化证明；现在 `security.pii` 参与原安全配置指纹，变更会沿原机制使相关旧 Context 和请求失效，未新增第二套撤销系统。
 
 模型入口启用 PII Enforce 时，仅接纳上述 Completions、Messages、Responses 支持文本；Embeddings、Rerank、TokenCount、Detect、Passthrough、Realtime 等未支持路由明确拒绝。Audit/Shadow 对这些路由记录 unsupported 后保留原行为，不声称已检查其内容。RAG 内部直接调用 Embedding 服务不经过该模型入口，不会因此自动加入 PII。
 

@@ -137,6 +137,11 @@ impl SessionAccess {
 		else {
 			return Ok(None);
 		};
+		if crate::execution_journal::extended()
+			&& let Some(reference) = crate::execution_journal::ConfigRef::new(config)
+		{
+			parts.extensions.insert(reference);
+		}
 		let identity = crate::security::identity_from_extensions(&parts.extensions);
 		let scope = parts
 			.extensions
@@ -633,12 +638,7 @@ pub(crate) async fn protect_messages_with_sampling(
 						.map_err(ClientError::new)?
 						.map_err(|_| ClientError::new(access.denial("business-authorization")))?;
 						if let Some(flow) = &access.flow {
-							let destination =
-								if action.action.action_type == security_types::ActionType::ToolInvoke {
-									format!("{server}/{}", action.resource.id)
-								} else {
-									server.clone()
-								};
+							let destination = crate::mcp::security::destination(&server, &action);
 							if action.action.action_type != security_types::ActionType::ToolList {
 								flow
 									.check_async(&action, &destination)
@@ -692,7 +692,10 @@ pub(crate) async fn protect_messages_with_sampling(
 										tool.name.to_string(),
 									);
 									if flow
-										.check_async(&action, &format!("{server}/{}", tool.name))
+										.check_async(
+											&action,
+											&crate::mcp::security::destination(&server, &action),
+										)
 										.await
 										.is_ok()
 									{

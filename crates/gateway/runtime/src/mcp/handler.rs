@@ -32,8 +32,48 @@ use crate::mcp::{ClientError, FailureMode, MCPInfo, mergestream, rbac, upstream}
 use crate::proxy::httpproxy::PolicyClient;
 use crate::telemetry::log::{AsyncLog, SpanWriteOnDrop, SpanWriter};
 
+#[path = "fanout.rs"]
+mod fanout;
 #[path = "request.rs"]
 mod request;
+#[path = "single.rs"]
+mod single;
+
+/// Only the relay can construct a transport call. The selected connection
+/// comes from the same server binding used by the data-flow checks.
+pub(super) struct StreamDispatch<'a> {
+	upstream: &'a upstream::Upstream,
+	request: JsonRpcRequest<ClientRequest>,
+	ctx: &'a IncomingRequestContext,
+}
+impl<'a> StreamDispatch<'a> {
+	fn bind(
+		relay: &'a Relay,
+		server: &str,
+		request: JsonRpcRequest<ClientRequest>,
+		ctx: &'a IncomingRequestContext,
+	) -> Result<Self, UpstreamError> {
+		let target = ctx.bound_server(server)?;
+		let upstream = relay
+			.upstreams
+			.get(target)
+			.map_err(|_| UpstreamError::InvalidRequest(format!("unknown service {target}")))?;
+		Ok(Self {
+			upstream,
+			request,
+			ctx,
+		})
+	}
+	pub(super) fn into_parts(
+		self,
+	) -> (
+		&'a upstream::Upstream,
+		JsonRpcRequest<ClientRequest>,
+		&'a IncomingRequestContext,
+	) {
+		(self.upstream, self.request, self.ctx)
+	}
+}
 
 #[derive(Debug, Clone)]
 pub struct Relay {
@@ -575,102 +615,6 @@ impl Relay {
 			Box::new(move |_| Ok(gateway_mcp::merge::subscription_ack(subscription_id)))
 		})
 	}
-	pub(crate) async fn prepare_single(
-		&self,
-		r: JsonRpcRequest<ClientRequest>,
-		mut ctx: IncomingRequestContext,
-		service_name: &str,
-	) -> Result<Messages, UpstreamError> {
-		// The opt-in security contract must not change a transparent gateway's
-		// request handling when no platform security has been installed.
-		let task_admission = if self.security_audit.is_some() {
-			super::session_security::tasks::prepare(
-				&r,
-				&mut ctx,
-				service_name,
-				self.mcp_guardrails.is_some(),
-			)
-			.await?
-		} else {
-			None
-		};
-		self
-			.security()
-			.authorize_request(&r, &mut ctx, service_name)
-			.await?;
-		// Stateless single-target bootstrap must obey the same server filter as fanout,
-		// including transports that never enter the HTTP egress hook (e.g. stdio).
-		if !self.permits_transport(service_name) {
-			return Err(UpstreamError::InvalidRequest(
-				"security policy denied MCP transport".into(),
-			));
-		}
-		self.enforce_vehicle_tool_guardrails(&r).await?;
-		crate::mcp::security::mark_egress(Some(&r), service_name, "", &mut ctx);
-		crate::execution_budget::bind_mcp_invocation(&r, &mut ctx, service_name)?;
-		super::session_security::tasks::bind_budget(&ctx)?;
-		let id = r.id.clone();
-		let Ok(us) = self.upstreams.get(service_name) else {
-			return Err(UpstreamError::InvalidRequest(format!(
-				"unknown service {service_name}"
-			)));
-		};
-		let guardrails = self.build_guardrails_ctx(&r, &ctx, vec![service_name.to_string()]);
-		let protected_request = r.clone();
-		super::session_security::prepare_subscription(&r, &mut ctx, service_name).await?;
-		let stream = self.rewrite_outbound_server_messages(
-			service_name,
-			Box::pin(us.generic_stream(r, &ctx).assert_size::<{ 3 * 1024 }>()).await?,
-		);
-		let stream = super::session_security::tasks::hold_admission(stream, task_admission);
-		let stream = self.apply_vehicle_response_guardrails(stream);
-		let stream = super::session_security::protect_messages_with_sampling(
-			stream,
-			&ctx,
-			Some(&protected_request),
-			service_name,
-			#[cfg(feature = "gateway-llm")]
-			Some(super::session_security::reverse::sampling::Transport {
-				upstreams: self.upstreams.clone(),
-				context: ctx.clone(),
-			}),
-		);
-		let stream = crate::execution_budget::record_mcp_result(stream.await, &ctx, id.clone());
-
-		let stream = match guardrails {
-			Some(guardrails) => Messages::from_stream(wrap_with_guardrails(stream, guardrails)),
-			None => stream,
-		};
-		use crate::output_control::{Inspection, Scope};
-		if let Some(config) = &self.security_audit
-			&& config
-				.output_control
-				.as_ref()
-				.is_some_and(|o| o.tool_result.is_some())
-			&& matches!(
-				protected_request.request.method().to_string().as_str(),
-				"tools/call" | "tasks/result"
-			) && let Some(control) = Inspection::bind(
-			Scope::Tool,
-			config,
-			&crate::security::request_id(ctx.extensions_mut()),
-		) {
-			return Ok(Messages::from_stream(stream.map(move |msg| {
-				let rpc = msg?;
-				if let ServerJsonRpcMessage::Response(resp) = &rpc
-					&& !control.json(serde_json::to_value(&resp.result).ok().as_ref())
-				{
-					return Ok(ServerJsonRpcMessage::error(
-						ErrorData::internal_error("Output policy denied delivery", None),
-						Some(resp.id.clone()),
-					));
-				}
-				Ok(rpc)
-			})));
-		}
-		Ok(stream)
-	}
-
 	pub async fn send_single(
 		&self,
 		r: JsonRpcRequest<ClientRequest>,
@@ -810,180 +754,6 @@ impl Relay {
 		let ms = mergestream::MergeStream::new_without_merge(streams, failure_mode.into());
 		let ms = self.apply_vehicle_response_guardrails(ms);
 		messages_to_response(RequestId::Number(0), ms, None, ctx_downstream_modern(&ctx))
-	}
-
-	pub(crate) async fn prepare_fanout(
-		&self,
-		r: JsonRpcRequest<ClientRequest>,
-		mut ctx: IncomingRequestContext,
-		merge: MergePlan,
-		target_names: Option<Vec<String>>,
-	) -> Result<(FanoutPlan<ClientError>, FanoutFinish), UpstreamError> {
-		let object_list = crate::mcp::security::is_discovery_list(&r.request);
-		let cross_component = self
-			.security_audit
-			.as_ref()
-			.is_some_and(|c| c.cross_component.is_some());
-		if !object_list && !cross_component {
-			self
-				.security()
-				.authorize_request(&r, &mut ctx, "mcp-gateway")
-				.await?;
-		}
-		self.enforce_vehicle_tool_guardrails(&r).await?;
-		let id = r.id.clone();
-		let subscription_id = if matches!(&r.request, ClientRequest::SubscriptionsListenRequest(_)) {
-			Some(id.clone())
-		} else {
-			None
-		};
-		let mut streams = Vec::new();
-		let method = r.request.method().to_string();
-		let method = method.as_str();
-		let mut selected_upstreams = self
-			.upstreams
-			.iter_named()
-			.filter(|(name, _)| {
-				self.permits_transport(name.as_str())
-					&& target_names
-						.as_ref()
-						.is_none_or(|targets| targets.iter().any(|target| target == name.as_str()))
-			})
-			.collect::<Vec<_>>();
-		if selected_upstreams.is_empty() {
-			return Err(UpstreamError::InvalidRequest(
-				"no upstreams available".to_string(),
-			));
-		}
-		if object_list || cross_component {
-			let mut last_denial = None;
-			let mut accepted = Vec::with_capacity(selected_upstreams.len());
-			for (name, upstream) in selected_upstreams {
-				match self
-					.security()
-					.authorize_request(&r, &mut ctx, name.as_str())
-					.await
-				{
-					Ok(()) => accepted.push((name, upstream)),
-					Err(error) => last_denial = Some(error),
-				}
-			}
-			selected_upstreams = accepted;
-			if selected_upstreams.is_empty() {
-				return Err(last_denial.expect("nonempty selection rejected before dispatch"));
-			}
-		}
-
-		// service_names for the single fanout-wide mcpGuardrails hook: every backend this call
-		// fans out to (just the one name when there is a single backend).
-		let service_names = self.mcp_guardrails.as_ref().map(|_| {
-			selected_upstreams
-				.iter()
-				.map(|(n, _)| n.to_string())
-				.collect::<Vec<_>>()
-		});
-
-		// Request-phase hook runs once for the whole client call. params is None for
-		// fanout (no body to rewrite); header/metadata side effects apply to the single
-		// shared ctx forwarded to every upstream. A reject fails the whole call.
-		if let Some(ext) = self.mcp_guardrails.as_ref() {
-			// params is None, so mutations are discarded unparsed and the params
-			// type is never used.
-			let outcome = Box::pin(
-				crate::mcp::guardrails::run_call_request::<serde_json::Value>(
-					ext,
-					&mut crate::mcp::guardrails::CallRequestCtx {
-						backends: service_names.as_deref().unwrap_or_default(),
-						method,
-						params: None,
-					},
-					&mut ctx,
-					&self.policy_client,
-				)
-				.assert_size::<{ 4 * 1024 }>(),
-			)
-			.await;
-			if let crate::mcp::guardrails::Outcome::Reject(rej) = outcome {
-				return Err(UpstreamError::McpGuardrails(rej));
-			}
-		}
-
-		let futs: Vec<_> = selected_upstreams
-			.into_iter()
-			.map(|(name, con)| {
-				let r = r.clone();
-				let mut ctx = ctx.clone();
-				crate::mcp::security::mark_egress(Some(&r), name.as_str(), "", &mut ctx);
-				async move { (name, con.generic_stream(r, &ctx).await) }
-			})
-			.collect();
-
-		let fut_results = futures::future::join_all(futs).await;
-
-		let cel = CelExecWrapper::new(ctx.as_request().map(|_| ()));
-		for (name, result) in fut_results {
-			match result {
-				Ok(s) => {
-					let s = super::session_security::protect_messages(s, &ctx, Some(&r), name.as_str());
-					let mut s = self.rewrite_outbound_server_messages(name.as_str(), s.await);
-					if let Some(subscription_id) = subscription_id.clone() {
-						s = s.map_server_messages(move |message| {
-							set_subscription_ack_id(message, &subscription_id)
-						});
-					}
-					streams.push((name.to_string(), s));
-				},
-				Err(e) => {
-					if self.upstreams.failure_mode == FailureMode::FailOpen {
-						warn!("upstream '{}' failed during fanout, skipping: {}", name, e);
-					} else {
-						return Err(e);
-					}
-				},
-			}
-		}
-
-		if streams.is_empty() {
-			// Unlike GET fanout, ordinary request fanout does not have a transport-level
-			// "stay connected" fallback, and most MCP methods do not have a safe generic
-			// synthetic success response. By the time we get here, every initialized
-			// upstream has failed this request, so we surface that as an error even in
-			// FailOpen rather than inventing a method-specific response.
-			return Err(UpstreamError::InvalidRequest(
-				"no upstreams available".to_string(),
-			));
-		}
-
-		let failure_mode = if ctx
-			.as_request()
-			.extensions()
-			.get::<super::session_security::SessionAccess>()
-			.is_some()
-		{
-			FailureMode::FailClosed
-		} else {
-			self.upstreams.failure_mode
-		};
-		let merge = merge(&cel);
-		let protected_ctx = ctx.clone();
-		let protected = protected_ctx
-			.as_request()
-			.extensions()
-			.get::<super::session_security::SessionAccess>()
-			.is_some();
-		let guardrails = service_names.and_then(|sn| self.build_guardrails_ctx(&r, &ctx, sn));
-		Ok((
-			FanoutPlan {
-				streams,
-				merge,
-				failure_mode: failure_mode.into(),
-			},
-			FanoutFinish {
-				protected,
-				ctx: protected_ctx,
-				guardrails,
-			},
-		))
 	}
 
 	pub async fn send_notification(
@@ -1320,3 +1090,7 @@ fn accepted_response() -> Response {
 		.body(crate::http::Body::empty())
 		.expect("valid response")
 }
+
+#[cfg(feature = "security-pii")]
+#[path = "content.rs"]
+mod tool_content;

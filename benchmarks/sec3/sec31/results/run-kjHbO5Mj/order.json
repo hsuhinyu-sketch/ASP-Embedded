@@ -1,0 +1,77 @@
+{
+  "legacy/v2/single.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "133ce1289902b57a70a7aabe6d2686f2cfee6bbf80506bb3ba9186535d4a12dd"
+  },
+  "legacy/v2/multi.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "9b5cd745cd687b0e46a8fec8767bce2f68f93577fec2b1944d584ae50612a233"
+  },
+  "legacy/v3/Agent.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "11a19bc8b06f381285221c60ba09e4e72cc67ecfb5f0609dc8a512af3a4aea4f"
+  },
+  "legacy/v3/Lifecycle.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "57d19908ca65edae0568c3cb17e25ff46da5c74fb23218b27b6495a10aa51da0"
+  },
+  "legacy/v3/Retrieval.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "32d12b384d66f8037227c9417d8accbd7e5f7842348a2e75b54b5cbdcabb01a3"
+  },
+  "legacy/v3/Sampling.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "c53be2549fa505acd70dc863328036a4503bb148fc12decda8403d0bc64bd014"
+  },
+  "current/v2/single.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "3d4ec94f65af106570474acda9c9189b0ecfbd5e1d564787cd17f55460b890f5"
+  },
+  "current/v2/multi.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "5c2a497a9598d5b664657b1691c047a0f10fe4a34d43b1223b2a2d2d8c8477ec"
+  },
+  "current/v3/Agent.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "0a138bb68b4ac43d19e24f0926d6e1d44277bbcb1fc12eee1fa73c9c80e3deaf"
+  },
+  "current/v3/Lifecycle.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "c2a0c579da67312eb2f0e4c1d8f78c6e28eb5969d49d7ce43d0c4b68cb3fdb87"
+  },
+  "current/v3/Retrieval.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "81da18ff0b2da72f8a632aa830a0d63cdd73bf14e4b6706fb6f73499f3293b7b"
+  },
+  "current/v3/Sampling.jsonl": {
+    "state": "opened",
+    "unchanged": true,
+    "sha256": "10f9da37dd70aea7266c9856f5c89a2223273e723cd71e6eeff48a39fa0fb7f1"
+  },
+  "duplicate-sendStarted": {
+    "state": "rejected",
+    "unchanged": true,
+    "sha256": "57e09e823294097cd8b906ccc6d282c7f5e1918c2122a095f16271cbdb6cad26"
+  },
+  "missing-send": {
+    "state": "rejected",
+    "unchanged": true,
+    "sha256": "d4dc5c4b23b7aeaf0a51beae2b7e9a3721e8db4e5d057d980fce4b122e69faa5"
+  },
+  "duplicate-reconciled": {
+    "state": "rejected",
+    "unchanged": true,
+    "sha256": "f25436521409b5bb9e58dbf5c5322a1ae3de4b40c067f20295a5573d16f012c5"
+  }
+}

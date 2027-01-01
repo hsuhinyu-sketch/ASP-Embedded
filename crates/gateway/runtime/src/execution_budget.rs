@@ -110,7 +110,6 @@ fn audit_budget(
 	id: Option<&str>,
 	operation: Option<Operation>,
 ) {
-	use security_audit::AuditSink;
 	let rule = result.err().map_or("allow", BudgetError::rule);
 	let event = policy_event(
 		action,
@@ -120,15 +119,8 @@ fn audit_budget(
 			id.map(crate::security::digest).unwrap_or_default()
 		),
 	);
-	if let Some(operation) = operation {
-		crate::security_events::UiSecurityAuditSink::record_with_operation(
-			event,
-			Some(operation),
-			None,
-		);
-	} else {
-		crate::security_events::UiSecurityAuditSink.record(event);
-	}
+	// Budget and claim events are operational evidence, not action grants.
+	crate::security_events::UiSecurityAuditSink::record_with_operation(event, operation, None);
 }
 fn audit_invocation(
 	action: &ActionRequest,
@@ -149,8 +141,11 @@ fn audit_invocation(
 	);
 }
 fn audit_policy(action: &ActionRequest, result: Result<(), BudgetError>, policy_id: String) {
-	use security_audit::AuditSink;
-	crate::security_events::UiSecurityAuditSink.record(policy_event(action, result, policy_id));
+	crate::security_events::UiSecurityAuditSink::record_with_operation(
+		policy_event(action, result, policy_id),
+		None,
+		None,
+	);
 }
 fn policy_event(
 	action: &ActionRequest,

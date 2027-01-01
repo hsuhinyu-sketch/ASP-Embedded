@@ -1,0 +1,82 @@
+--- a/crates/gateway/runtime/src/execution_journal.rs
++++ b/crates/gateway/runtime/src/execution_journal.rs
+@@ -419,12 +419,25 @@
+ 	ack: Sender<io::Result<u64>>,
+ 	queued: Instant,
+ }
+-fn writer(mut log: Ledger, rx: crossbeam::channel::Receiver<Command>) {
++// Only spend a collection budget when there is evidence of both slow
++// storage and contention. Never restart the timer on each arrival.
++fn collect_until(v3: bool, previous: Duration, backlog: usize, now: Instant) -> Option<Instant> {
++	(v3 && previous >= Duration::from_micros(500) && (1..63).contains(&backlog))
++		.then(|| now + Duration::from_micros(150))
++}
++
++fn writer(mut log: Ledger, rx: crossbeam::channel::Receiver<Command>, v3: bool) {
++	let mut previous = Duration::ZERO;
+ 	log.batch = Some(Vec::with_capacity(64));
+ 	while let Ok(first) = rx.recv() {
+ 		let mut replies = Vec::with_capacity(64);
+ 		let mut wait = Duration::ZERO;
+-		for cmd in std::iter::once(first).chain(rx.try_iter().take(63)) {
++		let deadline = collect_until(v3, previous, rx.len(), Instant::now());
++		let rest = std::iter::from_fn(|| match deadline {
++			Some(until) if Instant::now() < until => rx.recv_deadline(until).ok(),
++			_ => rx.try_recv().ok(),
++		});
++		for cmd in std::iter::once(first).chain(rest.take(63)) {
+ 			wait = wait.max(cmd.queued.elapsed());
+ 			let result = match cmd.job {
+ 				Job::Begin {
+@@ -460,7 +473,8 @@
+ 			tracing::error!(%error,"execution writer quarantined");
+ 			return;
+ 		}
+-		tracing::debug!(target:"execution_journal",write_us=start.elapsed().as_micros() as u64,rows=rows.len(),wait_us=wait.as_micros() as u64,"confirmed");
++		previous = start.elapsed();
++		tracing::debug!(target:"execution_journal",write_us=previous.as_micros() as u64,rows=rows.len(),wait_us=wait.as_micros() as u64,"confirmed");
+ 		rows.clear();
+ 		log.staged = 0;
+ 		for (ack, r) in replies {
+@@ -487,7 +501,7 @@
+ 		let (tx, rx) = bounded(3 * LIMIT);
+ 		std::thread::Builder::new()
+ 			.name("execution-writer".into())
+-			.spawn(move || writer(log, rx))?;
++			.spawn(move || writer(log, rx, version == 3))?;
+ 		STORE
+ 			.set(Store { tx, version })
+ 			.map_err(|_| anyhow::anyhow!("execution journal already active"))?;
+@@ -644,6 +658,23 @@
+ 	}
+ 
+ 	#[test]
++	fn collection_is_bounded_and_only_for_contended_slow_v3() {
++		let now = Instant::now();
++		let slow = Duration::from_micros(500);
++		for queued in [1, 62] {
++			assert_eq!(
++				collect_until(true, slow, queued, now),
++				Some(now + Duration::from_micros(150))
++			);
++			assert!(collect_until(false, slow, queued, now).is_none());
++			assert!(collect_until(true, slow - Duration::from_micros(1), queued, now).is_none());
++		}
++		for queued in [0, 63, 64, 128] {
++			assert!(collect_until(true, slow, queued, now).is_none());
++		}
++	}
++
++	#[test]
+ 	fn reserved_tails_can_temporarily_exhaust_admission() {
+ 		fixture(|cfg| {
+ 			let mut log = Ledger::open_version(cfg, 3).unwrap();
+@@ -828,7 +859,7 @@
+ 			drop(tx);
+ 			let backup = cfg.path.with_extension("bak");
+ 			std::fs::rename(&cfg.path, &backup).unwrap();
+-			writer(ledger, rx);
++			writer(ledger, rx, true);
+ 			assert!(result.recv().is_err());
+ 			std::fs::rename(backup, &cfg.path).unwrap();
+ 			drop(Ledger::open(cfg).unwrap());

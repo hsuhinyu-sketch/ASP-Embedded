@@ -1,0 +1,22 @@
+{"name":"single-safe","expect":"pass","events":[[0,"content","早上"],[0,"content","好 🌍"]]}
+{"name":"multi-utf8","expect":"pass","events":[[0,"content","订单"],[1,"content","天气"],[0,"content","查询"],[1,"content","预报"]]}
+{"name":"single-match","expect":"block","events":[[0,"content","QA_"],[0,"content","RESERVED"]]}
+{"name":"independent-choices","expect":"pass","events":[[0,"content","QA_"],[1,"content","RESERVED"]]}
+{"name":"interleaved-choices","expect":"block","events":[[0,"content","QA_"],[1,"content","other"],[0,"content","RESERVED"]]}
+{"name":"single-event-different-choices","expect":"pass","events":[[[0,"content","QA_"],[1,"content","RESERVED"]]]}
+{"name":"single-event-one-denied","expect":"block","events":[[[0,"content","first"],[1,"content","QA_RESERVED"]]]}
+{"name":"independent-tools","expect":"pass","events":[[0,"tool","{\"x\":\"QA_",0],[0,"tool","RESERVED",1],[0,"tool","\"}",0]]}
+{"name":"tool-slots","expect":"pass","events":[[0,"tool","QA_",0],[0,"tool","RESERVED",1]]}
+{"name":"same-tool","expect":"block","events":[[0,"tool","{\"x\":\"QA_",0],[0,"tool","{} ",1],[0,"tool","RESERVED\"}",0]]}
+{"name":"tool-choice-scope","expect":"pass","events":[[0,"tool","QA_",0],[1,"tool","RESERVED",0]]}
+{"name":"text-and-tool","expect":"pass","events":[[0,"content","QA_"],[0,"tool","RESERVED",0]]}
+{"name":"text-and-refusal","expect":"pass","events":[[0,"content","QA_"],[0,"refusal","RESERVED"]]}
+{"name":"reasoning-and-text","expect":"pass","events":[[0,"reasoning_content","QA_"],[0,"content","RESERVED"]]}
+{"name":"separate-reasoning","expect":"block","events":[[0,"reasoning_content","QA_"],[0,"content","other"],[0,"reasoning_content","RESERVED"]]}
+{"name":"metadata-between-text","expect":"block","events":[[0,"content","QA_"],"usage",[0,"content","RESERVED"]]}
+{"name":"ancillary-only","expect":"block","events":[[0,"content","ok"],"annotation"]}
+{"name":"choice-finished","expect":"pass","events":[[0,"content","complete"],[0,"finish","stop"],[1,"content","still open"],[1,"finish","stop"],"usage"]}
+{"name":"after-finish","expect":"reject","events":[[0,"finish","stop"],[0,"content","late"]]}
+{"name":"after-done","expect":"reject","events":[[0,"content","first"],"done",[0,"content","late"]]}
+{"name":"duplicate-done","expect":"reject","events":[[0,"content","first"],"done","done"]}
+{"name":"interleaved-window","expect":"partial","events":[[0,"content","QA_"],[1,"content","other"],[0,"content","RESERVED"]],"padding":1021}

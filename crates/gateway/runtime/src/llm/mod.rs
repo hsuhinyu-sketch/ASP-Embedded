@@ -912,6 +912,16 @@ impl AIProvider {
 			});
 		}
 		let new_request = encoded.body;
+		if crate::execution_journal::enabled() {
+			use base64::Engine;
+			use sha2::Digest;
+			let hash = sha2::Sha256::digest(&new_request);
+			parts
+				.extensions
+				.insert(crate::execution_journal::ModelDigest(
+					base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hash),
+				));
+		}
 
 		parts.extensions.insert(llm_info.clone());
 
@@ -1067,7 +1077,7 @@ impl AIProvider {
 				warn!("failed to apply response prompt guard: {e}");
 				AIError::PromptWebhookError
 			})? {
-				return Ok(dr);
+				return Ok(crate::execution_journal::rejection(dr));
 			}
 
 			let llm_resp = resp.to_llm_response(include_completion_in_log);
@@ -1101,7 +1111,9 @@ impl AIProvider {
 				.await;
 			if !decision.is_allowed() {
 				let _ = decision.to_safety_event("llm-model", req.request_model.to_string());
-				return Ok(decision.to_http_response());
+				return Ok(crate::execution_journal::rejection(
+					decision.to_http_response(),
+				));
 			}
 		}
 
@@ -1503,13 +1515,15 @@ impl AIProvider {
 
 		let translated = if !evaluators.is_empty() {
 			// The converter owns the only accounting logger.
+			let mut translated = translated;
+			let signal = crate::execution_journal::BlockSignal::attach(&mut translated);
 			translated.map(|body| {
-				Body::new(GuardedSseBody::new(
-					body,
-					evaluators,
-					buffer,
-					None::<AmendOnDrop>,
-				))
+				let guard = GuardedSseBody::new(body, evaluators, buffer, None::<AmendOnDrop>)
+					.with_tracked_blocks(limits.max_tracked_blocks);
+				Body::new(match signal {
+					Some(s) => guard.observe_block(s.0),
+					None => guard,
+				})
 			})
 		} else {
 			translated

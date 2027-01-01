@@ -541,6 +541,11 @@ impl Jwt {
 					Apply,
 					"rejected request because JWT is required but missing"
 				);
+				crate::security_events::gate(
+					crate::security::request_id(req.extensions_mut()),
+					"jwt.missing",
+					"Authentication",
+				);
 				return Err(TokenError::Missing);
 			}
 			// Otherwise with no, don't attempt to authenticate.
@@ -566,6 +571,11 @@ impl Jwt {
 					dtrace::Severity::Error,
 					Apply,
 					"rejected request because JWT validation failed: {e}"
+				);
+				crate::security_events::gate(
+					crate::security::request_id(req.extensions_mut()),
+					"jwt.invalid",
+					"Authentication",
 				);
 				return Err(e);
 			},

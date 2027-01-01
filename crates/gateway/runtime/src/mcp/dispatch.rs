@@ -153,7 +153,11 @@ pub(crate) async fn verify(
 pub(crate) fn before_send(request: &Request) -> Result<(), ProxyError> {
 	current(request)?;
 	if let Some(ticket) = request.extensions().get::<Ticket>() {
-		ticket.before_send()?;
+		let access = request
+			.extensions()
+			.get::<super::session_security::SessionAccess>()
+			.ok_or(ProxyError::AuthorizationFailed)?;
+		ticket.before_send(access)?;
 	}
 	if let Some(ticket) = request.extensions().get::<ResponseTicket>() {
 		ticket.before_send()?;
@@ -193,12 +197,7 @@ pub(crate) async fn authorize_send(request: &::http::Request<()>) -> Result<(), 
 		if !egress.supported {
 			return Err(ProxyError::AuthorizationFailed);
 		}
-		let destination = if egress.action.action.action_type == security_types::ActionType::ToolInvoke
-		{
-			format!("{}/{}", egress.server, egress.action.resource.id)
-		} else {
-			egress.server.clone()
-		};
+		let destination = crate::mcp::security::destination(&egress.server, &egress.action);
 		flow.check_async(&egress.action, &destination).await?;
 	}
 	current(request)

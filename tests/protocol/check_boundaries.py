@@ -15,6 +15,34 @@ packages = {package["name"]: package for package in metadata["packages"]}
 protocols = {"gateway-a2a", "gateway-mcp", "gateway-llm", "gateway-rag", "gateway-protocol-core", "gateway-contracts"}
 hosts = {"ai-security-platform-runtime", "ai-security-platform-app", "gateway-composition"}
 
+# Check optional dependencies too. A narrow profile can hide an inverted dependency.
+def normal(name):
+    return {d["name"] for d in packages[name]["dependencies"] if d["kind"] != "dev"}
+
+
+security = {name for name in packages if name.startswith("security-")}
+assert normal("security-types") <= {"chrono", "serde", "serde_json", "uuid"}, (
+    "security-types owns values only; review new dependencies", normal("security-types"))
+for root in sorted(security):
+    pending = [(root, [root])]
+    seen = set()
+    while pending:
+        name, chain = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        for target in normal(name) & packages.keys():
+            path = chain + [target]
+            assert target not in protocols | hosts, "security imports gateway: " + " -> ".join(path)
+            if root in {"security-pipeline", "security-capability-broker"}:
+                assert target not in {"security-pipeline", "security-capability-broker"} - {root}, (
+                    "in-process and service broker coupled: " + " -> ".join(path))
+            pending.append((target, path))
+for leaf in ("security-content", "security-pii-patterns"):
+    assert not normal(leaf) & packages.keys(), f"{leaf} must stay independent of workspace services"
+    assert not normal(leaf) & {"axum", "tokio", "reqwest"}, f"{leaf} must stay synchronous"
+print("Security: domain direction, detector isolation and broker separation checked")
+
 for protocol in sorted(protocols):
     allowed_shared = {"gateway-contracts", "gateway-protocol-core"}
     if protocol == "gateway-contracts":
@@ -244,7 +272,7 @@ compact_proxy = "".join(proxy_source.split())
 assert "crate::mcp::dispatch::verify(&mutreq," in compact_proxy
 send = compact_proxy.index("crate::mcp::dispatch::before_send(&call.req)?")
 transport = compact_proxy.index("route_dispatch.send(&upstream,call)")
-assert compact_proxy.index("scope.reserve(*kind,action)?") < compact_proxy.index("Box::pin(route_dispatch.ready()).await?") < compact_proxy.index("crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?") < send < transport
+assert compact_proxy.index("scope.reserve(*kind,action)?") < compact_proxy.index("Box::pin(route_dispatch.ready_for(&mutcall.req)).await?") < compact_proxy.index("crate::mcp::dispatch::authorize_send(&super::routing_security::request_head(&call.req)).await?") < send < transport
 assert ".await" not in compact_proxy[send:transport], "final MCP checks must follow awaited Context checks"
 dispatch = Path("crates/gateway/runtime/src/proxy/route_dispatch.rs").read_text().split("#[cfg(test)]", 1)[0]
 assert "Box::pin(guard.dispatch(target)).await?" in dispatch
@@ -252,6 +280,9 @@ assert "self.recheck().await?" in dispatch.split("async fn ready(", 1)[1].split(
 assert "self.execute(call, |call| upstream.call(call)).await" in dispatch
 guarded_send = dispatch.split("return send(call).await;", 1)[1].split("send(call).await", 1)[0]
 assert "route.target != &call.target" in guarded_send and "guard" in guarded_send and ".runtime_current()" in guarded_send
+preparation = dispatch.split("async fn ready_for(", 1)[1].split("async fn ready(", 1)[0]
+assert preparation.index("inspect_body_with_limit(") < preparation.index("self.ready().await")
+assert guarded_send.index(".runtime_current()") < guarded_send.index("t.start()?") < guarded_send.rindex(".runtime_current()")
 assert ".await" not in guarded_send, "final route checks must be synchronous"
 assert "ProxyInputs" not in Path("crates/gateway/runtime/src/app.rs").read_text()
 assert "inputs.model_catalog" not in Path("crates/gateway/runtime/src/proxy/tcpproxy.rs").read_text()
@@ -377,7 +408,7 @@ assert "translated.map(policy::streaming_limits::terminal)" in stream_host
 assert stream_host.index("decompress_body(") < stream_host.index("policy::streaming_limits::limited")
 assert "None::<AmendOnDrop>" in stream_host, "outer output guard must not own a second accounting logger"
 final_attempt = proxy_source.split("// This runs per outbound attempt, after dynamic target rewriting and provider setup.",1)[1]
-ordered = [final_attempt.index(token) for token in ("let response_target = backend_call.target.clone()", "AuthorizedRoute::authorize(", "&response_target,", "scope.reserve(*kind, action)?", "route_dispatch.ready()", "route_dispatch.send(&upstream, call)")]
+ordered = [final_attempt.index(token) for token in ("let response_target = backend_call.target.clone()", "AuthorizedRoute::authorize(", "&response_target,", "scope.reserve(*kind, action)?", "route_dispatch.ready_for(&mut call.req)", "route_dispatch.send(&upstream, call)")]
 assert ordered == sorted(ordered), "per-attempt authorization/reservation/send order changed"
 assert "pub trait StreamingEvaluator" in Path("crates/gateway/llm/src/lib.rs").read_text()
 assert "PolicyClient" in Path("crates/gateway/runtime/src/llm/policy/streaming_guardrails.rs").read_text()
@@ -518,3 +549,62 @@ for features, expected in (
     if features.startswith("gateway-llm"):
         assert "gateway-rag" not in names, "PII feature implicitly selected a protocol"
 print("PII: independent core; model egress selection; no implicit protocol or disabled component dependencies")
+
+# Compile-time reachability. Built-in prompt guards work without the optional native engine.
+for profile, expected in [
+    ("gateway-mcp", set()),
+    ("gateway-a2a", set()),
+    ("gateway-llm", {"security-pii-patterns"}),
+    ("gateway-rag", {"security-content"}),
+    ("gateway-mcp,security-pii", {"security-pii", "security-pii-patterns", "security-content"}),
+    ("gateway-llm,security-pii", {"security-pii", "security-pii-patterns", "security-content"}),
+]:
+    tree = cargo("tree", "--offline", "--locked", "-p", "ai-security-platform-app",
+                 "--no-default-features", "--features", profile + ",security-s1,tls-aws-lc",
+                 "--edges", "normal", "--prefix", "none")
+    names = {line.split()[0] for line in tree.splitlines() if line.strip()}
+    actual = names & {"security-content", "security-pii", "security-pii-patterns"}
+    assert actual == expected, (profile, actual, expected)
+    print(f"{profile}: {sorted(actual)}")
+
+# Host-only lifecycle. Check order inside the single-target path, not unrelated fanout.
+runtime_src = Path('crates/gateway/runtime/src')
+single = (runtime_src / 'mcp/single.rs').read_text()
+admit, dispatch = single.split("impl Admitted<'_>", 1)
+assert 'struct Admitted<' in admit and '#[derive(' not in admit
+assert 'generic_stream(' not in admit and 'async fn dispatch(self)' in dispatch
+for body, stages in [
+    (admit, ('tool_content::inspect(', 'tasks::prepare(', '.authorize_request(', 'permits_transport(',
+             'enforce_vehicle_tool_guardrails(', 'mark_egress(', 'bind_mcp_invocation(', 'bind_budget(', 'Ok(Admitted {')),
+    (dispatch, ('prepare_subscription(', 'generic_stream(', 'hold_admission(', 'apply_vehicle_response_guardrails(',
+                'protect_messages_with_sampling(', 'record_mcp_result(', 'wrap_with_guardrails(',
+                'tool_content::protect(', 'Inspection::bind(')),
+]:
+    positions = [body.index(stage) for stage in stages]
+    assert positions == sorted(positions), stages
+for adapter in ('llm/pii.rs', 'mcp/content.rs'):
+    source = (runtime_src / adapter).read_text()
+    assert 'Inspection::bind(' in source and 'security_content::detect(' not in source
+    assert 'pii_runtime.get(' not in source
+projection = (runtime_src / 'content_inspection.rs').read_text()
+for forbidden in ('crate::mcp', 'crate::llm', 'crate::proxy', 'security_pipeline::', 'security_events::'):
+    assert forbidden not in projection
+print('Host: single-target MCP admission precedes dispatch and delivery; shared content checks cannot grant execution')
+
+# All MCP JSON-RPC request streams consume a relay-owned binding. Other wire
+# families (notifications, reverse responses and GET/DELETE) retain separate APIs.
+mcp_root = runtime_src / 'mcp'
+fanout = (mcp_root / 'fanout.rs').read_text()
+transport = (mcp_root / 'upstream/mod.rs').read_text()
+assert 'dispatch: super::handler::StreamDispatch<' in transport
+assert 'dispatch.into_parts()' in transport
+assert 'ctx.bound_server(server)?' in handler
+assert 'StreamDispatch::bind(' in dispatch
+assert fanout.index('FanoutMethod::from_request(') < fanout.index('.authorize_request(')
+assert fanout.index('run_call_request::<') < fanout.index('StreamDispatch::bind(') < fanout.index('join_all(')
+assert 'protect_messages(s, &branch,' in fanout
+for adapter in ('dispatch.rs', 'tasks.rs', 'reverse.rs', 'session_security.rs', '../proxy/httpproxy.rs'):
+    assert 'crate::mcp::security::destination(' in (mcp_root / adapter).read_text(), adapter
+task_send = (mcp_root / 'tasks.rs').read_text().split('fn before_send(', 1)[1].split('fn verify_dispatch(', 1)[0]
+assert task_send.index('self.check_live(access)?') < task_send.index('.compare_exchange(')
+print('MCP: bound single/fanout streams, shared IFC destinations, local task check before cancellation claim')

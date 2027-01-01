@@ -1,0 +1,477 @@
+{
+  "Agent": {
+    "upstream": {
+      "message/send": 1,
+      "tasks/get": 1,
+      "tasks/cancel": 1
+    },
+    "matched": [
+      {
+        "method": "message/send",
+        "id": 1,
+        "requestId": "2ebd6679-4644-47ab-88fa-c72c221e0c52",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "AgentArtifactRead",
+            "Allow",
+            "visible"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "agentInvoke"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "routing:dispatch:attempt:0"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "a2a-object:owner"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "agentTaskOperation"
+          ]
+        ]
+      },
+      {
+        "method": "tasks/get",
+        "id": 2,
+        "requestId": "43847eff-b6d1-407d-80bb-5fb8a96a3cfc",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "AgentArtifactRead",
+            "Allow",
+            "visible"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "agentInvoke"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "routing:dispatch:attempt:0"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "a2a-object:owner"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "agentTaskOperation"
+          ]
+        ]
+      },
+      {
+        "method": "tasks/cancel",
+        "id": 3,
+        "requestId": "dd76148a-83ac-481d-b4f0-bf8171943a41",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "AgentArtifactRead",
+            "Allow",
+            "visible"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "agentInvoke"
+          ],
+          [
+            "AgentInvoke",
+            "Allow",
+            "routing:dispatch:attempt:0"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "a2a-object:owner"
+          ],
+          [
+            "AgentTaskOperation",
+            "Allow",
+            "agentTaskOperation"
+          ]
+        ]
+      }
+    ],
+    "deliveries": {
+      "2ebd6679-4644-47ab-88fa-c72c221e0c52": "complete",
+      "43847eff-b6d1-407d-80bb-5fb8a96a3cfc": "complete",
+      "dd76148a-83ac-481d-b4f0-bf8171943a41": "complete"
+    },
+    "ends": {
+      "1": "bodyComplete",
+      "2": "bodyComplete",
+      "3": "bodyComplete"
+    }
+  },
+  "Retrieval": {
+    "upstream": {
+      "embedding": 1,
+      "query": 1
+    },
+    "matched": [
+      {
+        "method": "embedding",
+        "id": 1,
+        "requestId": "b1ee1ad1-3fe4-422a-bfee-22b0c7fe9c0a",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "ContextAssemble",
+            "Allow",
+            "contextAssemble"
+          ],
+          [
+            "KnowledgeRetrieve",
+            "Allow",
+            "knowledgeRetrieve"
+          ]
+        ]
+      },
+      {
+        "method": "query",
+        "id": 2,
+        "requestId": "b1ee1ad1-3fe4-422a-bfee-22b0c7fe9c0a",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "ContextAssemble",
+            "Allow",
+            "contextAssemble"
+          ],
+          [
+            "KnowledgeRetrieve",
+            "Allow",
+            "knowledgeRetrieve"
+          ]
+        ]
+      }
+    ],
+    "deliveries": {
+      "b1ee1ad1-3fe4-422a-bfee-22b0c7fe9c0a": "complete"
+    },
+    "ends": {
+      "1": "retrieved",
+      "2": "retrieved"
+    }
+  },
+  "Sampling": {
+    "upstream": {
+      "initialize": 1,
+      "notifications/initialized": 1,
+      "tools/list": 1,
+      "tools/call": 1,
+      "tasks/result": 1,
+      "chat": 1,
+      "answers": 1
+    },
+    "matched": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "requestId": "b494e169-36e3-4750-bff4-385319523d0e",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpOperation",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      },
+      {
+        "method": "notifications/initialized",
+        "id": 2,
+        "requestId": "1058db00-d8a5-42e8-951d-1620a75098c3",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpOperation",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      },
+      {
+        "method": "tools/list",
+        "id": 3,
+        "requestId": "c1a7cc47-496d-4a12-a654-a2e8e75f9568",
+        "decision": true,
+        "session": true,
+        "audit": [
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ],
+          [
+            "ToolList",
+            "Allow",
+            "discovery"
+          ],
+          [
+            "ToolList",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ]
+        ]
+      },
+      {
+        "method": "tools/call",
+        "id": 4,
+        "requestId": "fb7c9cd7-9cf6-4fa2-96bb-65aa0785746d",
+        "decision": true,
+        "session": true,
+        "audit": [
+          [
+            "ExecutionOperation",
+            "Allow",
+            "execution-invocation:accepted:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc:GaE3r7zLGjRINScWUIdnjC7XNdyGOWQZ8AnTWpq2nvs"
+          ],
+          [
+            "ExecutionOperation",
+            "Allow",
+            "execution-invocation:result:returned:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc:GaE3r7zLGjRINScWUIdnjC7XNdyGOWQZ8AnTWpq2nvs"
+          ],
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ],
+          [
+            "McpTaskOperation",
+            "Allow",
+            "tasks"
+          ],
+          [
+            "ToolInvoke",
+            "Allow",
+            "echo"
+          ],
+          [
+            "ToolInvoke",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "ToolInvoke",
+            "Allow",
+            "execution-invocation:claim:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc:GaE3r7zLGjRINScWUIdnjC7XNdyGOWQZ8AnTWpq2nvs"
+          ]
+        ]
+      },
+      {
+        "method": "tasks/result",
+        "id": 5,
+        "requestId": "bd04d55b-1ed1-4b94-839f-0f915a26f8d6",
+        "decision": true,
+        "session": true,
+        "audit": [
+          [
+            "McpOperation",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "McpOperation",
+            "Allow",
+            "source"
+          ],
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ],
+          [
+            "McpTaskOperation",
+            "Allow",
+            "tasks"
+          ]
+        ]
+      },
+      {
+        "method": "chat",
+        "id": 6,
+        "requestId": "666c4306-1f6b-401d-bba2-cda34f5ee544",
+        "decision": true,
+        "session": false,
+        "audit": [
+          [
+            "McpTaskOperation",
+            "Allow",
+            "tasks"
+          ],
+          [
+            "ModelInvoke",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "ModelInvoke",
+            "Allow",
+            "model"
+          ],
+          [
+            "ModelInvoke",
+            "Allow",
+            "routing:dispatch:attempt:0"
+          ]
+        ]
+      },
+      {
+        "method": "answers",
+        "id": 7,
+        "requestId": "bd04d55b-1ed1-4b94-839f-0f915a26f8d6",
+        "decision": true,
+        "session": true,
+        "audit": [
+          [
+            "McpOperation",
+            "Allow",
+            "execution-budget:allow:EPs4UGI_zg1Yv4elp8kKGFYUz-gLrEv1Ahj79ZUTxuc"
+          ],
+          [
+            "McpOperation",
+            "Allow",
+            "source"
+          ],
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ],
+          [
+            "McpTaskOperation",
+            "Allow",
+            "tasks"
+          ]
+        ]
+      }
+    ],
+    "deliveries": {
+      "b494e169-36e3-4750-bff4-385319523d0e": "complete",
+      "1058db00-d8a5-42e8-951d-1620a75098c3": "complete",
+      "c1a7cc47-496d-4a12-a654-a2e8e75f9568": "complete",
+      "fb7c9cd7-9cf6-4fa2-96bb-65aa0785746d": "complete",
+      "666c4306-1f6b-401d-bba2-cda34f5ee544": "complete",
+      "bd04d55b-1ed1-4b94-839f-0f915a26f8d6": "complete"
+    },
+    "ends": {
+      "1": "rpcResult",
+      "2": "adapterReturned",
+      "3": "rpcResult",
+      "4": "taskAccepted",
+      "6": "bodyComplete",
+      "7": "adapterReturned",
+      "5": "rpcResult"
+    }
+  },
+  "Lifecycle": {
+    "upstream": {
+      "initialize": 1,
+      "notifications/initialized": 1,
+      "GET": 1,
+      "DELETE": 1
+    },
+    "matched": [
+      {
+        "method": "initialize",
+        "id": 1,
+        "requestId": "8fbcdf90-52d3-47f8-a0d3-1f2c811963e5",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      },
+      {
+        "method": "notifications/initialized",
+        "id": 2,
+        "requestId": "b952798a-1e24-4276-b335-d96367b34b0b",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      },
+      {
+        "method": "GET",
+        "id": 3,
+        "requestId": "de733c57-3d31-43e4-8b55-e3f055567716",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      },
+      {
+        "method": "DELETE",
+        "id": 4,
+        "requestId": "c999960f-d905-49fa-8325-764dbc38a587",
+        "decision": false,
+        "session": true,
+        "audit": [
+          [
+            "McpSessionOperation",
+            "Allow",
+            "sessions"
+          ]
+        ]
+      }
+    ],
+    "deliveries": {
+      "8fbcdf90-52d3-47f8-a0d3-1f2c811963e5": "complete",
+      "b952798a-1e24-4276-b335-d96367b34b0b": "complete",
+      "de733c57-3d31-43e4-8b55-e3f055567716": "notObserved",
+      "c999960f-d905-49fa-8325-764dbc38a587": "complete"
+    },
+    "ends": {
+      "1": "rpcResult",
+      "2": "adapterReturned",
+      "3": "streamOpened",
+      "4": "adapterReturned"
+    }
+  }
+}

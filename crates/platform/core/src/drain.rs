@@ -33,6 +33,28 @@ pub async fn run_with_drain<F, O>(
 	F: AsyncFnOnce(DrainWatcher, watch::Receiver<()>) -> O,
 	O: Send + 'static,
 {
+	run_with_drain_observed(component, drain, deadline, min_delay, |_| {}, make_future).await
+}
+
+#[derive(Clone, Copy)]
+pub enum ForceReason {
+	Deadline,
+	Cancelled,
+}
+
+/// Publish the reason before force-signalling connections. A graceful drain
+/// that finishes within budget never invokes the observer.
+pub async fn run_with_drain_observed<F, O>(
+	component: String,
+	drain: DrainWatcher,
+	deadline: Duration,
+	min_delay: Duration,
+	on_force: impl FnOnce(ForceReason),
+	make_future: F,
+) where
+	F: AsyncFnOnce(DrainWatcher, watch::Receiver<()>) -> O,
+	O: Send + 'static,
+{
 	let (sub_drain_signal, sub_drain) = new();
 	let (trigger_force_shutdown, force_shutdown) = watch::channel(());
 	let trigger_force_shutdown_cpy = trigger_force_shutdown.clone();
@@ -62,6 +84,7 @@ pub async fn run_with_drain<F, O>(
 			)
 			.await;
 			if res.is_err() {
+				on_force(ForceReason::Deadline);
 				// Not all connections completed within time, we will force shut them down
 				warn!(
 					component,
@@ -69,6 +92,7 @@ pub async fn run_with_drain<F, O>(
 				);
 			}
 		} else {
+			on_force(ForceReason::Cancelled);
 			debug!(component, "terminating");
 		}
 		// Trigger force shutdown. In theory, this is only needed in the timeout case. However,
